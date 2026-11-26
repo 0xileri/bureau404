@@ -17,6 +17,7 @@ does exactly that.
 
 | | |
 |---|---|
+| Hosted demo | **[bureau404.up.railway.app](https://bureau404.up.railway.app)**: browse a pre-seeded game (read-only; a private dev chain at the testnet's Gno version that resets on every redeploy, not the testnet). See [`deploy/demo/`](deploy/demo/README.md). |
 | Testnet deployment | **Not deployed yet.** See [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md). |
 | Demo video | Not recorded yet. Script: [`docs/demo-script.md`](docs/demo-script.md). |
 | Toolchain | Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx (`onyx-1`) runs |
