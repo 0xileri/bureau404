@@ -35,5 +35,10 @@ docker run --rm -p 8888:8888 bureau404-demo
 ```
 
 Railway: a service built from this repository with the Dockerfile path
-`deploy/demo/Dockerfile`, the variable `PORT=8888`, and a public domain on
-port 8888. `SEED=0` skips the replayed scenario.
+`deploy/demo/Dockerfile`, the variable `PORT=8888`, a public domain on port
+8888, and the healthcheck path `/r/bureau404dev/bureau404/v1` (gnoweb answers
+`/` with a 302 redirect, which Railway's healthcheck treats as a failure; if
+the namespace changes, change this path too). `SEED=0` skips the replayed
+scenario.
+
+Live demo: https://bureau404.up.railway.app
