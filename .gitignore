@@ -1,0 +1,19 @@
+# Never commit keys, mnemonics or local keybases.
+*.mnemonic
+*.seed
+*.key
+priv_validator_key.json
+.gno/
+.bureau404/
+.env
+.env.*
+
+# Editor and OS noise
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Scratch output
+*.log.tmp
+*.formatted

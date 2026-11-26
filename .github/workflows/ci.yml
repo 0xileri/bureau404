@@ -1,0 +1,47 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      # Pinned to the release the Onyx testnet (onyx-1) runs. Update together
+      # with scripts/env.sh and docs/deployment.md.
+      GNO_REF: v1.8.0-rc.1
+      GNO_COMMIT: fc79041f4cd1a7b3ed4b316dc5ac14162eb78730
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.25.9"
+          cache: false
+
+      - name: Build the pinned Gno toolchain
+        run: |
+          git clone --quiet --depth 1 --branch "$GNO_REF" https://github.com/gnolang/gno.git "$HOME/src/gno"
+          test "$(git -C "$HOME/src/gno" rev-parse HEAD)" = "$GNO_COMMIT"
+          make -C "$HOME/src/gno" install.gno install.gnokey install.gnodev
+          echo "$HOME/go/bin" >> "$GITHUB_PATH"
+
+      - name: Format, lint and unit tests
+        run: scripts/test.sh --record
+
+      - name: Three-wallet end-to-end test on a local chain
+        run: scripts/local-e2e.sh
+
+      - name: Deployment rehearsal on a fresh local chain
+        run: scripts/rehearse-deploy.sh
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence
+          path: evidence/

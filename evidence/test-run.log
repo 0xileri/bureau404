@@ -1,0 +1,92 @@
+# gno version: gno version: v1.8.0
+# gno pin: v1.8.0-rc.1 (fc79041f4cd1a7b3ed4b316dc5ac14162eb78730)
+# date: 2026-11-26T12:07:46Z
+
+## gno fmt -diff ./...
+ok
+
+## gno lint ./...
+ok
+
+## gno test -v ./...
+?       ./e2eproxy 	[no test files]
+=== RUN   TestT23GrassClub
+--- PASS: TestT23GrassClub (0.01s)
+--- GAS:  31532813
+ok      ./grassclub 	1.04s
+=== RUN   TestT01FirstApply
+--- PASS: TestT01FirstApply (0.00s)
+--- GAS:  2360465
+=== RUN   TestT02RepeatApply
+--- PASS: TestT02RepeatApply (0.00s)
+--- GAS:  1724592
+=== RUN   TestT03UnknownAndMalformed
+--- PASS: TestT03UnknownAndMalformed (0.00s)
+--- GAS:  10776628
+=== RUN   TestT04AppealBeforeApply
+--- PASS: TestT04AppealBeforeApply (0.00s)
+--- GAS:  3207951
+=== RUN   TestT05WrongForm
+--- PASS: TestT05WrongForm (0.00s)
+--- GAS:  2312240
+=== RUN   TestT06WrongDeclaration
+--- PASS: TestT06WrongDeclaration (0.00s)
+--- GAS:  2007929
+=== RUN   TestT07MissingWitnessConsent
+--- PASS: TestT07MissingWitnessConsent (0.00s)
+--- GAS:  3850783
+=== RUN   TestT08SelfWitness
+--- PASS: TestT08SelfWitness (0.00s)
+--- GAS:  2994429
+=== RUN   TestT09WitnessWithoutRejection
+--- PASS: TestT09WitnessWithoutRejection (0.00s)
+--- GAS:  2860491
+=== RUN   TestT10WitnessDifferentPermit
+--- PASS: TestT10WitnessDifferentPermit (0.00s)
+--- GAS:  4116551
+=== RUN   TestT11Approval
+--- PASS: TestT11Approval (0.00s)
+--- GAS:  5736099
+=== RUN   TestT12RepeatSuccessfulAppeal
+--- PASS: TestT12RepeatSuccessfulAppeal (0.00s)
+--- GAS:  5375398
+=== RUN   TestT13RevokedConsent
+--- PASS: TestT13RevokedConsent (0.00s)
+--- GAS:  5050088
+=== RUN   TestT14UnauthorizedRevocationAndSpoofing
+--- PASS: TestT14UnauthorizedRevocationAndSpoofing (0.00s)
+--- GAS:  7365414
+=== RUN   TestT15AttemptCap
+--- PASS: TestT15AttemptCap (0.01s)
+--- GAS:  13545912
+=== RUN   TestT16ConsentCap
+--- PASS: TestT16ConsentCap (0.04s)
+--- GAS:  85392455
+=== RUN   TestT17CrossAuthorize
+--- PASS: TestT17CrossAuthorize (0.00s)
+--- GAS:  6017590
+=== RUN   TestT18PermitSeparation
+--- PASS: TestT18PermitSeparation (0.01s)
+--- GAS:  10501456
+=== RUN   TestT24CallerPolicy
+--- PASS: TestT24CallerPolicy (0.00s)
+--- GAS:  2077619
+=== RUN   TestT19Verify
+--- PASS: TestT19Verify (0.00s)
+--- GAS:  23497807
+=== RUN   TestT20RenderRoutes
+--- PASS: TestT20RenderRoutes (0.02s)
+--- GAS:  85614876
+=== RUN   TestT21MarkdownInjection
+--- PASS: TestT21MarkdownInjection (0.05s)
+--- GAS:  329376778
+=== RUN   TestT22CountersAndPagination
+--- PASS: TestT22CountersAndPagination (0.07s)
+--- GAS:  234571451
+=== RUN   TestT25ReadOnly
+--- PASS: TestT25ReadOnly (0.03s)
+--- GAS:  71453381
+=== RUN   TestPreviewMatchesAppeal
+--- PASS: TestPreviewMatchesAppeal (0.01s)
+--- GAS:  20837778
+ok      ./bureau 	1.37s
