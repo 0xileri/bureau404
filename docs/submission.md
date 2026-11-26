@@ -29,9 +29,9 @@ authority or official gno.land product, and its permits confer no rights.
 
 ## Links
 
-Fill these in only after the real deployment and recording.
+Fill in the remaining links only after the real deployment and recording.
 
-- Repository: TBD
+- Repository: https://github.com/0xileri/bureau404
 - Bureau testnet deployment: TBD
 - Grass Club testnet deployment: TBD
 - Demo video: TBD
