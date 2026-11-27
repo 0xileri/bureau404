@@ -25,7 +25,14 @@ COPY --from=toolchain /go/bin/gnodev /go/bin/gnokey /usr/local/bin/
 COPY gno /app/gno
 COPY scripts /app/scripts
 COPY deploy/demo/entrypoint.sh /app/entrypoint.sh
+# The demo always serves the packages under the development namespace, even
+# after the repository is switched to the deployer's address for the testnet:
+# its pages (and Railway's healthcheck path) stay at /r/bureau404dev/..., and
+# its links cannot be mistaken for the testnet deployment.
+ARG DEMO_NAMESPACE=bureau404dev
 RUN chmod +x /app/entrypoint.sh /app/scripts/*.sh \
+	&& /app/scripts/set-namespace.sh "$DEMO_NAMESPACE" /app \
+	&& grep -q "^module = \"gno.land/r/$DEMO_NAMESPACE/bureau404/v1\"" /app/gno/bureau/gnomod.toml \
 	&& chown -R bureau:bureau /app
 ENV GNOROOT=/gno \
 	APP_DIR=/app \

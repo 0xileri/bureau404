@@ -26,6 +26,25 @@ the floor; storage deposit 100 ugnot per byte. 1 GNOT = 1,000,000 ugnot.
 `scripts/deploy-testnet.sh` uses `-gas-wanted 210000000` (1.5x the measured
 Bureau deployment). `EXCLUDE_TESTS=1` uploads without the `_test.gno` files.
 
+### Under the "inert" code submission policy (what Onyx runs)
+
+Measured on 2026-11-27 with `scripts/rehearse-onyx.sh`: a local `gnoland` node
+at the pin with Onyx's policy, a local approver and a restricted MsgRun list.
+Details: [`rehearsal-onyx.md`](rehearsal-onyx.md).
+
+| Package | Upload gas (deployer) | Enable gas (approver) | Deposit, taken from the deployer at enable |
+|---|---:|---:|---:|
+| `bureau404/v1` (tests included) | 129,864,286 | 18,409,267 | 73,796 bytes, 7.38 GNOT |
+| `grassclub/v1` (tests included) | 16,311,075 | 11,174,655 | 13,870 bytes, 1.39 GNOT |
+
+The upload pays for the type check and preprocessing in advance, so it costs
+most of the gas; the enable is cheap, well under the 100M-gas approval budget
+in the default configuration of gno's approver daemon (`contribs/gpao`). The
+deposit is the same as on a permissionless chain, but it leaves the deployer's
+balance only when the package is enabled. With the recommended budget
+(deployer 15 GNOT, Bob 2, Charlie 1) the deployer had 5.81 GNOT left after
+both deployments and 2.47 GNOT after the full smoke test.
+
 ## Player actions
 
 Gas used per transaction, and storage added (the deposit the signer locks).

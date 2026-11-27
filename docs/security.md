@@ -22,7 +22,7 @@ build specification and the interrealm rules in the Gno docs
 | Sybil abuse | Not prevented, and not claimed. Addresses are not people; there is nothing of value to farm. | documented |
 | Privileged rule changes | No admin, no setters, no upgrade path. Policy V1 is constants. | code review |
 | Read paths that write | Queries and `Render` never assign to package state. | T25 (full state dump before and after) |
-| Testnet reset | Reproducible deployment script and rehearsal; evidence records chain, height, commit and tx hashes. | `scripts/rehearse-deploy.sh` |
+| Testnet reset | Reproducible deployment script and rehearsal; evidence records chain, height, commit and tx hashes. | `scripts/rehearse-deploy.sh`, `scripts/rehearse-onyx.sh` |
 | Being mistaken for a real authority | Parody disclaimer on the home, permit, citizen, verification, departments and lawbook pages and on every page footer; no seals, flags or official names. | T20 (home disclaimer) |
 
 ## Exported function review

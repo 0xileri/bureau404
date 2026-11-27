@@ -1,6 +1,6 @@
 # Bureau 404 smoke test
 
-- Date (UTC): 20261126T120752Z
+- Date (UTC): 20261127T131424Z
 - Chain ID: `dev`
 - RPC: `127.0.0.1:26657`
 - Bureau: `gno.land/r/bureau404dev/bureau404/v1`

@@ -47,7 +47,17 @@ scripts/test.sh              # gno fmt -diff, gno lint, gno test -v
 scripts/test.sh --record     # same, and writes evidence/test-run.log
 scripts/local-e2e.sh         # fresh local chain, three wallets, 46 checks + gnoweb pages
 scripts/rehearse-deploy.sh   # fresh empty chain, real deploy script, then the smoke test
+scripts/rehearse-onyx.sh     # the same on a local gnoland node with Onyx's rules (see below)
 ```
+
+`rehearse-onyx.sh` needs the node binary too
+(`make -C ~/src/gno/gno.land install.gnoland`). It starts a local `gnoland`
+chain with the parameters Onyx runs: the `inert` code submission policy, a
+package approver (played by the script, enabling each upload 30 seconds after
+it appears) and a `run_submitters` list that excludes the players. It funds a
+fresh deployer, Bob and Charlie with the budget below, runs the deploy script
+three times (stopped while parked, resumed, nothing left) and then the smoke
+test. Report: `evidence/rehearsal-onyx.md`.
 
 `local-e2e.sh` and `rehearse-deploy.sh` create three throwaway keys
 (`alice`, `bob`, `charlie`) in `~/.bureau404/local-keys` with the public
@@ -83,9 +93,12 @@ testnet). From the measurements in
 
 | Key | Pays for | Budget |
 |---|---|---:|
-| Deployer (also Alice) | Bureau deposit 7.4 GNOT, Club deposit 1.4 GNOT, deploy gas 0.42 GNOT, then the first-ever Apply, approval and club entry (one-time index allocation, about 3 GNOT) and about 15 smoke transactions | 15 GNOT |
-| Bob | apply, authorize, appeal, club entry, run script | 2 GNOT |
+| Deployer (also Alice) | Bureau deposit 7.4 GNOT, Club deposit 1.4 GNOT, upload fees 0.42 GNOT, then the first-ever Apply, approval and club entry (one-time index allocation, about 3 GNOT) and about 15 smoke transactions | 15 GNOT |
+| Bob | apply, authorize, appeal, club entry | 2 GNOT |
 | Charlie | a few cheap or refused actions | 1 GNOT |
+
+This budget was checked in `rehearse-onyx.sh`: the deployer had 2.47 GNOT
+left after deploying and running the whole smoke test.
 
 Check balances: `gnokey query bank/balances/<address> -remote https://rpc.onyx.testnets.gno.land:443`.
 
@@ -100,6 +113,9 @@ scripts/test.sh
 git commit -am "Set namespace for deployment"
 ```
 
+The hosted demo (`deploy/demo/`) is not affected: its image always serves the
+packages under `bureau404dev`.
+
 ### 3. Dry run, then deploy
 
 ```sh
@@ -108,16 +124,56 @@ scripts/deploy-testnet.sh            # checks and prints the exact commands; sen
 scripts/deploy-testnet.sh --execute  # asks you to type the chain ID, then deploys
 ```
 
-The script refuses to run if the RPC reports a different chain ID, if the
-namespace is not the deployer's address, if either path already exists, if a
-dependency is missing, if there are uncommitted changes under `gno/` or
-`scripts/`, or if the tests fail. It deploys the Bureau, waits until it is
-served, then deploys the Club, and writes
-`evidence/deploy-<chain>-<time>.md` with gas, storage and transaction hashes.
-`EXCLUDE_TESTS=1` uploads without `_test.gno` files to reduce the deposit.
+The script refuses to run if:
 
-If a call fails right after deployment, the testnet may still be enabling the
-package; `https://gpas.latest.testnets.gno.land` explains refusals.
+- the RPC reports a different chain ID;
+- the namespace is not the deployer's address;
+- either path is taken by another address;
+- a dependency is not live;
+- there are uncommitted changes under `gno/` or `scripts/`;
+- the tests fail;
+- the balance is below its estimate of what is left to pay.
+
+It writes `evidence/deploy-<chain>-<time>.md` with gas, storage and
+transaction hashes on every `--execute` run. `EXCLUDE_TESTS=1` uploads without
+`_test.gno` files to reduce the deposit.
+
+**Onyx parks uploads.** Onyx runs the `inert` code submission policy (checked
+2026-11-26). An upload is stored but not live until an approver enables it,
+and until then `vm/qfile`, `vm/qrender` and every call answer "package not
+found". Onyx's approval service enables a package automatically once it
+passes its checks. Its status page showed about an hour between passing and
+going live, and some packages waiting in a review queue. Look up a package
+by its exact path at <https://gpas.onyx.testnets.gno.land>.
+
+So the script does this:
+
+1. It uploads the Bureau, then checks `vm/qpkgmeta_json` every `POLL`
+   seconds (default 30) until the chain reports it `live`.
+2. Only then does it upload the Grass Club, which imports the Bureau, and wait
+   for it the same way.
+3. It waits up to `WAIT_LIVE` seconds per package (default 3 hours). If that
+   runs out, it stops with exit status 3. Run the same command again later:
+   - a package already live under your address is skipped;
+   - one you already parked is waited for, not uploaded again (`RESUBMIT=1`
+     forces a new upload, which replaces the parked source and restarts its
+     review).
+
+The storage deposit is taken from the deployer when the package is enabled,
+not when it is uploaded. Keep the balance until both packages are live.
+
+Measured on a local chain with these rules (`scripts/rehearse-onyx.sh`):
+
+- Uploading the Bureau takes 130M gas (fee 0.21 GNOT); enabling it takes
+  18M gas, paid by the approver.
+- The deposits are 7.38 and 1.39 GNOT, as on a permissionless chain.
+
+If the status page shows a package refused, or nothing changes for a few
+hours, ask on [Discord](https://discord.com/invite/gnoland).
+
+The Contributor License Agreement realm (`r/sys/cla`) reported enforcement
+disabled on 2026-11-26. If an upload ever fails with `has not signed the
+required CLA`, sign it there once and retry.
 
 ### 4. Smoke test on the testnet
 
@@ -128,13 +184,24 @@ REMOTE=$REMOTE CHAINID=$CHAINID ALICE=<deployer key> BOB=<bob key> CHARLIE=<char
 
 `gnokey` prompts for each key's password at each signature. The report goes
 to `evidence/smoke-<chain>-<time>.md`. The three keys must have no earlier
-Bureau records on that deployment.
+Bureau records on that deployment. The script refuses to start until both
+packages are live.
+
+Onyx also restricts MsgRun: its `run_submitters` param lists a single address
+(checked 2026-11-26), so ordinary wallets cannot send MsgRun there. The smoke
+test reads that param. If it does not allow all three signers, it skips the
+MsgRun steps, sends Bob's `opinion` application as a call instead, and says
+so in the report (41 checks instead of 43). The MsgRun path stays covered by
+the local runs.
 
 ### 5. Record
 
-Fill in `evidence/testnet-deployment.md` and the README links from the two
-reports (package paths, transaction hashes, heights, commit), check the pages
-in a logged-out browser at `https://<testnet gnoweb host>/r/<address>/bureau404/v1`,
-then tag the release.
+Fill in `evidence/testnet-deployment.md` and the README links from the
+reports (package paths, transaction hashes, heights, commit). If the
+deployment needed more than one run, each run wrote its own `deploy-*.md`; the
+first has the Bureau's upload hash. Check the pages in a logged-out browser at
+`https://onyx.testnets.gno.land/r/<address>/bureau404/v1` (also reachable
+through `latest.testnets.gno.land`, which redirects there), then tag the
+release.
 
 If the testnet is reset, redeploy (same commands) and refresh the evidence.

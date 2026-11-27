@@ -16,6 +16,8 @@
 #   GAS_WANTED     per-transaction gas limit (default 20000000)
 #   GAS_FEE        per-transaction fee (default 20000ugnot, i.e. 1ugnot/1000 gas)
 #   WITH_PROXY=1   also run the hostile-proxy checks (needs gno/e2eproxy deployed)
+#   WITH_RUN       auto (default): run the MsgRun steps only if the chain's
+#                  run_submitters param allows all three signers; 0 or 1 to force
 #   REPORT         output file (default evidence/smoke-<chainid>-<utc>.md)
 #
 # Expects Alice, Bob and Charlie to have no prior Bureau records on this chain.
@@ -51,6 +53,35 @@ if [ "$A_ADDR" = "$B_ADDR" ] || [ "$A_ADDR" = "$C_ADDR" ] || [ "$B_ADDR" = "$C_A
 	echo "error: the three keys must be distinct" >&2
 	exit 1
 fi
+
+# Both packages must be live. On a chain with the "inert" code submission
+# policy an uploaded package stays parked until an approver enables it, and
+# every call to it fails until then.
+pkg_status() {
+	gnokey query vm/qpkgmeta_json -remote "$REMOTE" -data "$1" 2>/dev/null |
+		sed -n -E 's/^data: .*"status":"([a-z]+)".*/\1/p' | head -1
+}
+for p in "$BUREAU_PKG" "$CLUB_PKG"; do
+	s="$(pkg_status "$p")"
+	if [ "$s" != "live" ]; then
+		echo "error: $p is ${s:-unreadable} on $CHAINID, not live. Wait until scripts/deploy-testnet.sh reports both packages live." >&2
+		exit 1
+	fi
+done
+
+# MsgRun is open to everyone when the run_submitters param is empty; once it
+# lists an address, only listed signers may send MsgRun (Onyx lists one, as
+# of 2026-11-26). WITH_RUN=0 skips the MsgRun steps, WITH_RUN=1 forces them.
+RUN_SUBMITTERS="$(gnokey query params/vm:p:run_submitters -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: (.*)$/\1/p' | head -1)"
+run_open_to() {
+	case "$RUN_SUBMITTERS" in "" | null | "[]" | '""') return 0 ;; esac
+	[[ "$RUN_SUBMITTERS" == *"$1"* ]]
+}
+WITH_RUN="${WITH_RUN:-auto}"
+if [ "$WITH_RUN" = "auto" ]; then
+	if run_open_to "$A_ADDR" && run_open_to "$B_ADDR" && run_open_to "$C_ADDR"; then WITH_RUN=1; else WITH_RUN=0; fi
+fi
+NOTES=()
 
 FAILS=0
 STEP=0
@@ -200,9 +231,16 @@ func main(cur realm) {
 	println(club.EnterClub(cross(cur)))
 }
 EOF
-run_script Bob "$BOB" "run: bureau.Apply(opinion)" "REJECTED:PRIOR_REJECTION_REQUIRED" "$WORK/run_apply.gno"
-run_script Charlie "$CHARLIE" "run: club.EnterClub()" "DENIED:GRASS_PERMIT_REQUIRED" "$WORK/run_enter.gno"
-run_script Alice "$ALICE" "run: club.EnterClub()" "WELCOME" "$WORK/run_enter.gno"
+if [ "$WITH_RUN" = "1" ]; then
+	run_script Bob "$BOB" "run: bureau.Apply(opinion)" "REJECTED:PRIOR_REJECTION_REQUIRED" "$WORK/run_apply.gno"
+	run_script Charlie "$CHARLIE" "run: club.EnterClub()" "DENIED:GRASS_PERMIT_REQUIRED" "$WORK/run_enter.gno"
+	run_script Alice "$ALICE" "run: club.EnterClub()" "WELCOME" "$WORK/run_enter.gno"
+else
+	# Section 10 expects Bob's opinion application, so send it as a call.
+	NOTES+=("MsgRun steps skipped: this chain's run_submitters param ($RUN_SUBMITTERS) does not list all three signers, so they cannot send MsgRun. Bob's opinion application was sent as a call instead. The MsgRun path is covered on local chains.")
+	echo "note: ${NOTES[-1]}"
+	call Bob "$BOB" "$B" Apply "REJECTED:PRIOR_REJECTION_REQUIRED" opinion
+fi
 
 # 8. A realm in the middle cannot act for anyone (local fixture only).
 if [ "${WITH_PROXY:-0}" = "1" ]; then
@@ -239,6 +277,10 @@ render_check "" "Permission denied. Find the loophole."
 
 {
 	echo
+	for n in "${NOTES[@]}"; do
+		echo "Note: $n"
+		echo
+	done
 	if [ "$FAILS" -eq 0 ]; then
 		echo "**Result: all $STEP checks passed.**"
 	else

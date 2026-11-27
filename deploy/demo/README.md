@@ -37,8 +37,15 @@ docker run --rm -p 8888:8888 bureau404-demo
 Railway: a service built from this repository with the Dockerfile path
 `deploy/demo/Dockerfile`, the variable `PORT=8888`, a public domain on port
 8888, and the healthcheck path `/r/bureau404dev/bureau404/v1` (gnoweb answers
-`/` with a 302 redirect, which Railway's healthcheck treats as a failure; if
-the namespace changes, change this path too). `SEED=0` skips the replayed
-scenario.
+`/` with a 302 redirect, which Railway's healthcheck treats as a failure).
+`SEED=0` skips the replayed scenario.
+
+The image always serves the packages under the development namespace
+`bureau404dev`: the Dockerfile runs `scripts/set-namespace.sh bureau404dev`
+on its own copy of the sources. So the demo's paths, and the healthcheck path
+above, stay the same after the repository is switched to the deployer's
+address for the testnet, and the demo's pages cannot be mistaken for the
+testnet deployment. Build with `--build-arg DEMO_NAMESPACE=<name>` to change
+it.
 
 Live demo: https://bureau404.up.railway.app

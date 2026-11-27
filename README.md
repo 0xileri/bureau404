@@ -21,7 +21,7 @@ does exactly that.
 | Testnet deployment | **Not deployed yet.** See [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md). |
 | Demo video | Not recorded yet. Script: [`docs/demo-script.md`](docs/demo-script.md). |
 | Toolchain | Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx (`onyx-1`) runs |
-| Status | Complete and tested on local chains: 26 unit tests, a 46-check three-wallet end-to-end run, and a full deployment rehearsal. See [`evidence/`](evidence/). |
+| Status | Complete and tested on local chains: 26 unit tests, a 46-check three-wallet end-to-end run, and full deployment rehearsals, one of them on a local node with Onyx's submission rules. See [`evidence/`](evidence/). |
 
 ## The idea
 
@@ -96,6 +96,7 @@ are in [`docs/deployment.md`](docs/deployment.md).
 scripts/test.sh               # fmt, lint, unit tests
 scripts/local-e2e.sh          # fresh local chain, three wallets, every flow, gnoweb pages
 scripts/rehearse-deploy.sh    # real deploy script against an empty local chain, then smoke test
+scripts/rehearse-onyx.sh      # the same on a local gnoland node with Onyx's rules (parked uploads, approver)
 SEED=1 scripts/local.sh       # play locally at http://127.0.0.1:8888/r/bureau404dev/bureau404/v1
 ```
 
@@ -137,7 +138,8 @@ if !bureau.HasPermit(caller.Address().String(), "grass") {
 ## Security, privacy and bounds
 
 - **Identity:** every action is attributed to `cur.Previous()` and must come
-  from a user: a wallet's direct call or its own `run` script. Calls relayed
+  from a user: a wallet's direct call or its own `run` script (Onyx currently
+  lets only one address send `run` scripts, so testnet players use calls). Calls relayed
   through another realm are refused (tested with a hostile realm on a real
   chain).
 - **Witness consent:** signed by the witness, for one applicant and one

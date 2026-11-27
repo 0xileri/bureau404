@@ -29,6 +29,7 @@ jobs:
           git clone --quiet --depth 1 --branch "$GNO_REF" https://github.com/gnolang/gno.git "$HOME/src/gno"
           test "$(git -C "$HOME/src/gno" rev-parse HEAD)" = "$GNO_COMMIT"
           make -C "$HOME/src/gno" install.gno install.gnokey install.gnodev
+          make -C "$HOME/src/gno/gno.land" install.gnoland
           echo "$HOME/go/bin" >> "$GITHUB_PATH"
 
       - name: Format, lint and unit tests
@@ -39,6 +40,9 @@ jobs:
 
       - name: Deployment rehearsal on a fresh local chain
         run: scripts/rehearse-deploy.sh
+
+      - name: Deployment rehearsal with Onyx's submission rules
+        run: scripts/rehearse-onyx.sh
 
       - uses: actions/upload-artifact@v4
         if: always()

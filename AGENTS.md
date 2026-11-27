@@ -57,6 +57,7 @@ person changing this repository.
 scripts/test.sh             # must pass before any commit
 scripts/local-e2e.sh        # after changing behaviour or pages
 scripts/rehearse-deploy.sh  # after changing deployment or package layout
+scripts/rehearse-onyx.sh    # same, on a local gnoland node with Onyx's rules
 ```
 
 Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), Go 1.25.9. On Windows, run

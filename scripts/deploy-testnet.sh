@@ -6,15 +6,29 @@
 # It never reads, stores or prints a mnemonic or password; gnokey prompts
 # for the key password itself.
 #
+# Chains with the "inert" code submission policy (Onyx, as of 2026-11-26)
+# park an uploaded package until an approver enables it; until then the chain
+# answers "package not found" for it, and the storage deposit is taken from the
+# deployer when it is enabled. So the script uploads the Bureau, waits until it
+# is live, and only then uploads the Grass Club, which imports it. It can be
+# re-run: a package that is already live (deployed by the same key) is
+# skipped, and one already parked by the same key is waited for, not resent.
+#
 # Required environment:
 #   CHAINID      e.g. onyx-1 (verified against the RPC before anything else)
 #   REMOTE       e.g. https://rpc.onyx.testnets.gno.land:443
 #   DEPLOY_KEY   gnokey key name of the deployer (funded from the faucet)
 # Optional:
 #   KEYHOME                gnokey home directory
-#   GAS_WANTED / GAS_FEE   per deployment (defaults below, from measurements)
+#   GAS_WANTED / GAS_FEE   per upload (defaults below, from measurements)
 #   MAX_DEPOSIT            cap on the storage deposit per package
 #   DEPLOY_CONFIRM         set to the chain ID to confirm non-interactively
+#   WAIT_LIVE              seconds to wait for each package to go live
+#                          (default 10800, three hours; 0 = do not wait)
+#   POLL                   seconds between status checks (default 30)
+#   RESUBMIT=1             upload again over a package this key has parked
+#                          (replaces the parked source; restarts its review)
+#   ALLOW_LOW_BALANCE=1    continue although the balance looks too low
 #   SKIP_TESTS=1           skip scripts/test.sh (not recommended)
 #   ALLOW_DIRTY=1          allow uncommitted changes (evidence will say so)
 #   EXCLUDE_TESTS=1        upload without *_test.gno files (smaller deposit;
@@ -23,6 +37,9 @@
 # Measured on a local chain at the pinned version (evidence/rehearsal-deploy.md):
 # the Bureau used 140.2M gas and 73,796 bytes of storage (7.38 GNOT deposit at
 # 100ugnot/byte), the Grass Club 22.7M gas and 13,870 bytes (1.39 GNOT).
+#
+# Exit status: 0 both packages live (or dry run), 3 a package is still
+# parked when WAIT_LIVE runs out (re-run later to continue), 1 any error.
 #
 # Usage: scripts/deploy-testnet.sh [--execute]
 set -uo pipefail
@@ -41,6 +58,16 @@ die() { echo "error: $*" >&2; exit 1; }
 GAS_WANTED="${GAS_WANTED:-210000000}"
 GAS_FEE="${GAS_FEE:-210000ugnot}"
 MAX_DEPOSIT="${MAX_DEPOSIT:-}"
+WAIT_LIVE="${WAIT_LIVE:-10800}"
+POLL="${POLL:-30}"
+# Deposits measured locally, plus about 3% for the [addpkg] section the chain
+# stamps into gnomod.toml; used only for the balance check.
+BUREAU_DEPOSIT_EST=7600000
+CLUB_DEPOSIT_EST=1450000
+case "$CHAINID" in
+onyx-1) STATUS_PAGE="https://gpas.onyx.testnets.gno.land/?path=" ;;
+*) STATUS_PAGE="" ;;
+esac
 
 HOMEFLAG=()
 [ -n "${KEYHOME:-}" ] && HOMEFLAG=(-home "$KEYHOME")
@@ -50,6 +77,10 @@ STATUS="$(curl -s --max-time 20 "${REMOTE%/}/status")" || die "cannot reach $REM
 NETWORK="$(printf '%s' "$STATUS" | sed -n -E 's/.*"network": *"([^"]+)".*/\1/p' | head -1)"
 HEIGHT="$(printf '%s' "$STATUS" | sed -n -E 's/.*"latest_block_height": *"([0-9]+)".*/\1/p' | head -1)"
 [ "$NETWORK" = "$CHAINID" ] || die "RPC $REMOTE reports network '$NETWORK', not '$CHAINID'"
+
+param() { gnokey query "params/vm:p:$1" -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: "?([^"]*)"?$/\1/p' | head -1; }
+POLICY="$(param code_submission_policy)"
+POLICY="${POLICY:-permissionless}"
 
 # 2. The deployer key exists, and the namespace is its own address.
 DEPLOYER="$(gnokey list "${HOMEFLAG[@]}" | grep -E "^[0-9]+\. $DEPLOY_KEY " | sed -E 's/.*addr: (g1[0-9a-z]+).*/\1/')"
@@ -61,13 +92,31 @@ if [ "$NS" != "$DEPLOYER" ]; then
 fi
 case "$CLUB_PKG" in gno.land/r/"$NS"/*) ;; *) die "Grass Club path $CLUB_PKG is not in namespace $NS" ;; esac
 
-# 3. Neither path is taken (realms are immutable; a new version needs a new path).
-exists() { gnokey query vm/qfile -remote "$REMOTE" -data "$1" >/dev/null 2>&1; }
-exists "$BUREAU_PKG" && die "$BUREAU_PKG already exists on $CHAINID"
-exists "$CLUB_PKG" && die "$CLUB_PKG already exists on $CHAINID"
-# Dependencies must already be on chain.
+# 3. What the chain holds at each path: live, inert (parked) or absent.
+# vm/qpkgmeta_json is the one query that sees parked packages; vm/qfile and
+# vm/qrender answer "not found" for them.
+meta() { gnokey query vm/qpkgmeta_json -remote "$REMOTE" -data "$1" 2>/dev/null | sed -n -E 's/^data: (.*)$/\1/p' | head -1; }
+jfield() { printf '%s' "$2" | sed -n -E "s/.*\"$1\":\"([^\"]*)\".*/\1/p" | head -1; }
+check_path() { # pkgpath -> sets STATE_<n>
+	local m s c
+	m="$(meta "$1")"
+	s="$(jfield status "$m")"
+	c="$(jfield creator "$m")"
+	case "$s" in
+	absent) ;;
+	live | inert)
+		[ "$c" = "$DEPLOYER" ] || die "$1 is already $s on $CHAINID, submitted by ${c:-someone else}; realms are immutable, so a new version needs a new path"
+		;;
+	*) die "cannot read the status of $1 from $REMOTE (vm/qpkgmeta_json answered: ${m:-nothing})" ;;
+	esac
+	echo "$s"
+}
+BUREAU_STATE="$(check_path "$BUREAU_PKG")" || exit 1
+CLUB_STATE="$(check_path "$CLUB_PKG")" || exit 1
+# Dependencies must already be live. vm/qfile serves live packages only, and
+# unlike vm/qpkgmeta_json it also makes gnodev load a lazily loaded example.
 for dep in gno.land/p/nt/bptree/v0; do
-	exists "$dep" || die "dependency $dep is not deployed on $CHAINID"
+	gnokey query vm/qfile -remote "$REMOTE" -data "$dep" >/dev/null 2>&1 || die "dependency $dep is not live on $CHAINID"
 done
 
 # 4. Source state.
@@ -87,7 +136,24 @@ if [ "${SKIP_TESTS:-0}" != "1" ]; then
 	echo "tests: pass"
 fi
 
+# 6. Funds: each upload pays its fee now; each deposit is taken when the
+# package goes live (at enable time on an inert chain), so the balance has to
+# last until both packages are live.
 BAL="$(gnokey query "bank/balances/$DEPLOYER" -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: "?([^"]*)"?$/\1/p')"
+BAL_UGNOT="$(printf '%s' "$BAL" | sed -n -E 's/(^|.*,)([0-9]+)ugnot.*/\2/p')"
+BAL_UGNOT="${BAL_UGNOT:-0}"
+FEE_UGNOT="$(printf '%s' "$GAS_FEE" | sed -n -E 's/^([0-9]+)ugnot$/\1/p')"
+NEED=0
+upload_needed() { [ "$1" = "absent" ] || { [ "$1" = "inert" ] && [ "${RESUBMIT:-0}" = "1" ]; }; }
+upload_needed "$BUREAU_STATE" && NEED=$((NEED + ${FEE_UGNOT:-0}))
+upload_needed "$CLUB_STATE" && NEED=$((NEED + ${FEE_UGNOT:-0}))
+[ "$BUREAU_STATE" = "live" ] || NEED=$((NEED + BUREAU_DEPOSIT_EST))
+[ "$CLUB_STATE" = "live" ] || NEED=$((NEED + CLUB_DEPOSIT_EST))
+LOW=""
+if [ "$BAL_UGNOT" -lt "$NEED" ]; then
+	LOW="yes"
+fi
+
 DEPFLAG=()
 [ -n "$MAX_DEPOSIT" ] && DEPFLAG=(-max-deposit "$MAX_DEPOSIT")
 PWFLAG=()
@@ -119,23 +185,51 @@ if [ "${EXCLUDE_TESTS:-0}" = "1" ]; then
 	SOURCE_NOTE="package directories without *_test.gno files"
 fi
 
+action_for() { # state -> what this run will do
+	case "$1" in
+	live) echo "already live, skip" ;;
+	inert) if [ "${RESUBMIT:-0}" = "1" ]; then echo "parked by you; upload again (RESUBMIT=1), then wait"; else echo "parked by you; wait until live"; fi ;;
+	*) echo "upload, then wait until live" ;;
+	esac
+}
+
 cat <<EOF
 
 Deployment plan
   chain:     $CHAINID (RPC $REMOTE, height ${HEIGHT:-?})
-  deployer:  $DEPLOYER ($DEPLOY_KEY), balance ${BAL:-unknown}
+  policy:    code_submission_policy = $POLICY
+  deployer:  $DEPLOYER ($DEPLOY_KEY), balance ${BAL:-none}
+  needs:     about $NEED ugnot for what is left (upload fees + storage deposits)${LOW:+  ** balance too low **}
   commit:    $COMMIT${DIRTY:+ (with uncommitted changes)}
   upload:    $SOURCE_NOTE
   1. $BUREAU_PKG   from gno/bureau
-  2. $CLUB_PKG   from gno/grassclub   (imports 1)
-  gas per package: $GAS_WANTED wanted, fee $GAS_FEE${MAX_DEPOSIT:+, max deposit $MAX_DEPOSIT}
-  The storage deposit for each package is locked from the deployer's balance
-  (measured locally: about 7.4 GNOT for the Bureau and 1.4 GNOT for the club).
+     now: $BUREAU_STATE -> $(action_for "$BUREAU_STATE")
+  2. $CLUB_PKG   from gno/grassclub   (imports 1; uploaded once 1 is live)
+     now: $CLUB_STATE -> $(action_for "$CLUB_STATE")
+  gas per upload: $GAS_WANTED wanted, fee $GAS_FEE${MAX_DEPOSIT:+, max deposit $MAX_DEPOSIT}
+EOF
+if [ "$POLICY" = "inert" ]; then
+	cat <<EOF
+
+  This chain parks uploads until an approver enables them (seen on Onyx:
+  about an hour after the automatic checks pass; some packages wait in a
+  review queue). The storage deposit is taken from the deployer at that
+  moment, so keep the balance until both packages are live. Waiting up to
+  ${WAIT_LIVE}s per package; re-run this command to continue after that.${STATUS_PAGE:+
+  Status page: ${STATUS_PAGE}<package path>}
+EOF
+fi
+cat <<EOF
 
 Commands:
   $(cmd_for "$BUREAU_PKG" "$BUREAU_DIR")
   $(cmd_for "$CLUB_PKG" "$CLUB_DIR")
 EOF
+
+if [ -n "$LOW" ] && [ "${ALLOW_LOW_BALANCE:-0}" != "1" ]; then
+	echo
+	die "balance ${BAL:-0} is below the estimated $NEED ugnot. Fund $DEPLOYER from the faucet (or set ALLOW_LOW_BALANCE=1)."
+fi
 
 if [ "$EXECUTE" != "1" ]; then
 	echo
@@ -147,7 +241,7 @@ echo
 if [ -n "${DEPLOY_CONFIRM:-}" ]; then
 	ANSWER="$DEPLOY_CONFIRM"
 else
-	read -r -p "Type the chain ID ($CHAINID) to sign and broadcast both deployments: " ANSWER
+	read -r -p "Type the chain ID ($CHAINID) to sign and broadcast: " ANSWER
 fi
 [ "$ANSWER" = "$CHAINID" ] || die "not confirmed; nothing was sent"
 
@@ -159,19 +253,21 @@ mkdir -p "$EVIDENCE_DIR"
 	echo
 	echo "- Date (UTC): $STAMP"
 	echo "- RPC: \`$REMOTE\` (height ${HEIGHT:-?} before deployment)"
+	echo "- Code submission policy: \`$POLICY\`"
 	echo "- Deployer: \`$DEPLOYER\`"
 	echo "- Source commit: \`$COMMIT\`${DIRTY:+ (uncommitted changes present)}"
 	echo "- Toolchain: $(gno version) (pin $GNO_PIN_TAG, $GNO_PIN_COMMIT)"
 	echo "- Uploaded: $SOURCE_NOTE"
+	echo "- Status before this run: Bureau $BUREAU_STATE, Grass Club $CLUB_STATE"
 	echo
 	echo "| Package | Result | Gas used | Storage delta | Storage fee | Height | Tx hash |"
 	echo "|---|---|---:|---:|---:|---:|---|"
 } >"$OUT"
 
 field() { printf '%s\n' "$2" | sed -n -E "s/^$1:[[:space:]]+(.*)$/\1/p" | head -1 | sed -E 's/[[:space:]]+$//'; }
-deploy() { # pkgpath dir
+upload() { # pkgpath dir
 	local out
-	echo "deploying $1 ..."
+	echo "uploading $1 ..."
 	build_cmd "$1" "$2"
 	if [ -n "${LOCAL_PASSWORD:-}" ]; then
 		out="$(echo "$LOCAL_PASSWORD" | "${CMD[@]}" 2>&1)"
@@ -182,21 +278,65 @@ deploy() { # pkgpath dir
 	fi
 	local ok="FAILED"
 	printf '%s\n' "$out" | grep -q '^OK!' && ok="OK"
-	printf '| `%s` | %s | %s | %s | %s | %s | `%s` |\n' "$1" "$ok" "$(field 'GAS USED' "$out")" "$(field 'STORAGE DELTA' "$out")" \
+	printf '| `%s` | upload %s | %s | %s | %s | %s | `%s` |\n' "$1" "$ok" "$(field 'GAS USED' "$out")" "$(field 'STORAGE DELTA' "$out")" \
 		"$(field 'STORAGE FEE' "$out")" "$(field 'HEIGHT' "$out")" "$(field 'TX HASH' "$out")" >>"$OUT"
 	if [ "$ok" != "OK" ]; then
 		printf '%s\n' "$out" | grep -vE '^\s+(github|/)' | head -20 >&2
-		die "deployment of $1 failed; see $OUT"
+		die "upload of $1 failed; see $OUT"
 	fi
-	# Broadcast success is not proof: wait until the package is served.
-	for _ in $(seq 1 30); do
-		exists "$1" && { echo "  $1 is live"; return 0; }
-		sleep 2
-	done
-	die "$1 was accepted but is not served yet; check https://gpas.latest.testnets.gno.land and retry the verification"
 }
-deploy "$BUREAU_PKG" "$BUREAU_DIR"
-deploy "$CLUB_PKG" "$CLUB_DIR"
+# Broadcast success is not proof: wait until the chain reports the package
+# live. Returns 3 if it is still parked when WAIT_LIVE runs out.
+wait_live() { # pkgpath
+	local start now s last="" m reason
+	start="$(date +%s)"
+	while :; do
+		m="$(meta "$1")"
+		s="$(jfield status "$m")"
+		if [ "$s" = "live" ]; then
+			echo "  $1 is live"
+			printf '| `%s` | live (checked %s UTC) | | | | | |\n' "$1" "$(date -u +%H:%M:%S)" >>"$OUT"
+			return 0
+		fi
+		if [ "$s" != "$last" ]; then
+			reason="$(jfield reason "$m")"
+			echo "  $1: ${s:-unknown}${reason:+ ($reason)}${STATUS_PAGE:+; see $STATUS_PAGE$1}"
+			last="$s"
+		fi
+		[ "$s" = "inert" ] || [ "$s" = "unknown" ] || [ -z "$s" ] || die "$1 is $s after upload; see $OUT"
+		now="$(date +%s)"
+		if [ $((now - start)) -ge "$WAIT_LIVE" ]; then
+			printf '| `%s` | parked, not live after %ss | | | | | |\n' "$1" "$WAIT_LIVE" >>"$OUT"
+			return 3
+		fi
+		sleep "$POLL"
+	done
+}
+step() { # state pkgpath dir
+	case "$1" in
+	live)
+		echo "$2 is already live; skipping"
+		printf '| `%s` | already live | | | | | |\n' "$2" >>"$OUT"
+		return 0
+		;;
+	inert)
+		if [ "${RESUBMIT:-0}" = "1" ]; then upload "$2" "$3"; else echo "$2 is already parked by $DEPLOYER; waiting"; fi
+		;;
+	*) upload "$2" "$3" ;;
+	esac
+	wait_live "$2"
+}
+parked_exit() {
+	echo "evidence: $OUT"
+	echo
+	echo "$1 is uploaded but not live yet (an approver has to enable it)."
+	[ -n "$STATUS_PAGE" ] && echo "Its status: $STATUS_PAGE$1"
+	echo "Keep the deployer's balance, and re-run the same command later; it continues from here."
+	exit 3
+}
+
+step "$BUREAU_STATE" "$BUREAU_PKG" "$BUREAU_DIR" || parked_exit "$BUREAU_PKG"
+step "$CLUB_STATE" "$CLUB_PKG" "$CLUB_DIR" || parked_exit "$CLUB_PKG"
 
 HOME_RENDER="$(gnokey query vm/qrender -remote "$REMOTE" -data "$BUREAU_PKG:" 2>&1)"
 CLUB_RENDER="$(gnokey query vm/qrender -remote "$REMOTE" -data "$CLUB_PKG:" 2>&1)"
@@ -207,4 +347,7 @@ CLUB_RENDER="$(gnokey query vm/qrender -remote "$REMOTE" -data "$CLUB_PKG:" 2>&1
 	[[ "$HOME_RENDER" == *"Permission denied. Find the loophole."* ]] && echo "- Bureau home renders: yes" || echo "- Bureau home renders: **NO**"
 	[[ "$CLUB_RENDER" == *"The Grass Club"* ]] && echo "- Grass Club renders: yes" || echo "- Grass Club renders: **NO**"
 } >>"$OUT"
+BAL_AFTER="$(gnokey query "bank/balances/$DEPLOYER" -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: "?([^"]*)"?$/\1/p')"
+echo "- Deployer balance after: ${BAL_AFTER:-unknown} (before: ${BAL:-none})" >>"$OUT"
+echo "both packages are live"
 echo "evidence: $OUT"

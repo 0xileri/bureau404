@@ -1,6 +1,40 @@
 # Changelog
 
-## Unreleased (2026-11-26)
+## Unreleased (2026-11-27): testnet preparation
+
+Onyx turned out to run the `inert` code submission policy (uploads are parked
+until an approver enables them) and to restrict MsgRun to one address. The
+deploy and smoke-test scripts would have failed there; this fixes them and
+rehearses the real path locally. Still not deployed to a shared network.
+
+### Added
+
+- `scripts/rehearse-onyx.sh`: a local `gnoland` node with Onyx's VM params
+  (inert policy, an approver played by the script, restricted
+  `run_submitters`), funded with the documented budget; runs the deploy script
+  three times (stopped while parked, resumed, nothing left) and the smoke
+  test. Report in `evidence/rehearsal-onyx.md`; it measured the enable gas
+  (Bureau 18.4M, Club 11.2M) and the deployer's remaining balance.
+- CI builds `gnoland` and runs the Onyx rehearsal.
+
+### Changed
+
+- `scripts/deploy-testnet.sh` reads package status with `vm/qpkgmeta_json`,
+  uploads the Grass Club only once the Bureau is live, waits up to
+  `WAIT_LIVE` per package, exits 3 if still parked, and can be re-run to
+  continue (live packages are skipped, parked ones waited for). It refuses
+  paths owned by another address and checks the balance against what is left
+  to pay, since the deposit is taken at enable time.
+- `scripts/smoke-test.sh` refuses to start until both packages are live and
+  skips its MsgRun steps (sending Bob's `opinion` application as a call) when
+  the chain's `run_submitters` does not allow the signers.
+- The hosted demo image always serves the packages under `bureau404dev`, so
+  setting the repository's namespace for deployment does not change the
+  demo's paths or its Railway healthcheck.
+- Deployment docs and testnet evidence describe the parked-upload flow and
+  the Onyx parameters checked on 2026-11-26.
+
+## 2026-11-26
 
 Initial implementation of the hackathon MVP. Not yet deployed to a shared
 network.
