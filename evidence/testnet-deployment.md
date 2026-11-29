@@ -1,10 +1,28 @@
 # Testnet deployment
 
-**Status: not deployed yet.** No package of this repository has been sent to a
-shared network. No transaction hash, address or URL in this repository refers
-to a testnet deployment.
+**Status: deployed to Onyx (`onyx-1`) on 2026-11-29.** Both packages were
+uploaded from commit `f3f94f3`, enabled by Onyx's approval service within a
+few minutes, and render on the public web. The deploy script's own record is
+[`deploy-onyx-1-20261129T144455Z.md`](deploy-onyx-1-20261129T144455Z.md). The
+three-wallet smoke test has not been run on Onyx yet.
 
-What has been verified instead, on local chains built from the exact commit
+| Item | Value |
+|---|---|
+| Bureau package path | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1` |
+| Bureau upload | tx `9fDW4fzCFI9zRWxuxsKQIGOK937p/50Hpx5gcR1uz/M=` (hex `f5f0d6e1fcc2148f73456c6ec6c29020638af77ee9ff9d07a71e60711d6ecff3`), height 1,502,190, gas used 129,875,005; live at 14:48:16 UTC |
+| Grass Club package path | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1` |
+| Grass Club upload | tx `9Y/nj7r3XcZLqgHLj2lxIxCJB9A9WYJ8KpCL72hVkS8=` (hex `f58fe78fbaf75dc64baa01cb8f697123108907d03d59827c2a908bef6855912f`), height 1,502,266, gas used 16,321,743; live at 14:52:53 UTC |
+| Source commit | `f3f94f30a9bf6972471b157c748647f7d04684f9` |
+| Deployer | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6` |
+| Cost | 9.1866 GNOT: two upload fees of 0.21 GNOT, and storage deposits of 7.3796 GNOT (Bureau) and 1.387 GNOT (Grass Club) taken when each was enabled; balance 100 → 90.8134 GNOT |
+| Public Bureau page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1> |
+| Public Grass Club page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1> |
+| Smoke test report | not run yet |
+
+The heights and gas figures were re-read from the Onyx RPC (`/tx?hash=`), and
+the package status from `vm/qpkgmeta_json` (`"status":"live"` for both).
+
+Verified before the deployment, on local chains built from the exact commit
 Onyx runs:
 
 - unit tests: [`test-run.log`](test-run.log), summary in [`test-results.md`](test-results.md);
@@ -34,18 +52,8 @@ Target network, as checked on 2026-11-26 (rules re-checked 2026-11-26 14:15 UTC)
 | CLA | `r/sys/cla`: "CLA enforcement is currently DISABLED" |
 | Web | <https://onyx.testnets.gno.land> (`latest.testnets.gno.land` redirects there) |
 
-To deploy, follow [`docs/deployment.md`](../docs/deployment.md). The deploy
-script writes `deploy-<chain>-<time>.md` and the smoke test writes
-`smoke-<chain>-<time>.md` in this folder; copy the package paths, heights and
-transaction hashes into the table below.
-
-| Item | Value |
-|---|---|
-| Bureau package path | TBD |
-| Bureau deploy tx / height | TBD |
-| Grass Club package path | TBD |
-| Grass Club deploy tx / height | TBD |
-| Source commit | TBD |
-| Public Bureau page | TBD |
-| Public Grass Club page | TBD |
-| Smoke test report | TBD |
+To deploy again (for example after a testnet reset), follow
+[`docs/deployment.md`](../docs/deployment.md). The deploy script writes
+`deploy-<chain>-<time>.md` and the smoke test writes `smoke-<chain>-<time>.md`
+in this folder; copy the package paths, heights and transaction hashes into
+the table at the top.

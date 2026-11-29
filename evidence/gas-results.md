@@ -45,6 +45,12 @@ balance only when the package is enabled. With the recommended budget
 (deployer 15 GNOT, Bob 2, Charlie 1) the deployer had 5.81 GNOT left after
 both deployments and 2.47 GNOT after the full smoke test.
 
+On Onyx itself (2026-11-29, [`testnet-deployment.md`](testnet-deployment.md)):
+upload gas 129,875,005 (Bureau) and 16,321,743 (Grass Club), about 10,700
+gas above the rehearsal for each; deposits
+7.3796 GNOT and 1.387 GNOT, exactly the rehearsal's 73,796 and 13,870 bytes.
+The deployment cost the deployer 9.1866 GNOT in total.
+
 ## Player actions
 
 Gas used per transaction, and storage added (the deposit the signer locks).

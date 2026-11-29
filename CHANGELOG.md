@@ -37,6 +37,19 @@ rehearses the real path locally. Still not deployed to a shared network.
   `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`, ready for the Onyx upload
   (`scripts/set-namespace.sh`). Unit tests (26) and the local end-to-end run
   (46 checks) pass under it. The hosted demo keeps `bureau404dev`.
+- `scripts/smoke-test.sh`, when signing interactively, names the key before
+  each password prompt (gnokey's own prompt was captured with the output, so
+  the script looked frozen) and asks again, up to three times, after a wrong
+  password, which sends nothing. Checked locally through a pseudo-terminal
+  with a deliberately wrong first password: all 43 checks passed.
+
+### Deployed
+
+- 2026-11-29: both packages are live on Onyx (`onyx-1`) from commit
+  `f3f94f3`: the Bureau at height 1,502,190 and the Grass Club at 1,502,266,
+  each enabled by the approval service within minutes. They cost the deployer
+  9.1866 GNOT (fees and storage deposits). Details in
+  `evidence/testnet-deployment.md`. The smoke test on Onyx is still to run.
 
 ## 2026-11-26
 

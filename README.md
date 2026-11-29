@@ -18,7 +18,7 @@ does exactly that.
 | | |
 |---|---|
 | Hosted demo | **[bureau404.up.railway.app](https://bureau404.up.railway.app)**: browse a pre-seeded game (read-only; a private dev chain at the testnet's Gno version that resets on every redeploy, not the testnet). See [`deploy/demo/`](deploy/demo/README.md). |
-| Testnet deployment | **Not deployed yet.** See [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md). |
+| Testnet deployment | **Live on Onyx (`onyx-1`) since 2026-11-29:** [Bureau](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1) and [Grass Club](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1). Transactions and costs: [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md). |
 | Demo video | Not recorded yet. Script: [`docs/demo-script.md`](docs/demo-script.md). |
 | Toolchain | Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx (`onyx-1`) runs |
 | Status | Complete and tested on local chains: 26 unit tests, a 46-check three-wallet end-to-end run, and full deployment rehearsals, one of them on a local node with Onyx's submission rules. See [`evidence/`](evidence/). |
@@ -162,7 +162,7 @@ Full review: [`docs/security.md`](docs/security.md). Design and state layout:
 
 ## Known limitations and roadmap
 
-- Not yet deployed to the testnet; no demo video yet.
+- No demo video yet, and the three-wallet smoke test has not been run on the testnet yet.
 - Signing through the Adena wallet has not been tested by the authors (the
   gnoweb forms and transaction links were checked; `gnokey` signing is tested).
 - The Grass Club is a self-authored integration example, not independent

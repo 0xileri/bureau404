@@ -12,7 +12,9 @@
 # Optional:
 #   KEYHOME        gnokey home directory (default: gnokey's default)
 #   LOCAL_PASSWORD password piped to gnokey; only for throwaway local keys.
-#                  If unset, gnokey prompts for each signature.
+#                  If unset, each signature asks for the key's password,
+#                  naming the key, and asks again (up to 3 times) after a
+#                  wrong password, which sends nothing.
 #   GAS_WANTED     per-transaction gas limit (default 20000000)
 #   GAS_FEE        per-transaction fee (default 20000ugnot, i.e. 1ugnot/1000 gas)
 #   WITH_PROXY=1   also run the hostile-proxy checks (needs gno/e2eproxy deployed)
@@ -102,12 +104,23 @@ STEP=0
 	echo "|---:|---|---|---|---|---|---|---:|---:|---:|---|"
 } >"$REPORT"
 
-sign() { # key, then the gnokey command
+sign() { # label, then the gnokey command
+	local label=$1 out try
+	shift
 	if [ -n "${LOCAL_PASSWORD:-}" ]; then
 		echo "$LOCAL_PASSWORD" | "$@" 2>&1
-	else
-		"$@" 2>&1
+		return
 	fi
+	# gnokey prints its password prompt on stderr, which the caller captures,
+	# so name the key on the terminal instead. A wrong password sends nothing,
+	# so ask again rather than let one typo break the scenario.
+	for try in 1 2 3; do
+		echo "[$((STEP + 1))] $label: enter the password for this key (typing stays hidden)" >&2
+		out="$("$@" 2>&1)"
+		printf '%s\n' "$out" | grep -q 'invalid account password' || break
+		echo "    wrong password, nothing was sent (attempt $try of 3)" >&2
+	done
+	printf '%s\n' "$out"
 }
 
 field() { # name, output
@@ -146,13 +159,13 @@ call() { # signer-name key pkg func expected args...
 		shown+="${shown:+, }\"${a:0:12}$([ ${#a} -gt 12 ] && echo …)\""
 	done
 	local out
-	out="$(sign gnokey maketx call -pkgpath "$pkg" -func "$fn" "${args[@]}" "${TXFLAGS[@]}" "$key")"
+	out="$(sign "$who ($key) $fn" gnokey maketx call -pkgpath "$pkg" -func "$fn" "${args[@]}" "${TXFLAGS[@]}" "$key")"
 	record "$who" call "${pkg##*/r/}.$fn($shown)" "$want" "$out"
 }
 
 run_script() { # signer-name key label expected file
 	local who=$1 key=$2 label=$3 want=$4 file=$5 out
-	out="$(sign gnokey maketx run "${TXFLAGS[@]}" "$key" "$file")"
+	out="$(sign "$who ($key) $label" gnokey maketx run "${TXFLAGS[@]}" "$key" "$file")"
 	record "$who" run "$label" "$want" "$out"
 }
 

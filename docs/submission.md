@@ -32,10 +32,10 @@ authority or official gno.land product, and its permits confer no rights.
 Fill in the remaining links only after the real deployment and recording.
 
 - Repository: https://github.com/0xileri/bureau404
-- Bureau testnet deployment: TBD
-- Grass Club testnet deployment: TBD
+- Bureau testnet deployment: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1
+- Grass Club testnet deployment: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1
 - Demo video: TBD
-- Deployment transaction hashes and release commit: TBD
+- Deployment transaction hashes: see `evidence/testnet-deployment.md` (Bureau at height 1,502,190, Grass Club at 1,502,266, from commit `f3f94f3`); release tag: TBD
 
 ## Pre-submission checklist
 
