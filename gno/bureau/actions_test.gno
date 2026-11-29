@@ -437,7 +437,7 @@ func TestT24CallerPolicy(cur realm, t *testing.T) {
 	for _, path := range []string{
 		"gno.land/r/evil/proxy",
 		"gno.land/r/evil/e/" + s(alice) + "/run", // a realm path that merely looks like a run path
-		"gno.land/r/bureau404dev/grassclub/v1",
+		"gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1",
 	} {
 		testing.SetRealm(testing.NewCodeRealm(path))
 		expectEq(t, "apply via "+path, "ERROR:USER_SIGNATURE_REQUIRED", Apply(cross(cur), "grass"))

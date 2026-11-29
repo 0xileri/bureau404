@@ -67,7 +67,7 @@ on a shared network.
 ## Play locally
 
 ```sh
-scripts/local.sh             # gnoweb at http://127.0.0.1:8888/r/bureau404dev/bureau404/v1
+scripts/local.sh             # gnoweb at http://127.0.0.1:8888/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1
 SEED=1 scripts/local.sh      # same, pre-filled with the smoke scenario
 ```
 

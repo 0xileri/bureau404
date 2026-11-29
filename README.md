@@ -97,7 +97,7 @@ scripts/test.sh               # fmt, lint, unit tests
 scripts/local-e2e.sh          # fresh local chain, three wallets, every flow, gnoweb pages
 scripts/rehearse-deploy.sh    # real deploy script against an empty local chain, then smoke test
 scripts/rehearse-onyx.sh      # the same on a local gnoland node with Onyx's rules (parked uploads, approver)
-SEED=1 scripts/local.sh       # play locally at http://127.0.0.1:8888/r/bureau404dev/bureau404/v1
+SEED=1 scripts/local.sh       # play locally at http://127.0.0.1:8888/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1
 ```
 
 On Windows: `wsl -e bash scripts/test.sh` from the repository folder.

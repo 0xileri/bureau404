@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"gno.land/p/nt/testutils/v0"
-	bureau "gno.land/r/bureau404dev/bureau404/v1"
+	bureau "gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1"
 )
 
 var (

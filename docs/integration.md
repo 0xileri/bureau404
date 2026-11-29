@@ -85,5 +85,5 @@ gnokey query vm/qeval -remote <rpc> \
 
 Put your realm next to the Bureau in a `gnowork.toml` workspace (as
 `gno/` is here) so `gno test` and `gnodev` resolve the import locally, and
-use the placeholder path `gno.land/r/bureau404dev/bureau404/v1`. Before
-deploying, switch the import to the live path.
+import the Bureau by its Onyx testnet path,
+`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1`.

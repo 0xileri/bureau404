@@ -1,10 +1,10 @@
 # Bureau 404 smoke test
 
-- Date (UTC): 20261127T131424Z
+- Date (UTC): 20261129T143911Z
 - Chain ID: `dev`
 - RPC: `127.0.0.1:26657`
-- Bureau: `gno.land/r/bureau404dev/bureau404/v1`
-- Grass Club: `gno.land/r/bureau404dev/grassclub/v1`
+- Bureau: `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1`
+- Grass Club: `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1`
 - Alice: `g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx`
 - Bob: `g1uljcy8lxv63q83pxzep52467mgc943hjmrlums`
 - Charlie: `g1ekg57d3letc7vs922m9u7plpyxnar93p6v7xdr`
@@ -12,36 +12,36 @@
 
 | # | Signer | Message | Call | Result | Expected | Check | Gas used | Storage delta | Height | Tx hash |
 |---:|---|---|---|---|---|---|---:|---:|---:|---|
-| 1 | Alice | call | `bureau404dev/bureau404/v1.Apply("grass")` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=1 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 7709243 | 12894 bytes | 3 | `gHlyjASy7kkgKyQozQbKJyjquPeSMtUXi/reZXboDhE=` |
-| 2 | Alice | call | `bureau404dev/bureau404/v1.Apply("grass")` | `ALREADY_APPLIED:REJECTED notice=1 appeals_left=8` | `ALREADY_APPLIED:REJECTED…` | pass | 4751456 | 0 bytes | 5 | `ImNwT3YAqkD8qJq+u++7IskUfvKfTYqHuwwc+0mPsxk=` |
-| 3 | Bob | call | `bureau404dev/bureau404/v1.Apply("grass")` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=2 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 8636055 | 2411 bytes | 7 | `z9ACyJvP/S9cF/dEzj/uup7/dSIGADAEZh4b4ok7YvQ=` |
-| 4 | Charlie | call | `bureau404dev/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5113546 | 0 bytes | 9 | `abdtyt3uQ4IWS/GaW8D/ut9Rl0Gp4AM6OQgTAIzcK0A=` |
-| 5 | Alice | call | `bureau404dev/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5429272 | 0 bytes | 11 | `oLWRQEKv/EfGIYt+icK/F24CZgrOzUobx0hBUWX1sUg=` |
-| 6 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-1", "OUTDOORS", "")` | `REJECTED:WRONG_FORM notice=3 appeals_left=7` | `REJECTED:WRONG_FORM…` | pass | 8656204 | 174 bytes | 13 | `s441avlgjmsgs2ZUgaFMWaxmn+mVrDT6O7/b8bSUuOs=` |
-| 7 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "INDOORS", "")` | `REJECTED:WRONG_DECLARATION notice=4 appeals_left=6` | `REJECTED:WRONG_DECLARATION…` | pass | 8669616 | 166 bytes | 15 | `2U09RsoSA2LEUU4Jz8wwQvwyPG8EI1nuBqFO6ZncNzU=` |
-| 8 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `REJECTED:NO_WITNESS_CONSENT notice=5 appeals_left=5` | `REJECTED:NO_WITNESS_CONSENT…` | pass | 9368090 | 209 bytes | 17 | `4AcJvJOmDX2PTZe23FvG3Mu/8PChUFcUY+z9NYFFbPE=` |
-| 9 | Charlie | call | `bureau404dev/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `ERROR:WITNESS_NOT_REJECTED` | `ERROR:WITNESS_NOT_REJECTED…` | pass | 4571755 | 0 bytes | 19 | `hl1A9t04t1O1PxY9wmJ5EH0oQgxqtKG0dxa9V1B24/0=` |
-| 10 | Bob | call | `bureau404dev/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `AUTHORIZED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx slots_left=19` | `AUTHORIZED…` | pass | 7247566 | 867 bytes | 21 | `FzmVy9RbwJPRXpp47xiUGmnfH6qyH22foVAlNhqj6H0=` |
-| 11 | Bob | call | `bureau404dev/bureau404/v1.RevokeWitness("grass", "g1g4kg8ckvp6…")` | `REVOKED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | `REVOKED…` | pass | 6633190 | 7 bytes | 23 | `1O3X3jGj23Wr/nEByoR6E4sVzq1H038Jb83rcvgo2E8=` |
-| 12 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `REJECTED:WITNESS_CONSENT_REVOKED notice=6 appeals_left=4` | `REJECTED:WITNESS_CONSENT_REVOKED…` | pass | 9473318 | 228 bytes | 25 | `TOupTuZmUb3SYgjPD7LAzdA5PpaRWJN0rH/P4lyEaNY=` |
-| 13 | Bob | call | `bureau404dev/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `AUTHORIZED:REACTIVATED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | `AUTHORIZED:REACTIVATED…` | pass | 6551548 | 0 bytes | 27 | `U1eSUKnrNvwestEHVM0CyKUuHAwCYLe73X7VljAL+qc=` |
+| 1 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Apply("grass")` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=1 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 7768750 | 13006 bytes | 3 | `uLQXBjcE4veerRHqngzbo47QWdOsFPEECPby41nvWok=` |
+| 2 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Apply("grass")` | `ALREADY_APPLIED:REJECTED notice=1 appeals_left=8` | `ALREADY_APPLIED:REJECTED…` | pass | 4789746 | 0 bytes | 5 | `Z3r2JPFlEao440jD1MfHjHklIYWOoyPFM8MUD8GCHMM=` |
+| 3 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Apply("grass")` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=2 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 8696682 | 2467 bytes | 7 | `pQFyqbq81gnEhR4rTkFs2vmrZ5T57fJTK8Hvr6a+WaY=` |
+| 4 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5159816 | 0 bytes | 9 | `0Yh9hqrXJZMG/2gGWfCDAJoLAMeAWh1dZ4w/zLLQQYk=` |
+| 5 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5476662 | 0 bytes | 11 | `VyiRr6DEwQeRPJFnV1myuzi570oKjk+thx4YUjwgKV0=` |
+| 6 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-1", "OUTDOORS", "")` | `REJECTED:WRONG_FORM notice=3 appeals_left=7` | `REJECTED:WRONG_FORM…` | pass | 8722431 | 174 bytes | 13 | `ixYLCoNv7/YD/vgk8eMcuV0Ju7YDTGKTjvNXzFOjIsU=` |
+| 7 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "INDOORS", "")` | `REJECTED:WRONG_DECLARATION notice=4 appeals_left=6` | `REJECTED:WRONG_DECLARATION…` | pass | 8735843 | 166 bytes | 15 | `aeMFUsphqIN+f5jKigQFwLckgBoJ/z08tsmFMCuDqu8=` |
+| 8 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `REJECTED:NO_WITNESS_CONSENT notice=5 appeals_left=5` | `REJECTED:NO_WITNESS_CONSENT…` | pass | 9438227 | 209 bytes | 17 | `46HPhj71ictFVkq0y4Y3s1Fdu7KciK+OSSZk3uX2sgw=` |
+| 9 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `ERROR:WITNESS_NOT_REJECTED` | `ERROR:WITNESS_NOT_REJECTED…` | pass | 4608915 | 0 bytes | 19 | `Yl5fNQz7wrBMOixaI+ygbLJ5HRgyyaHCUb6cNPIHtiU=` |
+| 10 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `AUTHORIZED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx slots_left=19` | `AUTHORIZED…` | pass | 7305863 | 867 bytes | 21 | `7Hmixjq+ISvN0YfnevKMPp/Ic+TmmyF4UH8VVbIbM3s=` |
+| 11 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.RevokeWitness("grass", "g1g4kg8ckvp6…")` | `REVOKED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | `REVOKED…` | pass | 6688211 | 7 bytes | 23 | `wePUtW4lPslrQ7KBS2GWKQ8wzcSaRiNH6oLi6vfP7Ak=` |
+| 12 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `REJECTED:WITNESS_CONSENT_REVOKED notice=6 appeals_left=4` | `REJECTED:WITNESS_CONSENT_REVOKED…` | pass | 9543455 | 228 bytes | 25 | `nTWvR9Dspp5c39lEoSu5UQxWa8Yhy8rBdXt4diFWoTc=` |
+| 13 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.AuthorizeWitness("grass", "g1g4kg8ckvp6…")` | `AUTHORIZED:REACTIVATED permit=grass applicant=g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | `AUTHORIZED:REACTIVATED…` | pass | 6607213 | 0 bytes | 27 | `lBS9ekAjG4OU03HMvYaKnuEY+dYniiEb6ziNo3B7XyY=` |
 | 14 | (query) | qeval | `PreviewAppeal(alice)` | `("WOULD_APPROVE:B404-V1-GRASS-1" string)` | `WOULD_APPROVE:B404-V1-GRASS-` | pass | - | - | - | - |
-| 15 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `APPROVED:B404-V1-GRASS-1 notice=7` | `APPROVED:B404-V1-GRASS-…` | pass | 10367461 | 5290 bytes | 29 | `wiSzE0nJMCzjcFI+XWvKR++NgnJ76M5M6VMZ0iF9FYU=` |
-| 16 | Alice | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `ALREADY_ISSUED:B404-V1-GRASS-1` | `ALREADY_ISSUED:B404-V1-GRASS-1…` | pass | 5084845 | 0 bytes | 31 | `WHxVx80p44FlGT9uJlAH+9XD7cyk71mGCcTH5DCXT2w=` |
-| 17 | Bob | call | `bureau404dev/bureau404/v1.RevokeWitness("grass", "g1g4kg8ckvp6…")` | `ERROR:CONSENT_ALREADY_USED` | `ERROR:CONSENT_ALREADY_USED…` | pass | 5183235 | 0 bytes | 33 | `PmCGOY9jQ6p3ScD6WBniEefZK3k4qI2OtggyUCbT9sc=` |
-| 18 | Alice | call | `bureau404dev/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 8147408 | 11086 bytes | 35 | `4ACDAjs1TbU620qxiYX2G9C0xspkrnN+RK93tb6D4no=` |
-| 19 | Alice | call | `bureau404dev/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 5882751 | 0 bytes | 37 | `ca0N7Ww02GOVS/zoQGxNuOYQRrdWzaeGOZNxfmzPT6Q=` |
-| 20 | Charlie | call | `bureau404dev/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5114780 | 0 bytes | 39 | `73fLumhnxY3PE1CJ+nEPP0Fqy9USiKM0BLUPMr7sD6I=` |
-| 21 | Bob | call | `bureau404dev/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5437585 | 0 bytes | 41 | `iwoRtaKD5mYqKwLBtRQArkZYD3FSJdSf7UXHtRcu35o=` |
-| 22 | Bob | run | `run: bureau.Apply(opinion)` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=8 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 11111852 | 2370 bytes | 43 | `aQ/VujHszbwg4yRnd0aNPvtoaV/bAGE7DzVH6m7XrbE=` |
-| 23 | Charlie | run | `run: club.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 7875526 | 0 bytes | 45 | `MraVnGqYguVsF+7uyx+OxBRFC2ILC8dbf8y2u4z55rM=` |
-| 24 | Alice | run | `run: club.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 8646053 | 0 bytes | 47 | `afoKxRFicQhv0uVupGFNK/GYYo/K2Y2vN/I8oPv5Qs0=` |
-| 25 | Charlie | call | `bureau404dev/e2eproxy.ProxyApply("grass")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2217741 | 0 bytes | 49 | `QV2pNnuVQQ+EpbCM26EcD5j2V8GBclYFbRlEb0+qApk=` |
-| 26 | Charlie | call | `bureau404dev/e2eproxy.ProxyAuthorize("grass", "g1g4kg8ckvp6…")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2220424 | 0 bytes | 51 | `mP+ZFvOMx15DiNkoT21el9/lXYu/rvPxuw8xb/XSJDM=` |
-| 27 | Alice | call | `bureau404dev/e2eproxy.ProxyEnterClub()` | `DENIED:USER_SIGNATURE_REQUIRED` | `DENIED:USER_SIGNATURE_REQUIRED…` | pass | 1536651 | 0 bytes | 53 | `sZL6wfKC9fPvuSwM7PEdvq1vk0EwqzXx6huroaOsS9k=` |
-| 28 | Alice | call | `bureau404dev/bureau404/v1.AuthorizeWitness("grass", "g1uljcy8lxv6…")` | `AUTHORIZED permit=grass applicant=g1uljcy8lxv63q83pxzep52467mgc943hjmrlums slots_left=19` | `AUTHORIZED…` | pass | 7272910 | 842 bytes | 55 | `sOCoF6FPlelieeUv5UhxdBDiMZG6zEkeHOzcABbN0ew=` |
-| 29 | Bob | call | `bureau404dev/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1g4kg8ckvp6…")` | `APPROVED:B404-V1-GRASS-2 notice=9` | `APPROVED:B404-V1-GRASS-…` | pass | 10692202 | 792 bytes | 57 | `Jfvq+GwmpG1qCIsstNIr6+dEbFY11pY+L4TCAieT2bI=` |
-| 30 | Bob | call | `bureau404dev/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 9035018 | 617 bytes | 59 | `H13SRVkI9KLaqlzBo09NyOVnYmUfE9N+w5TqZJ8e7cQ=` |
+| 15 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `APPROVED:B404-V1-GRASS-1 notice=7` | `APPROVED:B404-V1-GRASS-…` | pass | 10441350 | 5290 bytes | 29 | `7YTtNpZSneUC1lA6fKKNQmk+KFfhu1uwVm6mJHOR9MM=` |
+| 16 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1uljcy8lxv6…")` | `ALREADY_ISSUED:B404-V1-GRASS-1` | `ALREADY_ISSUED:B404-V1-GRASS-1…` | pass | 5124245 | 0 bytes | 31 | `sfdGFELiHvjGajvIj7n5MGnZsLpJPQVQLkFusjn7JZY=` |
+| 17 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.RevokeWitness("grass", "g1g4kg8ckvp6…")` | `ERROR:CONSENT_ALREADY_USED` | `ERROR:CONSENT_ALREADY_USED…` | pass | 5223195 | 0 bytes | 33 | `/h2XK38TJG4PXFDVMk05CNQW+jyeH0w++q3Tfo42/AU=` |
+| 18 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 8202466 | 11142 bytes | 35 | `lYLtbSbNLyxgVTviWdORSuoe/PiR413MNF27J3kC8Hg=` |
+| 19 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 5930141 | 0 bytes | 37 | `rbofRs897oXeRF27NEvoltu0PAr/kA64GdItb9LjJVA=` |
+| 20 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5161050 | 0 bytes | 39 | `5fmt9fq68C/VizixsDnKhovv3g1kfUamEghmxreAHrs=` |
+| 21 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 5484975 | 0 bytes | 41 | `P8n7sPUpdIrhEiWM5Anu9iG6sY7gsAi3q1BLZ2r29HU=` |
+| 22 | Bob | run | `run: bureau.Apply(opinion)` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=8 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 11208609 | 2426 bytes | 43 | `o88YXD5zml6S3kwSkSNnqXUm+UsmOFWGOuxSBxcxdTg=` |
+| 23 | Charlie | run | `run: club.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 7959626 | 0 bytes | 45 | `g5+nGzqqnGYoGOFcmGNGK3LtrcvdEgcedSdIc2roVaA=` |
+| 24 | Alice | run | `run: club.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 8731273 | 0 bytes | 47 | `R053bW7Hii7Le21WPNx+d4l1w0TZQvNIimMVCXFIU0w=` |
+| 25 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyApply("grass")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2250991 | 0 bytes | 49 | `TzX4FamsKnieUVICiEyeygL632v4wlVGi7QN7jSC7Vg=` |
+| 26 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyAuthorize("grass", "g1g4kg8ckvp6…")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2253664 | 0 bytes | 51 | `ZWTQWA12vxyTnR5GFULiPh1PaJqWGVWISEuJRuNQOu8=` |
+| 27 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyEnterClub()` | `DENIED:USER_SIGNATURE_REQUIRED` | `DENIED:USER_SIGNATURE_REQUIRED…` | pass | 1550561 | 0 bytes | 53 | `Mg9x1AlFMY1iNr8LbjqTNOz+cxOvPJoNSqvDhW5x7/k=` |
+| 28 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.AuthorizeWitness("grass", "g1uljcy8lxv6…")` | `AUTHORIZED permit=grass applicant=g1uljcy8lxv63q83pxzep52467mgc943hjmrlums slots_left=19` | `AUTHORIZED…` | pass | 7331207 | 842 bytes | 55 | `C2fqoixrsqSsN69RzAHTp6MWS3zwi1VPPAHJ4PRPgsE=` |
+| 29 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1g4kg8ckvp6…")` | `APPROVED:B404-V1-GRASS-2 notice=9` | `APPROVED:B404-V1-GRASS-…` | pass | 10766105 | 792 bytes | 57 | `hB2bCEwZv3J0Z2F6WL7demvk4molTa9UAHeEQht1vEc=` |
+| 30 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 9091196 | 617 bytes | 59 | `afQOQWHJ4SSoXX8YZldsXVkSTqE8j5nljtyKX5Oha3Y=` |
 | 31 | (query) | qeval | `HasPermit(alice, grass)` | `(true bool)` | `true` | pass | - | - | - | - |
 | 32 | (query) | qeval | `HasPermit(bob, grass)` | `(true bool)` | `true` | pass | - | - | - | - |
 | 33 | (query) | qeval | `HasPermit(charlie, grass)` | `(false bool)` | `false` | pass | - | - | - | - |
@@ -65,12 +65,12 @@
 
 | URL | HTTP | Contains | Check |
 |---|---:|---|---|
-| `/r/bureau404dev/bureau404/v1` | 200 | `BUREAU 404` | pass |
-| `/r/bureau404dev/bureau404/v1:permit/grass` | 200 | `Permit to Touch Grass` | pass |
-| `/r/bureau404dev/bureau404/v1:laws` | 200 | `The Lawbook` | pass |
-| `/r/bureau404dev/bureau404/v1:archive` | 200 | `Archive of Notices` | pass |
-| `/r/bureau404dev/bureau404/v1:verify/B404-V1-GRASS-1` | 200 | `CERTIFICATE OF ADMINISTRATIVE SURVIVAL` | pass |
-| `/r/bureau404dev/bureau404/v1$source&file=rules.gno` | 200 | `FORM-404` | pass |
-| `/r/bureau404dev/bureau404/v1$help&func=Apply&permitID=grass` | 200 | `Apply` | pass |
-| `/r/bureau404dev/bureau404/v1$help&func=Appeal&permitID=grass` | 200 | `Appeal` | pass |
-| `/r/bureau404dev/grassclub/v1` | 200 | `The Grass Club` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1` | 200 | `BUREAU 404` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1:permit/grass` | 200 | `Permit to Touch Grass` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1:laws` | 200 | `The Lawbook` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1:archive` | 200 | `Archive of Notices` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1:verify/B404-V1-GRASS-1` | 200 | `CERTIFICATE OF ADMINISTRATIVE SURVIVAL` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1$source&file=rules.gno` | 200 | `FORM-404` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1$help&func=Apply&permitID=grass` | 200 | `Apply` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1$help&func=Appeal&permitID=grass` | 200 | `Appeal` | pass |
+| `/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1` | 200 | `The Grass Club` | pass |

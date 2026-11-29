@@ -33,6 +33,10 @@ rehearses the real path locally. Still not deployed to a shared network.
   demo's paths or its Railway healthcheck.
 - Deployment docs and testnet evidence describe the parked-upload flow and
   the Onyx parameters checked on 2026-11-26.
+- 2026-11-29: the namespace is now the deployer's address,
+  `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`, ready for the Onyx upload
+  (`scripts/set-namespace.sh`). Unit tests (26) and the local end-to-end run
+  (46 checks) pass under it. The hosted demo keeps `bureau404dev`.
 
 ## 2026-11-26
 

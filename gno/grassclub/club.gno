@@ -16,7 +16,7 @@ import (
 	"strings"
 
 	"gno.land/p/nt/bptree/v0"
-	bureau "gno.land/r/bureau404dev/bureau404/v1"
+	bureau "gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1"
 )
 
 // RequiredPermit is the Bureau permit checked at the gate.
