@@ -42,6 +42,16 @@ rehearses the real path locally. Still not deployed to a shared network.
   the script looked frozen) and asks again, up to three times, after a wrong
   password, which sends nothing. Checked locally through a pseudo-terminal
   with a deliberately wrong first password: all 43 checks passed.
+- `scripts/smoke-test.sh` retries its read-only queries (package status,
+  `run_submitters`, `qeval`, `qrender`) up to three times. On 2026-11-30 about
+  one Onyx status query in ten came back without data, which made the script
+  stop with "unreadable … not live" and could have put a false FAIL in a
+  report that the same keys cannot produce again. Transactions are not
+  retried. If `run_submitters` stays unreadable the script stops before
+  signing, instead of taking it for an open list. Tested through a local
+  proxy that fails every other read query (20 failures injected, all 46
+  checks passed; the previous script stopped at the first one) and one that
+  refuses the param (stopped, no transaction sent).
 
 ### Deployed
 

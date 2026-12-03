@@ -56,12 +56,28 @@ if [ "$A_ADDR" = "$B_ADDR" ] || [ "$A_ADDR" = "$C_ADDR" ] || [ "$B_ADDR" = "$C_A
 	exit 1
 fi
 
+# Read-only queries are retried: Onyx's RPC now and then answers one without
+# data (seen on 2026-11-30), and a false FAIL in a report that these keys
+# cannot run again would be misleading. Transactions are never retried, since
+# a retry could apply one twice. Prints gnokey's output; fails if no attempt
+# returned a data line.
+rquery() { # query path, then gnokey query flags
+	local path=$1 out try
+	shift
+	for try in 1 2 3; do
+		out="$(gnokey query "$path" -remote "$REMOTE" "$@" 2>&1)" &&
+			printf '%s\n' "$out" | grep -q '^data:' && { printf '%s\n' "$out"; return 0; }
+		[ "$try" -lt 3 ] && sleep 2
+	done
+	printf '%s\n' "$out"
+	return 1
+}
+
 # Both packages must be live. On a chain with the "inert" code submission
 # policy an uploaded package stays parked until an approver enables it, and
 # every call to it fails until then.
 pkg_status() {
-	gnokey query vm/qpkgmeta_json -remote "$REMOTE" -data "$1" 2>/dev/null |
-		sed -n -E 's/^data: .*"status":"([a-z]+)".*/\1/p' | head -1
+	rquery vm/qpkgmeta_json -data "$1" | sed -n -E 's/^data: .*"status":"([a-z]+)".*/\1/p' | head -1
 }
 for p in "$BUREAU_PKG" "$CLUB_PKG"; do
 	s="$(pkg_status "$p")"
@@ -74,7 +90,13 @@ done
 # MsgRun is open to everyone when the run_submitters param is empty; once it
 # lists an address, only listed signers may send MsgRun (Onyx lists one, as
 # of 2026-11-26). WITH_RUN=0 skips the MsgRun steps, WITH_RUN=1 forces them.
-RUN_SUBMITTERS="$(gnokey query params/vm:p:run_submitters -remote "$REMOTE" 2>/dev/null | sed -n -E 's/^data: (.*)$/\1/p' | head -1)"
+# An unreadable param must not be taken for an empty (open) list.
+if ! RS_OUT="$(rquery params/vm:p:run_submitters)"; then
+	echo "error: cannot read params/vm:p:run_submitters from $REMOTE:" >&2
+	printf '%s\n' "$RS_OUT" | head -5 >&2
+	exit 1
+fi
+RUN_SUBMITTERS="$(printf '%s\n' "$RS_OUT" | sed -n -E 's/^data: (.*)$/\1/p' | head -1)"
 run_open_to() {
 	case "$RUN_SUBMITTERS" in "" | null | "[]" | '""') return 0 ;; esac
 	[[ "$RUN_SUBMITTERS" == *"$1"* ]]
@@ -171,7 +193,7 @@ run_script() { # signer-name key label expected file
 
 query() { # label expected data
 	local label=$1 want=$2 data=$3 out val check
-	out="$(gnokey query vm/qeval -remote "$REMOTE" -data "$data" 2>&1)"
+	out="$(rquery vm/qeval -data "$data")"
 	val="$(printf '%s\n' "$out" | sed -n -E 's/^data: (.*)$/\1/p' | head -1)"
 	if [[ "$val" == *"$want"* ]]; then check="pass"; else check="**FAIL**"; FAILS=$((FAILS + 1)); fi
 	STEP=$((STEP + 1))
@@ -181,7 +203,7 @@ query() { # label expected data
 
 render_check() { # route expected-substring
 	local route=$1 want=$2 out check
-	out="$(gnokey query vm/qrender -remote "$REMOTE" -data "$BUREAU_PKG:$route" 2>&1)"
+	out="$(rquery vm/qrender -data "$BUREAU_PKG:$route")"
 	if [[ "$out" == *"$want"* ]]; then check="pass"; else check="**FAIL**"; FAILS=$((FAILS + 1)); fi
 	STEP=$((STEP + 1))
 	printf '| %s | (query) | qrender | `:%s` | contains | `%s` | %s | - | - | - | - |\n' "$STEP" "$route" "$want" "$check" >>"$REPORT"
