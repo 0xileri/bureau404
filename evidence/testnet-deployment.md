@@ -3,8 +3,14 @@
 **Status: deployed to Onyx (`onyx-1`) on 2026-11-29.** Both packages were
 uploaded from commit `f3f94f3`, enabled by Onyx's approval service within a
 few minutes, and render on the public web. The deploy script's own record is
-[`deploy-onyx-1-20261129T144455Z.md`](deploy-onyx-1-20261129T144455Z.md). The
-three-wallet smoke test has not been run on Onyx yet.
+[`deploy-onyx-1-20261129T144455Z.md`](deploy-onyx-1-20261129T144455Z.md).
+
+The three-wallet smoke test ran on Onyx on 2026-12-04: 32 of 41 checks
+passed. All nine failures trace back to passwords refused three times, so
+four steps were never sent and five other checks depended on them. Every
+transaction that reached the chain returned the answer the rules give. The
+same keys cannot run the scenario twice; the finishing run
+(`scripts/smoke-finish.sh`, five signatures) is still to do.
 
 | Item | Value |
 |---|---|
@@ -17,7 +23,7 @@ three-wallet smoke test has not been run on Onyx yet.
 | Cost | 9.1866 GNOT: two upload fees of 0.21 GNOT, and storage deposits of 7.3796 GNOT (Bureau) and 1.387 GNOT (Grass Club) taken when each was enabled; balance 100 → 90.8134 GNOT |
 | Public Bureau page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1> |
 | Public Grass Club page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1> |
-| Smoke test report | not run yet |
+| Smoke test report | [`smoke-onyx-1-20261204T220047Z.md`](smoke-onyx-1-20261204T220047Z.md): 32 of 41 checks passed (heights 1,628,657 to 1,629,497); the notes under its table explain each failure. Finishing run: not done yet |
 
 The heights and gas figures were re-read from the Onyx RPC (`/tx?hash=`), and
 the package status from `vm/qpkgmeta_json` (`"status":"live"` for both).

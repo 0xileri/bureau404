@@ -194,6 +194,25 @@ MsgRun steps, sends Bob's `opinion` application as a call instead, and says
 so in the report (41 checks instead of 43). The MsgRun path stays covered by
 the local runs.
 
+If a run stops short, for example because a password was refused three
+times (nothing is sent for that step), the same keys cannot run the scenario
+again: Alice and Bob already have records. Finish it instead:
+
+```sh
+REMOTE=$REMOTE CHAINID=$CHAINID ALICE=<deployer key> BOB=<bob key> CHARLIE=<charlie key> \
+  scripts/smoke-finish.sh
+```
+
+It refuses to start unless the chain is in the state such a run leaves (Alice
+approved and a member, Bob rejected with appeals left, Charlie never
+applied). It then sends five signatures (Charlie turned away from the club
+and refused as a witness, Alice's consent for Bob, Bob's approval and club
+entry), repeats the read-only checks and writes
+`evidence/smoke-finish-<chain>-<time>.md`. An error that is not a refused
+password (a timeout, say) does not prove a transaction was dropped: compare
+the signer's account sequence (`gnokey query auth/accounts/<address>`) before
+deciding.
+
 ### 5. Record
 
 Fill in `evidence/testnet-deployment.md` and the README links from the

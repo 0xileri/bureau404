@@ -52,6 +52,17 @@ rehearses the real path locally. Still not deployed to a shared network.
   proxy that fails every other read query (20 failures injected, all 46
   checks passed; the previous script stopped at the first one) and one that
   refuses the param (stopped, no transaction sent).
+- 2026-12-05: the smoke test's helpers moved to `scripts/smoke-lib.sh`,
+  shared with `scripts/smoke-finish.sh`. A step whose password was refused
+  three times is now reported as `NOT SENT: wrong password, 3 attempts`, and
+  other client errors show gnokey's cause instead of `--= Error =--`.
+- Added `scripts/smoke-finish.sh`, which completes a smoke test that stopped
+  short on a shared chain (the same keys cannot run the scenario twice). It
+  checks the chain is in the state such a run leaves, sends the five missing
+  signatures and repeats the read-only checks. Rehearsed locally: replaying
+  the 2026-12-04 Onyx run's password mistakes gave the same nine failures,
+  the finishing run then passed all 21 checks, and a second attempt stopped
+  before signing anything.
 
 ### Deployed
 
@@ -59,7 +70,14 @@ rehearses the real path locally. Still not deployed to a shared network.
   `f3f94f3`: the Bureau at height 1,502,190 and the Grass Club at 1,502,266,
   each enabled by the approval service within minutes. They cost the deployer
   9.1866 GNOT (fees and storage deposits). Details in
-  `evidence/testnet-deployment.md`. The smoke test on Onyx is still to run.
+  `evidence/testnet-deployment.md`.
+- 2026-12-04: the three-wallet smoke test ran on Onyx and passed 32 of 41
+  checks (`evidence/smoke-onyx-1-20261204T220047Z.md`). The nine failures
+  come from passwords refused three times (four steps never sent) and checks
+  that depended on them; every transaction that reached the chain returned
+  the expected answer for the state it found, including one (Bob's club
+  entry, height 1,629,497) whose reply was lost and which the script logged
+  as an error. The finishing run is still to do.
 
 ## 2026-11-26
 

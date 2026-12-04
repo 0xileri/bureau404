@@ -1,6 +1,6 @@
 # Deployment to dev
 
-- Date (UTC): 20261203T143555Z
+- Date (UTC): 20261204T230753Z
 - RPC: `127.0.0.1:26657` (height 2 before deployment)
 - Code submission policy: `permissionless`
 - Deployer: `g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx`
@@ -11,10 +11,10 @@
 
 | Package | Result | Gas used | Storage delta | Storage fee | Height | Tx hash |
 |---|---|---:|---:|---:|---:|---|
-| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/bureau404/v1` | upload OK | 140228701 | 73796 bytes | 7379600ugnot | 3 | `8eqLUn9Tw7oU7Rq4RtvRUcHTxV/HTokMoSWIIyPdUtE=` |
-| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/bureau404/v1` | live (checked 14:35:56 UTC) | | | | | |
-| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/grassclub/v1` | upload OK | 22734869 | 13870 bytes | 1387000ugnot | 5 | `RUpW8ihTStyAS27ToK8FPqfSvnCeIbDLsoI4DfaOE0A=` |
-| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/grassclub/v1` | live (checked 14:35:56 UTC) | | | | | |
+| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/bureau404/v1` | upload OK | 140228701 | 73796 bytes | 7379600ugnot | 2 | `8eqLUn9Tw7oU7Rq4RtvRUcHTxV/HTokMoSWIIyPdUtE=` |
+| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/bureau404/v1` | live (checked 23:07:54 UTC) | | | | | |
+| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/grassclub/v1` | upload OK | 22734869 | 13870 bytes | 1387000ugnot | 4 | `RUpW8ihTStyAS27ToK8FPqfSvnCeIbDLsoI4DfaOE0A=` |
+| `gno.land/r/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx/grassclub/v1` | live (checked 23:07:55 UTC) | | | | | |
 
 Post-deployment render checks:
 
