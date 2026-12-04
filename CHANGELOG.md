@@ -77,7 +77,13 @@ rehearses the real path locally. Still not deployed to a shared network.
   that depended on them; every transaction that reached the chain returned
   the expected answer for the state it found, including one (Bob's club
   entry, height 1,629,497) whose reply was lost and which the script logged
-  as an error. The finishing run is still to do.
+  as an error.
+- 2026-12-04: `scripts/smoke-finish.sh` on Onyx passed 19 of 21 checks
+  (`evidence/smoke-finish-onyx-1-20261204T230939Z.md`): Alice's consent,
+  Bob's approval (`B404-V1-GRASS-2`) and club entry at heights 1,629,826 to
+  1,629,832, and all 16 read-only checks. Charlie's two steps were not sent
+  (password refused). Every step of the scenario has now run on Onyx except
+  Charlie's three signatures.
 
 ## 2026-11-26
 

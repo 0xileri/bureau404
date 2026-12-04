@@ -162,11 +162,12 @@ Full review: [`docs/security.md`](docs/security.md). Design and state layout:
 
 ## Known limitations and roadmap
 
-- No demo video yet. The three-wallet smoke test on Onyx (2026-12-04) passed
-  32 of 41 checks; the nine failures come from passwords refused during
-  signing, not from the realms (see
-  [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md)), and the
-  finishing run is still to do.
+- No demo video yet. The three-wallet smoke test on Onyx (2026-12-04) has run
+  every step with the expected result except Charlie's three signatures,
+  which were never sent because his key's password was refused; the reports
+  count 32 of 41 and then 19 of 21 checks passed, and every failure comes
+  from refused passwords, not from the realms (see
+  [`evidence/testnet-deployment.md`](evidence/testnet-deployment.md)).
 - Signing through the Adena wallet has not been tested by the authors (the
   gnoweb forms and transaction links were checked; `gnokey` signing is tested).
 - The Grass Club is a self-authored integration example, not independent
