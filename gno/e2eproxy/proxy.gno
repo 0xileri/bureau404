@@ -35,12 +35,6 @@ func ProxyApplyV2(cur realm, permitID string) string {
 	return bureau2.Apply(cross(cur), permitID)
 }
 
-// ProxyOfferV2 tries to leave a public witness offer in the v2 pool through
-// this realm.
-func ProxyOfferV2(cur realm, permitID string) string {
-	return bureau2.OfferPublicWitness(cross(cur), permitID)
-}
-
 // ProxyEnterClubV2 tries to enter Grass Club v2 through this realm.
 func ProxyEnterClubV2(cur realm) string {
 	return club2.EnterClub(cross(cur))

@@ -15,7 +15,6 @@ import (
 //	files       B+tree  "<permit>/<address>" -> *application   one per citizen file
 //	credentials B+tree  "<credential ID>"    -> "<permit>/<address>"
 //	archive     B+tree  "<page number>"      -> *page          20 outcome rows each
-//	pools       array   permit index         -> *witnessPool   open public offers
 //
 // Witness consents live inside the witness's own file (Given, at most
 // MaxWitnessSlots entries), so checking one is a bounded scan of a record
@@ -106,20 +105,10 @@ var (
 	issuedCount      int // credentials issued
 	consentCount     int // witness slots ever opened
 
-	permitApplicants [permitCount]int
-	permitRejections [permitCount]int
-	permitIssued     [permitCount]int // also the last issuance sequence of each permit
-
-	// pools holds each permit's open public witness offers, oldest first,
-	// at most MaxPoolOffers each. An offer is removed when it is withdrawn
-	// or used up by an approval; the use is recorded in the witness's Given.
-	pools [permitCount]*witnessPool
+	permitApplicants [3]int
+	permitRejections [3]int
+	permitIssued     [3]int // also the last issuance sequence of each permit
 )
-
-// witnessPool is one permit's list of open public witness offers.
-type witnessPool struct {
-	Offers []address
-}
 
 func init() {
 	selfPath = unsafe.CurrentRealm().PkgPath()
@@ -138,61 +127,9 @@ func resetState() {
 	rejectionCount = 0
 	issuedCount = 0
 	consentCount = 0
-	permitApplicants = [permitCount]int{}
-	permitRejections = [permitCount]int{}
-	permitIssued = [permitCount]int{}
-	for i := range pools {
-		pools[i] = &witnessPool{}
-	}
-}
-
-// offerIndex returns the position of who's open offer in permit idx's
-// pool, or -1. The scan is bounded by MaxPoolOffers.
-func offerIndex(idx int, who address) int {
-	for i, a := range pools[idx].Offers {
-		if a == who {
-			return i
-		}
-	}
-	return -1
-}
-
-// poolCandidate returns the oldest open offer in permit idx's pool that was
-// not made by applicant. ownOffer reports whether applicant's own offer was
-// the only one skipped. The scan is bounded by MaxPoolOffers.
-func poolCandidate(idx int, applicant address) (witness address, ownOffer bool) {
-	for _, a := range pools[idx].Offers {
-		if a == applicant {
-			ownOffer = true
-			continue
-		}
-		return a, false
-	}
-	return "", ownOffer
-}
-
-// removeOffer deletes who's open offer from permit idx's pool, keeping the
-// order of the others. It reports whether there was one.
-func removeOffer(idx int, who address) bool {
-	i := offerIndex(idx, who)
-	if i < 0 {
-		return false
-	}
-	old := pools[idx].Offers
-	rest := make([]address, 0, len(old)-1)
-	rest = append(rest, old[:i]...)
-	rest = append(rest, old[i+1:]...)
-	pools[idx].Offers = rest
-	return true
-}
-
-// reservedSlots is the number of witness slots held back for who's open
-// pool offer for permit idx (0 or 1), so a claim never exceeds the limit.
-func reservedSlots(idx int, who address) int {
-	if offerIndex(idx, who) >= 0 {
-		return 1
-	}
-	return 0
+	permitApplicants = [3]int{}
+	permitRejections = [3]int{}
+	permitIssued = [3]int{}
 }
 
 func itoa(n int) string { return strconv.Itoa(n) }

@@ -44,11 +44,11 @@ func TestT23GrassClub(cur realm, t *testing.T) {
 	if r := EnterClub(cross(cur)); r != "DENIED:GRASS_PERMIT_REQUIRED" {
 		t.Fatalf("alice before approval: %s", r)
 	}
-	if r := bureau.Appeal(cross(cur), "grass", solve(alice, "grass", 0), solve(alice, "grass", 1), bob.String()); !strings.HasPrefix(r, "APPROVED:B404-V2-GRASS-1") {
+	if r := bureau.Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", bob.String()); !strings.HasPrefix(r, "APPROVED:B404-V2-GRASS-1") {
 		t.Fatalf("alice appeal: %s", r)
 	}
 	testing.SetRealm(testing.NewUserRealm(bob))
-	if r := bureau.Appeal(cross(cur), "opinion", solve(bob, "opinion", 0), solve(bob, "opinion", 1), alice.String()); !strings.HasPrefix(r, "APPROVED:B404-V2-OPINION-1") {
+	if r := bureau.Appeal(cross(cur), "opinion", "FORM-1984", "SUBJECTIVE", alice.String()); !strings.HasPrefix(r, "APPROVED:B404-V2-OPINION-1") {
 		t.Fatalf("bob appeal: %s", r)
 	}
 
@@ -92,7 +92,7 @@ func TestT23GrassClub(cur realm, t *testing.T) {
 	}
 
 	out := Render("")
-	for _, want := range []string{"# The Grass Club", "## Members: 1", "B404-V2-GRASS-1", alice.String(), "permitcheck.Check(bureau.HasPermit, prev.IsUser()", bureau.GetRealmPath()} {
+	for _, want := range []string{"# The Grass Club", "## Members: 1", "B404-V2-GRASS-1", alice.String(), "bureau.HasPermit(signer, \"grass\")", bureau.GetRealmPath()} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("render missing %q:\n%s", want, out)
 		}
@@ -102,39 +102,5 @@ func TestT23GrassClub(cur realm, t *testing.T) {
 	}
 	if !strings.Contains(Render("members/2"), "beyond the end") {
 		t.Fatalf("pagination")
-	}
-}
-
-// solve works out a citizen's answer the way a player does: the docket from
-// the Bureau's GetDocket, and the Clerk's Reckoning (clauses R-2 and R-3)
-// with Schedules A and B copied from the Bureau's rules.gno. part 0 is the
-// form, part 1 the declaration.
-func solve(who address, permitID string, part int) string {
-	schedules := map[string][2][8]string{
-		"grass": {
-			{"FORM-404", "FORM-404-B", "FORM-LAWN-7", "FORM-BLADE-3", "FORM-DEW-12", "FORM-TURF-0", "FORM-MOSS-5", "FORM-SOD-1"},
-			{"OUTDOORS", "BAREFOOT", "SUPERVISED", "AFTER-RAIN", "NEAR-A-TREE", "WITH-SUNSCREEN", "GENTLY", "ON-A-TUESDAY"},
-		},
-		"opinion": {
-			{"FORM-1984", "FORM-451", "FORM-101", "FORM-42", "FORM-HOT-TAKE", "FORM-NUANCE-0", "FORM-UMM-2", "FORM-WELL-ACTUALLY"},
-			{"SUBJECTIVE", "UNPOPULAR", "LUKEWARM", "BORROWED", "UNSOLICITED", "TENTATIVE", "LOUD", "PROVISIONAL"},
-		},
-	}
-	d := bureau.GetDocket(who.String(), permitID)
-	if part == 0 {
-		return schedules[permitID][0][d%8]
-	}
-	return schedules[permitID][1][(d/8)%8]
-}
-
-// T23b: the gate refuses whatever permitcheck refuses, with its tokens.
-func TestT23bGateTokens(cur realm, t *testing.T) {
-	testing.SetRealm(testing.NewCodeRealm("gno.land/r/evil/proxy"))
-	if r := EnterClub(cross(cur)); r != "DENIED:USER_SIGNATURE_REQUIRED" {
-		t.Fatalf("proxy: %s", r)
-	}
-	testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("nobody")))
-	if r := EnterClub(cross(cur)); r != "DENIED:GRASS_PERMIT_REQUIRED" {
-		t.Fatalf("nobody: %s", r)
 	}
 }

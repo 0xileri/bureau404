@@ -3,8 +3,7 @@
 //
 // It is the integration example for Bureau 404 credentials. The club
 // statically imports the Bureau realm and asks it, at the moment of entry,
-// through the pure package permitcheck, whether the signer of the
-// transaction holds the "grass" permit. The club
+// whether the signer of the transaction holds the "grass" permit. The club
 // keeps no copy of the permit rules and trusts no address supplied by the
 // caller: EnterClub takes no arguments.
 package grassclub
@@ -16,17 +15,12 @@ import (
 	"strconv"
 	"strings"
 
-	"gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck"
 	"gno.land/p/nt/bptree/v0"
 	bureau "gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2"
 )
 
 // RequiredPermit is the Bureau permit checked at the gate.
 const RequiredPermit = "grass"
-
-// permitcheckPath is the import path of the gate's pure package, shown in
-// the integration snippet on the home page.
-const permitcheckPath = "gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck"
 
 const pageSize = 20
 
@@ -104,12 +98,14 @@ func init() {
 // which case nothing is recorded.
 func EnterClub(cur realm) string {
 	prev := cur.Previous()
+	if !prev.IsUser() {
+		return "DENIED:USER_SIGNATURE_REQUIRED"
+	}
 	who := prev.Address().String()
 
-	// The actual gate: the signer must be a user, and the Bureau's own
-	// read-only HasPermit must say they hold the permit.
-	if denied := permitcheck.Check(bureau.HasPermit, prev.IsUser(), who, RequiredPermit); denied != "" {
-		return denied
+	// The actual gate: a read-only query against the Bureau's register.
+	if !bureau.HasPermit(who, RequiredPermit) {
+		return "DENIED:GRASS_PERMIT_REQUIRED"
 	}
 	if members.Has(who) {
 		return "WELCOME"
@@ -182,9 +178,7 @@ func Render(path string) string {
 	b.WriteString("> Fictional and for entertainment only, like the permit itself. Not affiliated with any government or with gno.land.\n\n")
 	b.WriteString("The bouncer is a smart contract. When you sign `EnterClub`, this realm asks Bureau 404, " +
 		"on chain and in the same transaction, whether the signer of the transaction holds a Permit to Touch Grass:\n\n")
-	b.WriteString("```go\nimport (\n\tbureau \"" + bureauPath + "\"\n\t\"" + permitcheckPath + "\"\n)\n\n" +
-		"prev := cur.Previous()\nif denied := permitcheck.Check(bureau.HasPermit, prev.IsUser(), prev.Address().String(), \"grass\"); denied != \"\" {\n" +
-		"\treturn denied // DENIED:GRASS_PERMIT_REQUIRED\n}\n```\n\n")
+	b.WriteString("```go\nimport bureau \"" + bureauPath + "\"\n\nif !bureau.HasPermit(signer, \"grass\") {\n\treturn \"DENIED:GRASS_PERMIT_REQUIRED\"\n}\n```\n\n")
 	b.WriteString("There is no list of approved addresses here, no admin, and no argument you could use to name somebody else's wallet.\n\n")
 	b.WriteString("- **No permit yet?** Get rejected first at the [Bureau](" + bureauWeb + ":permit/grass).\n")
 	b.WriteString("- **Have one?** [Enter the club](" + webPath(selfPath) + "$help&func=EnterClub).\n\n")

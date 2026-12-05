@@ -22,11 +22,7 @@ func dumpState() string {
 	b.WriteString("counts " + itoa(outcomeCount) + " " + itoa(applicationCount) + " " + itoa(citizenCount) + " " +
 		itoa(rejectionCount) + " " + itoa(issuedCount) + " " + itoa(consentCount) + "\n")
 	for i := range permitIDs {
-		b.WriteString("permit " + itoa(i) + " " + itoa(permitApplicants[i]) + " " + itoa(permitRejections[i]) + " " + itoa(permitIssued[i]) + " pool=")
-		for _, a := range pools[i].Offers {
-			b.WriteString(a.String() + ",")
-		}
-		b.WriteString("\n")
+		b.WriteString("permit " + itoa(i) + " " + itoa(permitApplicants[i]) + " " + itoa(permitRejections[i]) + " " + itoa(permitIssued[i]) + "\n")
 	}
 	files.Iterate("", "", func(k string, v any) bool {
 		a := v.(*application)
@@ -103,17 +99,3 @@ func expectNotContains(t *testing.T, label, haystack, needle string) {
 }
 
 func s(a address) string { return a.String() }
-
-// formFor and declFor return the answers the Clerk's Reckoning assigns to
-// who for permitID, as a player who read rules.gno would work them out.
-func formFor(who address, permitID string) string {
-	p, _, _ := lookupPermit(permitID)
-	f, _ := reckon(p, who)
-	return f
-}
-
-func declFor(who address, permitID string) string {
-	p, _, _ := lookupPermit(permitID)
-	_, d := reckon(p, who)
-	return d
-}

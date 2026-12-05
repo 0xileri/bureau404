@@ -94,7 +94,7 @@ func PreviewAppeal(applicant, permitID, form, declaration, witness string) strin
 	if !isAnswerShape(declaration) {
 		return "ERROR:MALFORMED_DECLARATION"
 	}
-	if !isWitnessShape(witness) {
+	if witness != "" && !isCanonicalAddress(witness) {
 		return "ERROR:MALFORMED_WITNESS"
 	}
 	p, idx, ok := lookupPermit(permitID)
@@ -112,46 +112,12 @@ func PreviewAppeal(applicant, permitID, form, declaration, witness string) strin
 	if app.Appeals >= MaxAppeals {
 		return "ERROR:ATTEMPT_LIMIT appeals_left=0"
 	}
-	view, _, _, w := witnessFor(idx, who, witness)
-	reason := evaluateAppeal(p, who, form, declaration, view)
+	view, _, _ := witnessFor(idx, who, witness)
+	reason := evaluateAppeal(p, form, declaration, view)
 	if reason == ReasonApproved {
-		if view.Pool {
-			return "WOULD_APPROVE:" + credentialID(p, permitIssued[idx]+1) + " witness=" + w.String()
-		}
 		return "WOULD_APPROVE:" + credentialID(p, permitIssued[idx]+1)
 	}
 	return "WOULD_REJECT:" + reason + " appeals_left_after=" + itoa(MaxAppeals-app.Appeals-1)
-}
-
-// GetDocket returns holder's docket number for permitID (General provision
-// §10), or -1 for unknown permits and malformed addresses. Every address has
-// one, filed or not; it does not change.
-func GetDocket(holder string, permitID string) int {
-	p, _, ok := lookupPermit(permitID)
-	if !ok || !isCanonicalAddress(holder) {
-		return -1
-	}
-	return docket(p, address(holder))
-}
-
-// GetPoolSize returns the number of open public witness offers for
-// permitID (0 for unknown permits).
-func GetPoolSize(permitID string) int {
-	_, idx, ok := lookupPermit(permitID)
-	if !ok {
-		return 0
-	}
-	return len(pools[idx].Offers)
-}
-
-// HasOpenOffer reports whether holder has an open public witness offer for
-// permitID.
-func HasOpenOffer(holder string, permitID string) bool {
-	_, idx, ok := lookupPermit(permitID)
-	if !ok || !isCanonicalAddress(holder) {
-		return false
-	}
-	return offerIndex(idx, address(holder)) >= 0
 }
 
 // Stats returns the aggregate counters, in this order: application files

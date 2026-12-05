@@ -19,13 +19,11 @@ import (
 // result ("STATUS:CODE"), the rest is informational ("key=value"):
 //
 //	REJECTED:<REASON> notice=<id> appeals_left=<n>   rejection recorded
-//	APPROVED:<CREDENTIAL_ID> notice=<id> [witness=]  credential issued now
+//	APPROVED:<CREDENTIAL_ID> notice=<id>             credential issued now
 //	ALREADY_ISSUED:<CREDENTIAL_ID>                   no change
 //	ALREADY_APPLIED:REJECTED notice=<id>             no change
 //	AUTHORIZED[:ALREADY_ACTIVE|:REACTIVATED] ...     consent recorded
 //	REVOKED[:ALREADY] ...                            consent revoked
-//	OFFERED[:ALREADY_OPEN] permit=<id> pool=<n>      public offer open
-//	WITHDRAWN permit=<id> pool=<n>                   public offer withdrawn
 //	ERROR:<CODE>                                     nothing was changed
 //
 // Expected gameplay failures are returned, never panicked, so a rejection
@@ -127,7 +125,7 @@ func AuthorizeWitness(cur realm, permitID string, applicant string) string {
 		return "AUTHORIZED:REACTIVATED permit=" + p.ID + " applicant=" + applicant
 	}
 
-	if len(witnessApp.Given)+reservedSlots(idx, caller) >= MaxWitnessSlots {
+	if len(witnessApp.Given) >= MaxWitnessSlots {
 		return "ERROR:WITNESS_LIMIT"
 	}
 	witnessApp.Given = append(witnessApp.Given, givenEntry(target, consentActive))
@@ -138,59 +136,7 @@ func AuthorizeWitness(cur realm, permitID string, applicant string) string {
 	chain.Emit("BureauWitnessAuthorized",
 		"permit", p.ID, "witness", caller.String(), "applicant", applicant)
 	return "AUTHORIZED permit=" + p.ID + " applicant=" + applicant +
-		" slots_left=" + itoa(MaxWitnessSlots-len(witnessApp.Given)-reservedSlots(idx, caller))
-}
-
-// OfferPublicWitness puts one open, single-use witness consent from the
-// caller into the permit's public pool, so a rejected stranger can claim it
-// by appealing with the witness "POOL". The caller must have been rejected
-// for the permit. A citizen has at most one open offer per permit; it holds
-// one of their witness slots until it is withdrawn or used up.
-func OfferPublicWitness(cur realm, permitID string) string {
-	caller, ok := signer(cur)
-	if !ok {
-		return "ERROR:USER_SIGNATURE_REQUIRED"
-	}
-	p, idx, ok := lookupPermit(permitID)
-	if !ok {
-		return "ERROR:UNKNOWN_PERMIT"
-	}
-	witnessApp := getApplication(idx, caller)
-	if witnessApp == nil {
-		return "ERROR:WITNESS_NOT_REJECTED"
-	}
-	if offerIndex(idx, caller) >= 0 {
-		return "OFFERED:ALREADY_OPEN permit=" + p.ID + " pool=" + itoa(len(pools[idx].Offers))
-	}
-	if len(witnessApp.Given) >= MaxWitnessSlots {
-		return "ERROR:WITNESS_LIMIT"
-	}
-	if len(pools[idx].Offers) >= MaxPoolOffers {
-		return "ERROR:POOL_FULL"
-	}
-	pools[idx].Offers = append(pools[idx].Offers, caller)
-	chain.Emit("BureauPoolOffered",
-		"permit", p.ID, "witness", caller.String(), "pool", itoa(len(pools[idx].Offers)))
-	return "OFFERED permit=" + p.ID + " pool=" + itoa(len(pools[idx].Offers))
-}
-
-// RevokePublicWitness withdraws the caller's open pool offer for a permit.
-// An offer that was already used up by an approval is no longer open.
-func RevokePublicWitness(cur realm, permitID string) string {
-	caller, ok := signer(cur)
-	if !ok {
-		return "ERROR:USER_SIGNATURE_REQUIRED"
-	}
-	p, idx, ok := lookupPermit(permitID)
-	if !ok {
-		return "ERROR:UNKNOWN_PERMIT"
-	}
-	if !removeOffer(idx, caller) {
-		return "ERROR:NO_OPEN_OFFER"
-	}
-	chain.Emit("BureauPoolWithdrawn",
-		"permit", p.ID, "witness", caller.String(), "pool", itoa(len(pools[idx].Offers)))
-	return "WITHDRAWN permit=" + p.ID + " pool=" + itoa(len(pools[idx].Offers))
+		" slots_left=" + itoa(MaxWitnessSlots-len(witnessApp.Given))
 }
 
 // RevokeWitness withdraws the caller's unused consent for an applicant.
@@ -245,7 +191,7 @@ func Appeal(cur realm, permitID, form, declaration, witness string) string {
 	if !isAnswerShape(declaration) {
 		return "ERROR:MALFORMED_DECLARATION"
 	}
-	if !isWitnessShape(witness) {
+	if witness != "" && !isCanonicalAddress(witness) {
 		return "ERROR:MALFORMED_WITNESS"
 	}
 	// 2. Known permit and an existing file.
@@ -267,16 +213,14 @@ func Appeal(cur realm, permitID, form, declaration, witness string) string {
 	}
 
 	// 5-7. Form, declaration, witness.
-	view, witnessApp, pos, w := witnessFor(idx, caller, witness)
-	reason := evaluateAppeal(p, caller, form, declaration, view)
+	view, witnessApp, pos := witnessFor(idx, caller, witness)
+	reason := evaluateAppeal(p, form, declaration, view)
 
 	app.Appeals++
 	height := runtime.ChainHeight()
+	w := address(witness)
 
 	if reason != ReasonApproved {
-		if view.Pool {
-			w = "" // nobody from the pool vouched for a rejected appeal
-		}
 		id := recordOutcome(app, idx, reason, app.Appeals, w, height)
 		chain.Emit("BureauRejected",
 			"permit", p.ID, "applicant", caller.String(),
@@ -291,24 +235,7 @@ func Appeal(cur realm, permitID, form, declaration, witness string) string {
 	if credentials.Has(credID) || app.CredentialID != "" {
 		panic("invariant violated: duplicate credential") // aborts the whole transaction
 	}
-	via := "direct"
-	if view.Pool {
-		// The pool offer is used up. The use is recorded in the witness's
-		// own Given list, in the slot the open offer was holding back.
-		via = "pool"
-		removeOffer(idx, w)
-		if pos >= 0 {
-			witnessApp.Given[pos] = givenEntry(caller, consentUsed)
-		} else {
-			witnessApp.Given = append(witnessApp.Given, givenEntry(caller, consentUsed))
-			consentCount++
-			if len(app.Received) < MaxReceivedShown {
-				app.Received = append(app.Received, w)
-			}
-		}
-	} else {
-		witnessApp.Given[pos] = givenEntry(caller, consentUsed)
-	}
+	witnessApp.Given[pos] = givenEntry(caller, consentUsed)
 	id := recordOutcome(app, idx, ReasonApproved, app.Appeals, w, height)
 	app.Status = StatusApproved
 	app.CredentialID = credID
@@ -322,62 +249,27 @@ func Appeal(cur realm, permitID, form, declaration, witness string) string {
 
 	chain.Emit("BureauApproved",
 		"permit", p.ID, "holder", caller.String(),
-		"credential", credID, "witness", w.String(), "via", via, "notice", itoa(id))
-	if view.Pool {
-		return "APPROVED:" + credID + " notice=" + itoa(id) + " witness=" + w.String()
-	}
+		"credential", credID, "witness", witness, "notice", itoa(id))
 	return "APPROVED:" + credID + " notice=" + itoa(id)
 }
 
-// isWitnessShape reports whether witness is empty, "POOL" or a canonical
-// address. Shape only, not eligibility.
-func isWitnessShape(witness string) bool {
-	return witness == "" || witness == PoolWitness || isCanonicalAddress(witness)
-}
-
-// witnessFor gathers what the evaluator needs to know about the witness:
-// the named one, or for "POOL" the oldest open offer by another citizen.
-// It returns the view, the witness's file, the position of any consent
-// that witness gave applicant (or -1), and the witness's address.
+// witnessFor gathers what the evaluator needs to know about the named
+// witness: their file and the position of their consent for applicant.
 // witness has already been shape-checked by the caller.
-func witnessFor(idx int, applicant address, witness string) (witnessView, *application, int, address) {
+func witnessFor(idx int, applicant address, witness string) (witnessView, *application, int) {
 	var v witnessView
 	if witness == "" {
-		return v, nil, -1, ""
+		return v, nil, -1
 	}
 	v.Named = true
-	if witness == PoolWitness {
-		v.Pool = true
-		w, ownOffer := poolCandidate(idx, applicant)
-		if w == "" {
-			if ownOffer {
-				v.Self = true
-			} else {
-				v.PoolEmpty = true
-			}
-			return v, nil, -1, ""
-		}
-		wApp := getApplication(idx, w)
-		if wApp == nil {
-			// Unreachable: only citizens with a file can offer.
-			v.PoolEmpty = true
-			return v, nil, -1, ""
-		}
-		// An open offer is an active consent for any other applicant.
-		v.HasRejection = true
-		v.HasConsent = true
-		v.Active = true
-		pos, _ := findGiven(wApp, applicant)
-		return v, wApp, pos, w
-	}
 	w := address(witness)
 	if w == applicant {
 		v.Self = true
-		return v, nil, -1, w
+		return v, nil, -1
 	}
 	wApp := getApplication(idx, w)
 	if wApp == nil {
-		return v, nil, -1, w
+		return v, nil, -1
 	}
 	v.HasRejection = true
 	pos, state := findGiven(wApp, applicant)
@@ -386,5 +278,5 @@ func witnessFor(idx int, applicant address, witness string) (witnessView, *appli
 		v.Active = state == consentActive
 		v.Revoked = state == consentRevoked
 	}
-	return v, wApp, pos, w
+	return v, wApp, pos
 }

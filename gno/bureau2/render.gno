@@ -76,7 +76,7 @@ func renderRoute(path string) string {
 // ---------------------------------------------------------------------------
 // Link helpers
 
-// webPath is this realm's path as gnoweb serves it, e.g. "/r/ns/bureau404/v2".
+// webPath is this realm's path as gnoweb serves it, e.g. "/r/ns/bureau404/v1".
 func webPath() string {
 	if i := strings.IndexByte(selfPath, '/'); i >= 0 {
 		return selfPath[i:]
@@ -172,31 +172,24 @@ func renderHome() string {
 		"and appeal. A conforming appeal is approved by the contract itself: no clerk, no admin, no exceptions.\n\n")
 
 	b.WriteString("## Permits on offer\n\n")
-	b.WriteString("| Permit | Applicants | Rejections | Issued | Open pool witnesses | |\n")
-	b.WriteString("|---|---:|---:|---:|---:|---|\n")
-	poolTotal := 0
+	b.WriteString("| Permit | Applicants | Rejections | Issued | |\n")
+	b.WriteString("|---|---:|---:|---:|---|\n")
 	for i := range permitIDs {
 		p := permitByIndex(i)
-		poolTotal += len(pools[i].Offers)
 		b.WriteString("| " + link(p.Title, "permit/"+p.ID) + " | " +
 			itoa(permitApplicants[i]) + " | " + itoa(permitRejections[i]) + " | " + itoa(permitIssued[i]) + " | " +
-			itoa(len(pools[i].Offers)) + " | " + txLink("Apply", "Apply", "permitID", p.ID) + " |\n")
+			txLink("Apply", "Apply", "permitID", p.ID) + " |\n")
 	}
-	b.WriteString("\nEach permit is issued by its own " + link("department", "departments") + ". " +
-		"**Witness pool: " + itoa(poolTotal) + " open offers** from rejected citizens, claimable by any other rejected citizen.\n")
+	b.WriteString("\nEach permit is issued by its own " + link("department", "departments") + ".\n")
 
 	b.WriteString("\n## How to get approved (it is technically allowed)\n\n")
 	b.WriteString("1. **Apply.** Sign `Apply` for a permit. You will be rejected. This is progress.\n")
-	b.WriteString("2. **Read the law.** The " + link("lawbook", "laws") + " says what an appeal needs. It does not say what *yours* needs: " +
-		"every citizen is assigned their own form and declaration by docket number. The rule is in the Source tab.\n")
-	b.WriteString("3. **Find a fellow reject.** Your witness must be a different citizen who was also rejected for the same permit. " +
-		"Playing alone? Write `POOL` as the witness to claim an open public offer.\n")
-	b.WriteString("4. **Get countersigned.** Your witness signs `AuthorizeWitness` naming your address, or has already signed `OfferPublicWitness`. " +
-		"Consent is explicit and revocable until used.\n")
-	b.WriteString("5. **Appeal.** Sign `Appeal` with the correct form, the correct declaration and your witness's address (or `POOL`). You have " +
+	b.WriteString("2. **Read the law.** The " + link("lawbook", "laws") + " (or the Source tab) states exactly what an appeal needs.\n")
+	b.WriteString("3. **Find a fellow reject.** Your witness must be a different citizen who was also rejected for the same permit.\n")
+	b.WriteString("4. **Get countersigned.** Your witness signs `AuthorizeWitness` naming your address. Consent is explicit and revocable until used.\n")
+	b.WriteString("5. **Appeal.** Sign `Appeal` with the correct form, the correct declaration and your witness's address. You have " +
 		itoa(MaxAppeals) + " appeals per permit, so check yours for free first with `PreviewAppeal`.\n")
-	b.WriteString("6. **Show it off.** Your certificate is publicly verifiable and other realms can check it. " +
-		"Return the favour: sign `OfferPublicWitness` so the next stranger can get through.\n\n")
+	b.WriteString("6. **Show it off.** Your certificate is publicly verifiable and other realms can check it. Return the favour: witness for someone else.\n\n")
 
 	apps, seen, outs, rej, issued, cons := Stats()
 	b.WriteString("## Bureau statistics\n\n")
@@ -222,7 +215,7 @@ func renderDepartments() string {
 		p := permitByIndex(i)
 		b.WriteString("## " + p.Department + "\n\n")
 		b.WriteString("*" + p.Motto + "*\n\n")
-		b.WriteString("Issues the **" + p.Title + "** (`" + p.ID + "`). Laws " + lawCode(p, 1) + " to " + lawCode(p, len(p.Laws)) + ".\n\n")
+		b.WriteString("Issues the **" + p.Title + "** (`" + p.ID + "`). Laws " + lawCode(p, 1) + " to " + lawCode(p, 5) + ".\n\n")
 		b.WriteString("> " + lawCode(p, 1) + ": " + p.Laws[0] + "\n\n")
 		b.WriteString(link("Read the full permit procedure", "permit/"+p.ID) + "\n\n")
 	}
@@ -255,15 +248,14 @@ func renderPermit(id string) string {
 	b.WriteString("| | |\n|---|---|\n")
 	b.WriteString("| Permit ID | `" + p.ID + "` |\n")
 	b.WriteString("| Policy | " + PolicyVersion + " |\n")
-	b.WriteString("| Correct form | yours alone: law " + lawCode(p, 2) + " and your docket number |\n")
-	b.WriteString("| Correct declaration | yours alone: law " + lawCode(p, 3) + " and your docket number |\n")
-	b.WriteString("| Witness | a different citizen rejected for this permit, who authorizes you, or `POOL` (law " + lawCode(p, 4) + ") |\n")
+	b.WriteString("| Correct form | see law " + lawCode(p, 2) + " |\n")
+	b.WriteString("| Correct declaration | see law " + lawCode(p, 3) + " |\n")
+	b.WriteString("| Witness | a different citizen rejected for this permit, who authorizes you (law " + lawCode(p, 4) + ") |\n")
 	b.WriteString("| Appeals allowed | " + itoa(MaxAppeals) + " per citizen, after the initial application |\n")
-	b.WriteString("| Applicants / rejections / issued | " + itoa(permitApplicants[idx]) + " / " + itoa(permitRejections[idx]) + " / " + itoa(permitIssued[idx]) + " |\n")
-	b.WriteString("| Open pool witnesses | " + itoa(len(pools[idx].Offers)) + " of " + itoa(MaxPoolOffers) + " |\n\n")
+	b.WriteString("| Applicants / rejections / issued | " + itoa(permitApplicants[idx]) + " / " + itoa(permitRejections[idx]) + " / " + itoa(permitIssued[idx]) + " |\n\n")
 
 	b.WriteString("## The law\n\n")
-	for n := 1; n <= len(p.Laws); n++ {
+	for n := 1; n <= 5; n++ {
 		b.WriteString("**" + lawCode(p, n) + ".** " + p.Laws[n-1] + "\n\n")
 	}
 
@@ -271,33 +263,17 @@ func renderPermit(id string) string {
 	b.WriteString("1. " + txLink("Apply", "Apply", "permitID", p.ID) + ": sign `Apply(\"" + p.ID + "\")`. You are rejected under " + lawCode(p, 1) + ".\n")
 	b.WriteString("2. Find another citizen who was also rejected for `" + p.ID + "`. They sign " +
 		txLink("AuthorizeWitness", "AuthorizeWitness", "permitID", p.ID) + " with your address as `applicant`. " +
-		"They can " + txLink("revoke", "RevokeWitness", "permitID", p.ID) + " it until it is used. " +
-		"**Alone?** Use `POOL` as the witness to claim the oldest open public offer (" + itoa(len(pools[idx].Offers)) + " open now).\n")
+		"They can " + txLink("revoke", "RevokeWitness", "permitID", p.ID) + " it until it is used.\n")
 	b.WriteString("3. Check your appeal for free (no transaction, no attempt used): paste this into the expression evaluator at the bottom of the Actions tab, with your values:\n\n")
 	b.WriteString("   ```\n   PreviewAppeal(\"<your address>\", \"" + p.ID + "\", \"<form>\", \"<declaration>\", \"<witness address>\")\n   ```\n\n")
 	b.WriteString("   or from a terminal: `gnokey query vm/qeval -remote <rpc> -data '" + selfPath + ".PreviewAppeal(...)'`.\n\n")
 	b.WriteString("4. " + txLink("Appeal", "Appeal", "permitID", p.ID) + ": sign `Appeal(\"" + p.ID + "\", form, declaration, witness)`. " +
 		"A conforming appeal issues your certificate and uses up the witness's authorization.\n")
-	b.WriteString("5. Return the favour: " + txLink("authorize someone else", "AuthorizeWitness", "permitID", p.ID) + ", or " +
-		txLink("offer a public witness", "OfferPublicWitness", "permitID", p.ID) + " that any stranger may claim (" +
-		txLink("withdraw it", "RevokePublicWitness", "permitID", p.ID) + " until it is used). " +
-		"Approved citizens keep their rejection history and may still witness.\n\n")
-
-	b.WriteString("## Witness pool\n\n")
-	if len(pools[idx].Offers) == 0 {
-		b.WriteString("No open offers. The pool is dry. Be the stranger you wish to meet.\n\n")
-	} else {
-		b.WriteString("Open offers, oldest first. `POOL` claims the first one that is not yours.\n\n")
-		b.WriteString("| # | Witness |\n|---:|---|\n")
-		for i, a := range pools[idx].Offers {
-			b.WriteString("| " + itoa(i+1) + " | " + citizenLink(a) + " |\n")
-		}
-		b.WriteString("\n")
-	}
+	b.WriteString("5. Return the favour: " + txLink("authorize someone else", "AuthorizeWitness", "permitID", p.ID) + ". Approved citizens keep their rejection history and may still witness.\n\n")
 
 	b.WriteString("## Hint\n\n")
 	b.WriteString("> " + p.Hint + "\n\n")
-	b.WriteString("Your docket number for this permit is printed on your " + link("citizen file", "citizen") + " once you have applied.\n")
+	b.WriteString("Track your own file at " + link("citizen/<your address>", "citizen") + ".\n")
 	footer(&b)
 	return b.String()
 }
@@ -318,24 +294,15 @@ func renderLaws() string {
 	b.WriteString("- **§4 Order of examination.** Appeals are examined in this order: the form, then the declaration, then the witness " +
 		"(named, not yourself, rejected for the same permit, with an active authorization naming you). The first defect found is the reason given.\n")
 	b.WriteString("- **§5 Witnesses.** A witness may authorize at most " + itoa(MaxWitnessSlots) + " distinct applicants per permit, " +
-		"revoked and used authorizations included; an open pool offer holds one of those places. " +
-		"An authorization is used up by the approval it enables and cannot be reissued for the same pair.\n")
+		"revoked and used authorizations included. An authorization is used up by the approval it enables and cannot be reissued for the same pair.\n")
 	b.WriteString("- **§6 Issuance.** Each citizen receives at most one credential per permit, with the ID `B404-" + PolicyVersion + "-<PERMIT>-<SEQUENCE>`. " +
 		"Credentials cannot be transferred or revoked. A credential is only genuine if this realm's register says so.\n")
-	b.WriteString("- **§7 Identity.** The Bureau counts wallet addresses. It does not know or claim to know who is behind them.\n")
-	b.WriteString("- **§8 Witness pool.** A citizen rejected for a permit may sign `OfferPublicWitness` to leave one open, single-use consent " +
-		"in that permit's pool (at most one open offer each, " + itoa(MaxPoolOffers) + " per permit). An appeal naming the witness `POOL` claims " +
-		"the oldest open offer that is not the appellant's own. The offer is used up only by the approval it enables, " +
-		"and its signer may withdraw it with `RevokePublicWitness` until then.\n")
-	b.WriteString("- **§9 Precedence.** Where two laws of one department conflict, the later-numbered law prevails, however late it arrives.\n")
-	b.WriteString("- **§10 Dockets.** Every citizen's file bears a docket number for each permit, printed on their citizen file and on every notice. " +
-		"Forms (laws X-02) and declarations (laws X-03) are assigned by docket under the Clerk's Reckoning, which, like all law on gno.land, " +
-		"is published in this realm's source, file `rules.gno`, and nowhere else.\n\n")
+	b.WriteString("- **§7 Identity.** The Bureau counts wallet addresses. It does not know or claim to know who is behind them.\n\n")
 	b.WriteString("Answers are case-sensitive ASCII.\n\n")
 	for i := range permitIDs {
 		p := permitByIndex(i)
 		b.WriteString("## " + p.Department + ": " + p.Title + "\n\n")
-		for n := 1; n <= len(p.Laws); n++ {
+		for n := 1; n <= 5; n++ {
 			b.WriteString("**" + lawCode(p, n) + ".** " + p.Laws[n-1] + "\n\n")
 		}
 	}
@@ -363,20 +330,15 @@ func renderCitizen(arg string) string {
 	b.WriteString("`" + who.String() + "`\n\n")
 	b.WriteString(disclaimer + "\n\n")
 
-	b.WriteString("| Permit | Status | Appeals used | Appeals left | Docket | Credential | Pool offer |\n")
-	b.WriteString("|---|---|---:|---:|---:|---|---|\n")
+	b.WriteString("| Permit | Status | Appeals used | Appeals left | Credential |\n")
+	b.WriteString("|---|---|---:|---:|---|\n")
 	hasFile := false
 	for i := range permitIDs {
 		p := permitByIndex(i)
 		app := getApplication(i, who)
 		status, used, left, cred := StatusNotApplied, "0", itoa(MaxAppeals), "-"
-		offer, dk := "-", "-"
-		if offerIndex(i, who) >= 0 {
-			offer = "OPEN"
-		}
 		if app != nil {
 			hasFile = true
-			dk = itoa(docket(p, who))
 			status = app.Status
 			used = itoa(app.Appeals)
 			left = itoa(MaxAppeals - app.Appeals)
@@ -387,7 +349,7 @@ func renderCitizen(arg string) string {
 				status = "REJECTED (no appeals left)"
 			}
 		}
-		b.WriteString("| " + link(p.Title, "permit/"+p.ID) + " | " + status + " | " + used + " | " + left + " | " + dk + " | " + cred + " | " + offer + " |\n")
+		b.WriteString("| " + link(p.Title, "permit/"+p.ID) + " | " + status + " | " + used + " | " + left + " | " + cred + " |\n")
 	}
 	b.WriteString("\n")
 	if !hasFile {
@@ -498,7 +460,6 @@ func renderNotice(arg string) string {
 	b.WriteString("Notice:      " + padNotice(o.ID) + "\n")
 	b.WriteString("Permit:      " + p.Title + "\n")
 	b.WriteString("Applicant:   " + o.Applicant.String() + "\n")
-	b.WriteString("Docket:      " + itoa(docket(p, o.Applicant)) + "\n")
 	if o.Action() == ActionApply {
 		b.WriteString("Action:      INITIAL APPLICATION\n")
 	} else {
@@ -518,9 +479,6 @@ func renderNotice(arg string) string {
 		b.WriteString("**Certificate:** " + verifyLink(credentialOf(o)) + "\n\n")
 	} else {
 		b.WriteString("**Next step:** " + nextStep(p, o.Reason) + "\n\n")
-		if c := clue(p, o.Reason, o.Attempt, docket(p, o.Applicant)); c != "" {
-			b.WriteString("**Clerk's note (appeal " + itoa(o.Attempt) + " of " + itoa(MaxAppeals) + "):** " + c + "\n\n")
-		}
 	}
 	b.WriteString("Citizen file: " + citizenLink(o.Applicant) + " · Permit: " + link(p.Title, "permit/"+p.ID) + "\n")
 	footer(&b)
@@ -648,21 +606,18 @@ func renderHelp() string {
 	b.WriteString("## What you need\n\n")
 	b.WriteString("- A wallet for this network (chain ID `" + chainID + "`): the Adena browser wallet, or `gnokey` on the command line.\n")
 	b.WriteString("- A little test GNOT for transaction fees, from the network's faucet. Test tokens have no value. The Bureau charges no fee of its own.\n")
-	b.WriteString("- A witness (law X-04 of each department). Bring a friend, befriend a stranger in the " + link("archive", "archive") +
-		", or write `POOL` as the witness to claim an open public offer (General provision §8).\n\n")
+	b.WriteString("- A second citizen. You cannot be approved alone (law X-04 of each department). Bring a friend, or befriend a stranger in the " + link("archive", "archive") + ".\n\n")
 	b.WriteString("## Signing actions\n\n")
 	b.WriteString("Each permit page has links that open the Actions form with the permit prefilled. The Actions tab of this realm lists every action and shows the equivalent `gnokey` command. From a terminal:\n\n")
 	b.WriteString("```\n")
 	b.WriteString("gnokey maketx call -pkgpath " + selfPath + " -func Apply -args grass \\\n")
 	b.WriteString("  -gas-fee <fee>ugnot -gas-wanted <gas> -chainid " + chainID + " -remote <rpc> <your key>\n\n")
 	b.WriteString("gnokey maketx call -pkgpath " + selfPath + " -func AuthorizeWitness -args grass -args <applicant address> ...\n")
-	b.WriteString("gnokey maketx call -pkgpath " + selfPath + " -func Appeal -args grass -args <form> -args <declaration> -args <witness address or POOL> ...\n")
-	b.WriteString("gnokey maketx call -pkgpath " + selfPath + " -func OfferPublicWitness -args grass ...\n")
+	b.WriteString("gnokey maketx call -pkgpath " + selfPath + " -func Appeal -args grass -args <form> -args <declaration> -args <witness address> ...\n")
 	b.WriteString("```\n\n")
 	b.WriteString("Free, read-only checks (no signature, no fee):\n\n")
 	b.WriteString("```\n")
 	b.WriteString("gnokey query vm/qeval -remote <rpc> -data '" + selfPath + ".GetApplicationStatus(\"<address>\",\"grass\")'\n")
-	b.WriteString("gnokey query vm/qeval -remote <rpc> -data '" + selfPath + ".GetDocket(\"<address>\",\"grass\")'\n")
 	b.WriteString("gnokey query vm/qeval -remote <rpc> -data '" + selfPath + ".PreviewAppeal(\"<address>\",\"grass\",\"<form>\",\"<declaration>\",\"<witness>\")'\n")
 	b.WriteString("```\n\n")
 	b.WriteString("## Result codes\n\n")
@@ -671,14 +626,12 @@ func renderHelp() string {
 	b.WriteString("| `APPROVED:<id>` | Your credential was issued. |\n")
 	b.WriteString("| `ALREADY_ISSUED:<id>` / `ALREADY_APPLIED:...` | Nothing changed. You already have this. |\n")
 	b.WriteString("| `AUTHORIZED` / `REVOKED` | Your witness authorization was recorded or withdrawn. |\n")
-	b.WriteString("| `OFFERED` / `WITHDRAWN` | Your public pool offer was opened or withdrawn. |\n")
 	b.WriteString("| `ERROR:<code>` | Nothing was recorded and no attempt was used. Fix the input and try again. |\n\n")
 	b.WriteString("Common `ERROR` codes: `USER_SIGNATURE_REQUIRED` (sign from your own wallet, not through another realm), " +
-		"`UNKNOWN_PERMIT` (use `grass`, `opinion`, `busy` or `late`), `NOT_APPLIED` (apply first), " +
+		"`UNKNOWN_PERMIT` (use `grass`, `opinion` or `busy`), `NOT_APPLIED` (apply first), " +
 		"`WITNESS_NOT_REJECTED` (a witness must apply for the same permit first), `APPLICANT_NOT_REJECTED` (the person you vouch for must apply first), " +
 		"`MALFORMED_*` (an address must be a lowercase `g1...`; answers are at most " + itoa(MaxAnswerLen) + " ASCII characters), " +
-		"`ATTEMPT_LIMIT` (no appeals left for this permit), `POOL_FULL` (the pool holds " + itoa(MaxPoolOffers) + " offers; try later), " +
-		"`NO_OPEN_OFFER` (you have no open pool offer to withdraw).\n\n")
+		"`ATTEMPT_LIMIT` (no appeals left for this permit).\n\n")
 	b.WriteString("## Troubleshooting\n\n")
 	b.WriteString("- *Insufficient funds*: request test tokens from the faucet. Each act also locks a small storage deposit for the bytes it records.\n")
 	b.WriteString("- *Out of gas*: raise the gas limit. Rejections and approvals are ordinary successful transactions.\n")
