@@ -215,7 +215,7 @@ func renderDepartments() string {
 		p := permitByIndex(i)
 		b.WriteString("## " + p.Department + "\n\n")
 		b.WriteString("*" + p.Motto + "*\n\n")
-		b.WriteString("Issues the **" + p.Title + "** (`" + p.ID + "`). Laws " + lawCode(p, 1) + " to " + lawCode(p, 5) + ".\n\n")
+		b.WriteString("Issues the **" + p.Title + "** (`" + p.ID + "`). Laws " + lawCode(p, 1) + " to " + lawCode(p, len(p.Laws)) + ".\n\n")
 		b.WriteString("> " + lawCode(p, 1) + ": " + p.Laws[0] + "\n\n")
 		b.WriteString(link("Read the full permit procedure", "permit/"+p.ID) + "\n\n")
 	}
@@ -255,7 +255,7 @@ func renderPermit(id string) string {
 	b.WriteString("| Applicants / rejections / issued | " + itoa(permitApplicants[idx]) + " / " + itoa(permitRejections[idx]) + " / " + itoa(permitIssued[idx]) + " |\n\n")
 
 	b.WriteString("## The law\n\n")
-	for n := 1; n <= 5; n++ {
+	for n := 1; n <= len(p.Laws); n++ {
 		b.WriteString("**" + lawCode(p, n) + ".** " + p.Laws[n-1] + "\n\n")
 	}
 
@@ -271,8 +271,6 @@ func renderPermit(id string) string {
 		"A conforming appeal issues your certificate and uses up the witness's authorization.\n")
 	b.WriteString("5. Return the favour: " + txLink("authorize someone else", "AuthorizeWitness", "permitID", p.ID) + ". Approved citizens keep their rejection history and may still witness.\n\n")
 
-	b.WriteString("## Hint\n\n")
-	b.WriteString("> " + p.Hint + "\n\n")
 	b.WriteString("Track your own file at " + link("citizen/<your address>", "citizen") + ".\n")
 	footer(&b)
 	return b.String()
@@ -302,7 +300,7 @@ func renderLaws() string {
 	for i := range permitIDs {
 		p := permitByIndex(i)
 		b.WriteString("## " + p.Department + ": " + p.Title + "\n\n")
-		for n := 1; n <= 5; n++ {
+		for n := 1; n <= len(p.Laws); n++ {
 			b.WriteString("**" + lawCode(p, n) + ".** " + p.Laws[n-1] + "\n\n")
 		}
 	}

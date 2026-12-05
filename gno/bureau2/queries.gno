@@ -69,6 +69,21 @@ func GetAppealsRemaining(holder string, permitID string) int {
 	return MaxAppeals - app.Appeals
 }
 
+// GetCaseRef returns the Case Reference of holder's file for permitID (for
+// example "G-4719-8203"), or "" if there is no file. It is also printed on
+// every notice and on the citizen page.
+func GetCaseRef(holder string, permitID string) string {
+	p, idx, ok := lookupPermit(permitID)
+	if !ok || !isCanonicalAddress(holder) {
+		return ""
+	}
+	app := getApplication(idx, address(holder))
+	if app == nil {
+		return ""
+	}
+	return caseRef(p, caseOf(app))
+}
+
 // GetCredentialHolder returns the holder address of a credential ID, or ""
 // if no such credential was issued by this realm.
 func GetCredentialHolder(credentialID string) string {
@@ -79,45 +94,40 @@ func GetCredentialHolder(credentialID string) string {
 	return app.Applicant.String()
 }
 
-// PreviewAppeal returns what Appeal would return for applicant right now,
-// without recording anything, so a player can check an appeal for free
-// before spending an attempt. It uses the same evaluator as Appeal. The
-// result can differ from a later Appeal if state changes in between
-// (for example, the witness revokes).
+// PoolSize returns the number of open offers in a permit's Witness Pool,
+// or 0 for an unknown permit.
+func PoolSize(permitID string) int {
+	_, idx, ok := lookupPermit(permitID)
+	if !ok {
+		return 0
+	}
+	return poolCount[idx]
+}
+
+// PreviewAppeal checks an appeal for free, without recording anything. It
+// does not judge the form or the declaration: it runs the same precheck as
+// Appeal (shapes, file, opening date, hours, prerequisites, pool) and
+// returns that ERROR, or READY_TO_FILE with the appeals left after filing.
+// For a named witness or none, it adds " witness=<REASON>" when the witness
+// would be refused (General Provision §7). The result can differ from a
+// later Appeal if state, the block or the hour changes in between.
 func PreviewAppeal(applicant, permitID, form, declaration, witness string) string {
 	if !isCanonicalAddress(applicant) {
 		return "ERROR:MALFORMED_APPLICANT"
 	}
-	if !isAnswerShape(form) {
-		return "ERROR:MALFORMED_FORM"
-	}
-	if !isAnswerShape(declaration) {
-		return "ERROR:MALFORMED_DECLARATION"
-	}
-	if witness != "" && !isCanonicalAddress(witness) {
-		return "ERROR:MALFORMED_WITNESS"
-	}
-	p, idx, ok := lookupPermit(permitID)
-	if !ok {
-		return "ERROR:UNKNOWN_PERMIT"
-	}
 	who := address(applicant)
-	app := getApplication(idx, who)
-	if app == nil {
-		return "ERROR:NOT_APPLIED"
+	pc, res := precheck(who, permitID, form, declaration, witness)
+	if res != "" {
+		return res
 	}
-	if app.Status == StatusApproved {
-		return "ALREADY_ISSUED:" + app.CredentialID
+	out := "READY_TO_FILE appeals_left_after=" + itoa(MaxAppeals-pc.App.Appeals-1)
+	if witness != PoolWitness {
+		view, _, _ := witnessFor(pc.Idx, who, witness)
+		if r := witnessReason(view); r != "" {
+			out += " witness=" + r
+		}
 	}
-	if app.Appeals >= MaxAppeals {
-		return "ERROR:ATTEMPT_LIMIT appeals_left=0"
-	}
-	view, _, _ := witnessFor(idx, who, witness)
-	reason := evaluateAppeal(p, form, declaration, view)
-	if reason == ReasonApproved {
-		return "WOULD_APPROVE:" + credentialID(p, permitIssued[idx]+1)
-	}
-	return "WOULD_REJECT:" + reason + " appeals_left_after=" + itoa(MaxAppeals-app.Appeals-1)
+	return out
 }
 
 // Stats returns the aggregate counters, in this order: application files
@@ -125,4 +135,13 @@ func PreviewAppeal(applicant, permitID, form, declaration, witness string) strin
 // issued, witness consents opened.
 func Stats() (applications, citizensSeen, outcomesRecorded, rejections, issued, consents int) {
 	return applicationCount, citizenCount, outcomeCount, rejectionCount, issuedCount, consentCount
+}
+
+// PoolStats returns the Witness Pool counters: open offers in all pools,
+// offers ever claimed, and files reopened.
+func PoolStats() (open, claimed, reopened int) {
+	for _, n := range poolCount {
+		open += n
+	}
+	return open, poolClaimed, reopenCount
 }
