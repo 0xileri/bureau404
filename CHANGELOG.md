@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased (2026-12-05): Bureau 404 v2, not deployed
+
+Deployed packages are immutable, so v2 is a new realm,
+`bureau404/v2` (`gno/bureau2`, policy `V2`). v1 is unchanged and stays live.
+
+### Added
+
+- Witness pool (solo play). `OfferPublicWitness(permitID)` leaves one open,
+  single-use consent in the permit's pool; any other rejected citizen claims
+  the oldest one by appealing with the witness `POOL`. One open offer per
+  citizen per permit, at most 20 per permit, withdrawable with
+  `RevokePublicWitness` until used. An open offer holds one of the witness's
+  20 slots, and the claim is recorded as a used consent in the witness's file.
+  A pool with no offer from someone else gives `REJECTED:WITNESS_POOL_EMPTY`
+  (law X-04), or `SELF_WITNESS` when only the appellant's own offer is open.
+  `PreviewAppeal` resolves `POOL` the same way. New queries `GetPoolSize` and
+  `HasOpenOffer`. Home, permit, citizen, lawbook (§8) and help pages show
+  the pool. Tests P01-P06 in `gno/bureau2/pool_test.gno`.
+
 ## Unreleased (2026-11-27): testnet preparation
 
 Onyx turned out to run the `inert` code submission policy (uploads are parked
