@@ -1,5 +1,10 @@
 package bureau404
 
+import (
+	"crypto/sha256"
+	"strconv"
+)
+
 // rules.gno holds the fixed, published V1 policy of Bureau 404: the three
 // permits, their laws, and the pure predicates that evaluate an appeal.
 //
@@ -324,4 +329,51 @@ func isCanonicalAddress(s string) bool {
 		}
 	}
 	return address(s).IsValid()
+}
+
+// ---------------------------------------------------------------------------
+// The Case Reference (General Provision §1).
+
+// PolicySalt is mixed into every Case Reference. It is public, like
+// everything else here: anyone can compute anyone's Case Reference, and the
+// Bureau prints it on every notice anyway.
+const PolicySalt = "B404-V2-THE-STAMP-IS-THE-POINT"
+
+// caseDigits returns the eight digits of a citizen's Case Reference for a
+// permit: the first eight bytes of
+// sha256("<applicant>|<permitID>|<applyHeight>|<PolicySalt>"), each taken
+// modulo 10. d[0] is the "first digit" of Definition D-3, d[7] the eighth.
+// The digits are never stored: they are recomputed from the file's
+// ApplyHeight.
+func caseDigits(applicant address, permitID string, applyHeight int64) [8]int {
+	h := sha256.Sum256([]byte(applicant.String() + "|" + permitID + "|" +
+		strconv.FormatInt(applyHeight, 10) + "|" + PolicySalt))
+	var d [8]int
+	for i := 0; i < 8; i++ {
+		d[i] = int(h[i]) % 10
+	}
+	return d
+}
+
+// caseRef renders the digits as a Case Reference, e.g. "G-4719-8203".
+func caseRef(p permitDef, d [8]int) string {
+	b := make([]byte, 0, 12)
+	b = append(b, p.LawPrefix...)
+	b = append(b, '-')
+	for i := 0; i < 8; i++ {
+		if i == 4 {
+			b = append(b, '-')
+		}
+		b = append(b, byte('0'+d[i]))
+	}
+	return string(b)
+}
+
+// selfReferentialForm is the only form law F-02 accepts for a word:
+// "FORM-<WORD>-<N>", where N is the length of the whole name, N included.
+// "FORM-" is 5 characters and "-" one more, so with a two-digit N the
+// length is 8 + len(word). Every word in Schedule W has at least 3 letters,
+// so N always has two digits and the fixed point is unique.
+func selfReferentialForm(word string) string {
+	return "FORM-" + word + "-" + strconv.Itoa(8+len(word))
 }
