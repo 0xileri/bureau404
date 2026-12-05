@@ -43,6 +43,10 @@ Deployed packages are immutable, so v2 is a new realm,
   expected output and the evidence. v1 rows link the real Onyx transactions
   (hex hashes converted from `evidence/`, two re-checked against the RPC);
   v2 rows and the timed live run say "fill after deploy" / "not run yet".
+- README rewritten for a two-minute read: pitch, screenshot placeholder,
+  "Try it in 60 seconds", three checkable numbers, how it works, versions,
+  honest limitations (the "Complete" status line is gone).
+  `docs/demo-script.md` is now a 75-second v2 video script.
 
 ### Changed
 
