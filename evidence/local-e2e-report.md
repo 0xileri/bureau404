@@ -1,6 +1,6 @@
 # Bureau 404 smoke test
 
-- Date (UTC): 20261204T230736Z
+- Date (UTC): 20261205T061104Z
 - Chain ID: `dev`
 - RPC: `127.0.0.1:26657`
 - Bureau: `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1`
@@ -36,9 +36,9 @@
 | 22 | Bob | run | `run: bureau.Apply(opinion)` | `REJECTED:PRIOR_REJECTION_REQUIRED notice=8 appeals_left=8` | `REJECTED:PRIOR_REJECTION_REQUIRED…` | pass | 11208609 | 2426 bytes | 43 | `o88YXD5zml6S3kwSkSNnqXUm+UsmOFWGOuxSBxcxdTg=` |
 | 23 | Charlie | run | `run: club.EnterClub()` | `DENIED:GRASS_PERMIT_REQUIRED` | `DENIED:GRASS_PERMIT_REQUIRED…` | pass | 7959626 | 0 bytes | 45 | `g5+nGzqqnGYoGOFcmGNGK3LtrcvdEgcedSdIc2roVaA=` |
 | 24 | Alice | run | `run: club.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 8731273 | 0 bytes | 47 | `R053bW7Hii7Le21WPNx+d4l1w0TZQvNIimMVCXFIU0w=` |
-| 25 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyApply("grass")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2250991 | 0 bytes | 49 | `TzX4FamsKnieUVICiEyeygL632v4wlVGi7QN7jSC7Vg=` |
-| 26 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyAuthorize("grass", "g1g4kg8ckvp6…")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2253664 | 0 bytes | 51 | `ZWTQWA12vxyTnR5GFULiPh1PaJqWGVWISEuJRuNQOu8=` |
-| 27 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyEnterClub()` | `DENIED:USER_SIGNATURE_REQUIRED` | `DENIED:USER_SIGNATURE_REQUIRED…` | pass | 1550561 | 0 bytes | 53 | `Mg9x1AlFMY1iNr8LbjqTNOz+cxOvPJoNSqvDhW5x7/k=` |
+| 25 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyApply("grass")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2273591 | 0 bytes | 49 | `TzX4FamsKnieUVICiEyeygL632v4wlVGi7QN7jSC7Vg=` |
+| 26 | Charlie | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyAuthorize("grass", "g1g4kg8ckvp6…")` | `ERROR:USER_SIGNATURE_REQUIRED` | `ERROR:USER_SIGNATURE_REQUIRED…` | pass | 2276264 | 0 bytes | 51 | `ZWTQWA12vxyTnR5GFULiPh1PaJqWGVWISEuJRuNQOu8=` |
+| 27 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/e2eproxy.ProxyEnterClub()` | `DENIED:USER_SIGNATURE_REQUIRED` | `DENIED:USER_SIGNATURE_REQUIRED…` | pass | 1573161 | 0 bytes | 53 | `Mg9x1AlFMY1iNr8LbjqTNOz+cxOvPJoNSqvDhW5x7/k=` |
 | 28 | Alice | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.AuthorizeWitness("grass", "g1uljcy8lxv6…")` | `AUTHORIZED permit=grass applicant=g1uljcy8lxv63q83pxzep52467mgc943hjmrlums slots_left=19` | `AUTHORIZED…` | pass | 7331207 | 842 bytes | 55 | `C2fqoixrsqSsN69RzAHTp6MWS3zwi1VPPAHJ4PRPgsE=` |
 | 29 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1.Appeal("grass", "FORM-404", "OUTDOORS", "g1g4kg8ckvp6…")` | `APPROVED:B404-V1-GRASS-2 notice=9` | `APPROVED:B404-V1-GRASS-…` | pass | 10766105 | 792 bytes | 57 | `hB2bCEwZv3J0Z2F6WL7demvk4molTa9UAHeEQht1vEc=` |
 | 30 | Bob | call | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1.EnterClub()` | `WELCOME` | `WELCOME…` | pass | 9091196 | 617 bytes | 59 | `afQOQWHJ4SSoXX8YZldsXVkSTqE8j5nljtyKX5Oha3Y=` |
@@ -53,11 +53,11 @@
 | 39 | (query) | qeval | `club.IsMember(alice)` | `(true bool)` | `true` | pass | - | - | - | - |
 | 40 | (query) | qeval | `club.IsMember(bob)` | `(true bool)` | `true` | pass | - | - | - | - |
 | 41 | (query) | qeval | `club.IsMember(charlie)` | `(false bool)` | `false` | pass | - | - | - | - |
-| 42 | (query) | qrender | `:verify/B404-V1-GRASS-1` | contains | `Holder:     g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | pass | - | - | - | - |
-| 43 | (query) | qrender | `:verify/B404-V1-GRASS-999999` | contains | `Status: NOT FOUND` | pass | - | - | - | - |
-| 44 | (query) | qrender | `:citizen/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | contains | `WITNESS_CONSENT_REVOKED` | pass | - | - | - | - |
-| 45 | (query) | qrender | `:archive` | contains | `Archive of Notices` | pass | - | - | - | - |
-| 46 | (query) | qrender | `:` | contains | `Permission denied. Find the loophole.` | pass | - | - | - | - |
+| 42 | (query) | qrender | `v1:verify/B404-V1-GRASS-1` | contains | `Holder:     g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | pass | - | - | - | - |
+| 43 | (query) | qrender | `v1:verify/B404-V1-GRASS-999999` | contains | `Status: NOT FOUND` | pass | - | - | - | - |
+| 44 | (query) | qrender | `v1:citizen/g1g4kg8ckvp6qzhmnp08chfjfyjq74n0klrcagcx` | contains | `WITNESS_CONSENT_REVOKED` | pass | - | - | - | - |
+| 45 | (query) | qrender | `v1:archive` | contains | `Archive of Notices` | pass | - | - | - | - |
+| 46 | (query) | qrender | `v1:` | contains | `Permission denied. Find the loophole.` | pass | - | - | - | - |
 
 **Result: all 46 checks passed.**
 

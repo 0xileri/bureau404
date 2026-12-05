@@ -20,6 +20,7 @@
 # evidence/smoke-finish-<chainid>-<utc>.md unless REPORT is set.
 set -uo pipefail
 . "$(dirname "$0")/env.sh"
+VERSION=1 # this finishes the v1 run of 2026-12-04
 . "$(dirname "$0")/smoke-lib.sh"
 REPORT="${REPORT:-$EVIDENCE_DIR/smoke-finish-$CHAINID-$STAMP.md}"
 

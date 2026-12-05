@@ -25,6 +25,9 @@ module_of() {
 }
 BUREAU_PKG="$(module_of "$GNO_DIR/bureau")"
 CLUB_PKG="$(module_of "$GNO_DIR/grassclub")"
+BUREAU2_PKG="$(module_of "$GNO_DIR/bureau2")"
+CLUB2_PKG="$(module_of "$GNO_DIR/grassclub2")"
+PERMITCHECK_PKG="$(module_of "$GNO_DIR/permitcheck")"
 PROXY_PKG="$(module_of "$GNO_DIR/e2eproxy")"
 
 require_tool() {

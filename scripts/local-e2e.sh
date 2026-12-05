@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Local end-to-end run: starts a fresh gnodev chain with the Bureau, the
-# Grass Club and the hostile e2e proxy, then runs scripts/smoke-test.sh with
-# three throwaway local keys, then checks the pages gnoweb serves.
+# Local end-to-end run: starts a fresh gnodev chain with both Bureau and
+# Grass Club versions, permitcheck and the hostile e2e proxy, runs
+# scripts/smoke-test.sh for v1 and then v2 with three throwaway local keys,
+# then checks the pages gnoweb serves. Reports: evidence/local-e2e-report.md
+# (v1) and evidence/local-e2e-v2-report.md (v2).
 #
 # Keys live in a dedicated local keybase ($LOCAL_KEYHOME, default
 # ~/.bureau404/local-keys) with a fixed, public, local-only password. Never
@@ -28,7 +30,7 @@ done
 
 LOG="$(mktemp)"
 gnodev local -home "$LOCAL_KEYHOME" -no-watch -node-rpc-listener "$RPC_LISTEN" -web-listener "$WEB_LISTEN" \
-	-C "$GNO_DIR" ./bureau ./grassclub ./e2eproxy >"$LOG" 2>&1 &
+	-C "$GNO_DIR" ./bureau ./grassclub ./permitcheck ./bureau2 ./grassclub2 ./e2eproxy >"$LOG" 2>&1 &
 DEVPID=$!
 cleanup() { kill "$DEVPID" 2>/dev/null; wait "$DEVPID" 2>/dev/null; rm -f "$LOG"; }
 trap cleanup EXIT
@@ -45,41 +47,65 @@ fi
 echo "gnodev ready ($(gno version))"
 
 REPORT="$EVIDENCE_DIR/local-e2e-report.md"
-REMOTE="$RPC_LISTEN" CHAINID=dev KEYHOME="$LOCAL_KEYHOME" \
-	ALICE=alice BOB=bob CHARLIE=charlie WITH_PROXY=1 REPORT="$REPORT" \
-	"$(dirname "$0")/smoke-test.sh"
-STATUS=$?
+REPORT2="$EVIDENCE_DIR/local-e2e-v2-report.md"
+STATUS=0
+for v in 1 2; do
+	R="$REPORT"
+	[ "$v" = 2 ] && R="$REPORT2"
+	REMOTE="$RPC_LISTEN" CHAINID=dev KEYHOME="$LOCAL_KEYHOME" VERSION="$v" \
+		ALICE=alice BOB=bob CHARLIE=charlie WITH_PROXY=1 REPORT="$R" \
+		"$(dirname "$0")/smoke-test.sh" || STATUS=1
+done
 
 # gnoweb serves the pages and the transaction links resolve.
 WEBFAILS=0
-{
-	echo
-	echo "## gnoweb pages (http://$WEB_LISTEN)"
-	echo
-	echo "| URL | HTTP | Contains | Check |"
-	echo "|---|---:|---|---|"
-} >>"$REPORT"
-web() { # path expected
-	local url="http://$WEB_LISTEN$1" body code check
+web_header() { # report
+	{
+		echo
+		echo "## gnoweb pages (http://$WEB_LISTEN)"
+		echo
+		echo "| URL | HTTP | Contains | Check |"
+		echo "|---|---:|---|---|"
+	} >>"$1"
+}
+web() { # report path expected
+	local url="http://$WEB_LISTEN$2" body code check
 	body="$(curl -s -w '\n%{http_code}' "$url")"
 	code="${body##*$'\n'}"
 	body="${body%$'\n'*}"
-	if [ "$code" = "200" ] && [[ "$body" == *"$2"* ]]; then check="pass"; else check="**FAIL**"; WEBFAILS=$((WEBFAILS + 1)); fi
-	printf '| `%s` | %s | `%s` | %s |\n' "$1" "$code" "$2" "$check" >>"$REPORT"
-	echo "web $1 -> $code ($check)"
+	if [ "$code" = "200" ] && [[ "$body" == *"$3"* ]]; then check="pass"; else check="**FAIL**"; WEBFAILS=$((WEBFAILS + 1)); fi
+	printf '| `%s` | %s | `%s` | %s |\n' "$2" "$code" "$3" "$check" >>"$1"
+	echo "web $2 -> $code ($check)"
 }
+
 BWEB="/${BUREAU_PKG#*/}"
 CWEB="/${CLUB_PKG#*/}"
-web "$BWEB" "BUREAU 404"
-web "$BWEB:permit/grass" "Permit to Touch Grass"
-web "$BWEB:laws" "The Lawbook"
-web "$BWEB:archive" "Archive of Notices"
-web "$BWEB:verify/B404-V1-GRASS-1" "CERTIFICATE OF ADMINISTRATIVE SURVIVAL"
-web "$BWEB\$source&file=rules.gno" "FORM-404"
-web "$BWEB\$help&func=Apply&permitID=grass" "Apply"
-web "$BWEB\$help&func=Appeal&permitID=grass" "Appeal"
-web "$CWEB" "The Grass Club"
+web_header "$REPORT"
+web "$REPORT" "$BWEB" "BUREAU 404"
+web "$REPORT" "$BWEB:permit/grass" "Permit to Touch Grass"
+web "$REPORT" "$BWEB:laws" "The Lawbook"
+web "$REPORT" "$BWEB:archive" "Archive of Notices"
+web "$REPORT" "$BWEB:verify/B404-V1-GRASS-1" "CERTIFICATE OF ADMINISTRATIVE SURVIVAL"
+web "$REPORT" "$BWEB\$source&file=rules.gno" "FORM-404"
+web "$REPORT" "$BWEB\$help&func=Apply&permitID=grass" "Apply"
+web "$REPORT" "$BWEB\$help&func=Appeal&permitID=grass" "Appeal"
+web "$REPORT" "$CWEB" "The Grass Club"
+
+B2WEB="/${BUREAU2_PKG#*/}"
+C2WEB="/${CLUB2_PKG#*/}"
+PCWEB="/${PERMITCHECK_PKG#*/}"
+web_header "$REPORT2"
+web "$REPORT2" "$B2WEB" "Witness pool:"
+web "$REPORT2" "$B2WEB:permit/late" "Permit to Be Fashionably Late"
+web "$REPORT2" "$B2WEB:laws" "Precedence"
+web "$REPORT2" "$B2WEB:archive" "Archive of Notices"
+web "$REPORT2" "$B2WEB:verify/B404-V2-GRASS-1" "CERTIFICATE OF ADMINISTRATIVE SURVIVAL"
+web "$REPORT2" "$B2WEB\$source&file=rules.gno" "B404-V2-RECKONING"
+web "$REPORT2" "$B2WEB\$help&func=OfferPublicWitness&permitID=grass" "OfferPublicWitness"
+web "$REPORT2" "$B2WEB\$help&func=Appeal&permitID=grass" "Appeal"
+web "$REPORT2" "$C2WEB" "The Grass Club"
+web "$REPORT2" "$PCWEB" "permitcheck.gno"
 
 [ "$WEBFAILS" -eq 0 ] || { echo "gnoweb checks failed: $WEBFAILS"; STATUS=1; }
-echo "report: $REPORT"
+echo "reports: $REPORT $REPORT2"
 exit "$STATUS"
