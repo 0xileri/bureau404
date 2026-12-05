@@ -39,6 +39,10 @@ Deployed packages are immutable, so v2 is a new realm,
 - Grass Club v2 (`grassclub/v2`, `gno/grassclub2`) gates on Bureau v2
   through `permitcheck`; its tests solve the puzzle from the copied schedules.
   `docs/integration.md` opens with the 10-line snippet.
+- `JUDGES.md`: every claim with the command or URL to check it, the
+  expected output and the evidence. v1 rows link the real Onyx transactions
+  (hex hashes converted from `evidence/`, two re-checked against the RPC);
+  v2 rows and the timed live run say "fill after deploy" / "not run yet".
 
 ### Changed
 
