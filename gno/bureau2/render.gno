@@ -447,10 +447,7 @@ func renderNotice(arg string) string {
 	}
 	p := permitByIndex(o.PermitIdx)
 	law := reasonLaw(p, o.Reason)
-	title := "NOTICE OF ADMINISTRATIVE FAILURE"
-	if o.Status() == StatusApproved {
-		title = "NOTICE OF ADMINISTRATIVE SURRENDER"
-	}
+	title := noticeHeader(o)
 	b.WriteString("# Notice #" + padNotice(o.ID) + "\n\n")
 	b.WriteString("```\n")
 	b.WriteString("BUREAU 404 | " + strings.ToUpper(p.Department) + "\n")
@@ -472,11 +469,9 @@ func renderNotice(arg string) string {
 	b.WriteString("Block:       " + strconv.FormatInt(o.Height, 10) + "\n")
 	b.WriteString("This notice is fictional and has no legal effect.\n")
 	b.WriteString("```\n\n")
-	b.WriteString("**" + law + ".** " + reasonText(p, o.Reason) + "\n\n")
+	writeNoticeBody(&b, o)
 	if o.Status() == StatusApproved {
 		b.WriteString("**Certificate:** " + verifyLink(credentialOf(o)) + "\n\n")
-	} else {
-		b.WriteString("**Next step:** " + nextStep(p, o.Reason) + "\n\n")
 	}
 	b.WriteString("Citizen file: " + citizenLink(o.Applicant) + " · Permit: " + link(p.Title, "permit/"+p.ID) + "\n")
 	footer(&b)
