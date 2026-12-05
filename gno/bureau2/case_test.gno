@@ -94,3 +94,24 @@ func TestSchedulesWellFormed(t *testing.T) {
 		t.Fatalf("Definition D-5 broken")
 	}
 }
+
+// TestLawbookWalkthrough pins the worked example of docs/lawbook.md: the
+// test address testutils.TestAddress("alice"), applying for grass at height
+// 1,700,000, and bob's answers, which alice may not borrow.
+func TestLawbookWalkthrough(t *testing.T) {
+	expectEq(t, "alice address", "g1v9kxjcm9ta047h6lta047h6lta047h6lzd40gh", alice.String())
+	g := permitByIndex(permitGrass)
+	d := caseDigits(alice, "grass", 1700000)
+	expectEq(t, "alice case", "G-7310-2999", caseRef(g, d))
+	winter := caseCtx{Digits: d, Attempt: 1, Height: 1700100, Month: 12}
+	summer := caseCtx{Digits: d, Attempt: 1, Height: 1700100, Month: 7}
+	expectEq(t, "winter", ReasonApproved, evaluateAppeal(g, winter, "FORM-FOG-8", "UNDER-SKY", poolView()))
+	expectEq(t, "summer", ReasonApproved, evaluateAppeal(g, summer, "FORM-1-OF-1", "UNDER-SKY", poolView()))
+	expectEq(t, "schedule A in winter", ReasonSupersededForm, evaluateAppeal(g, winter, "FORM-1-OF-1", "UNDER-SKY", poolView()))
+	expectEq(t, "first row of L", ReasonWrongDeclaration, evaluateAppeal(g, winter, "FORM-FOG-8", "OUTDOORS", poolView()))
+
+	expectEq(t, "bob address", "g1vfhkyh6lta047h6lta047h6lta047h6l03vdhu", bob.String())
+	db := caseDigits(bob, "grass", 1700000)
+	expectEq(t, "bob case", "G-6470-2479", caseRef(g, db))
+	expectEq(t, "bob's form, filed by alice", ReasonBorrowedPaperwork, evaluateAppeal(g, winter, "FORM-DRIZZLE-7", "UNDER-SKY", poolView()))
+}

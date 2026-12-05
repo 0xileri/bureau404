@@ -39,8 +39,9 @@ person changing this repository.
 - Expected gameplay failures return tokens (`REJECTED:*`, `ERROR:*`); they
   never panic. `ERROR:*` means nothing changed, and tests must prove it with
   `dumpState`.
-- `Appeal` and `PreviewAppeal` share `evaluateAppeal`. Do not duplicate rule
-  logic anywhere.
+- `Appeal` and `PreviewAppeal` share `precheck`, and only `Appeal` calls
+  `evaluateAppeal`, so a preview never judges answers. (In v1, `gno/bureau`,
+  both share `evaluateAppeal`.) Do not duplicate rule logic anywhere.
 - Never store text a player typed. Keys and rows are built only from validated
   values that cannot contain `/`, `|` or `:`.
 - Every list rendered or scanned is bounded (see `rules.gno` constants). No

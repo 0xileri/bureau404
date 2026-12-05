@@ -1,6 +1,6 @@
 # gno version: gno version: v1.8.0
 # gno pin: v1.8.0-rc.1 (fc79041f4cd1a7b3ed4b316dc5ac14162eb78730)
-# date: 2026-11-26T12:07:46Z
+# date: 2026-12-05T16:18:27Z
 
 ## gno fmt -diff ./...
 ok
@@ -10,83 +10,368 @@ ok
 
 ## gno test -v ./...
 ?       ./e2eproxy 	[no test files]
+=== RUN   TestRequire
+--- PASS: TestRequire (0.00s)
+--- GAS:  1807950
+=== RUN   TestRequireAny
+--- PASS: TestRequireAny (0.00s)
+--- GAS:  1021249
+=== RUN   TestCount
+--- PASS: TestCount (0.00s)
+--- GAS:  2729717
+=== RUN   TestTitle
+--- PASS: TestTitle (0.00s)
+--- GAS:  559252
+=== RUN   TestParseCredentialID
+--- PASS: TestParseCredentialID (0.00s)
+--- GAS:  5025430
+=== RUN   TestDenialNotice
+--- PASS: TestDenialNotice (0.00s)
+--- GAS:  1190123
+ok      ./permitcheck 	5.17s
 === RUN   TestT23GrassClub
---- PASS: TestT23GrassClub (0.01s)
---- GAS:  31532813
-ok      ./grassclub 	1.04s
+--- PASS: TestT23GrassClub (0.04s)
+--- GAS:  33273092
+ok      ./grassclub 	5.57s
+=== RUN   TestT23GrassClub
+--- PASS: TestT23GrassClub (0.10s)
+--- GAS:  55562840
+=== RUN   TestClubV2WelcomeWithPermit
+--- PASS: TestClubV2WelcomeWithPermit (0.03s)
+--- GAS:  37783255
+=== RUN   TestClubV2DeniedWithout
+--- PASS: TestClubV2DeniedWithout (0.00s)
+--- GAS:  2882367
+=== RUN   TestClubV2UsesPermitcheck
+--- PASS: TestClubV2UsesPermitcheck (0.03s)
+--- GAS:  47936414
+ok      ./grassclub2 	6.36s
 === RUN   TestT01FirstApply
---- PASS: TestT01FirstApply (0.00s)
---- GAS:  2360465
+--- PASS: TestT01FirstApply (0.02s)
+--- GAS:  2360857
 === RUN   TestT02RepeatApply
 --- PASS: TestT02RepeatApply (0.00s)
---- GAS:  1724592
+--- GAS:  1724984
 === RUN   TestT03UnknownAndMalformed
---- PASS: TestT03UnknownAndMalformed (0.00s)
---- GAS:  10776628
+--- PASS: TestT03UnknownAndMalformed (0.01s)
+--- GAS:  10777412
 === RUN   TestT04AppealBeforeApply
 --- PASS: TestT04AppealBeforeApply (0.00s)
---- GAS:  3207951
+--- GAS:  3208343
 === RUN   TestT05WrongForm
 --- PASS: TestT05WrongForm (0.00s)
---- GAS:  2312240
+--- GAS:  2313416
 === RUN   TestT06WrongDeclaration
 --- PASS: TestT06WrongDeclaration (0.00s)
---- GAS:  2007929
+--- GAS:  2008713
 === RUN   TestT07MissingWitnessConsent
 --- PASS: TestT07MissingWitnessConsent (0.00s)
---- GAS:  3850783
+--- GAS:  3852351
 === RUN   TestT08SelfWitness
 --- PASS: TestT08SelfWitness (0.00s)
---- GAS:  2994429
+--- GAS:  2995213
 === RUN   TestT09WitnessWithoutRejection
 --- PASS: TestT09WitnessWithoutRejection (0.00s)
---- GAS:  2860491
+--- GAS:  2861275
 === RUN   TestT10WitnessDifferentPermit
---- PASS: TestT10WitnessDifferentPermit (0.00s)
---- GAS:  4116551
+--- PASS: TestT10WitnessDifferentPermit (0.02s)
+--- GAS:  4117727
 === RUN   TestT11Approval
 --- PASS: TestT11Approval (0.00s)
---- GAS:  5736099
+--- GAS:  5737667
 === RUN   TestT12RepeatSuccessfulAppeal
---- PASS: TestT12RepeatSuccessfulAppeal (0.00s)
---- GAS:  5375398
+--- PASS: TestT12RepeatSuccessfulAppeal (0.02s)
+--- GAS:  5376966
 === RUN   TestT13RevokedConsent
---- PASS: TestT13RevokedConsent (0.00s)
---- GAS:  5050088
+--- PASS: TestT13RevokedConsent (0.01s)
+--- GAS:  5052832
 === RUN   TestT14UnauthorizedRevocationAndSpoofing
 --- PASS: TestT14UnauthorizedRevocationAndSpoofing (0.00s)
---- GAS:  7365414
+--- GAS:  7367374
 === RUN   TestT15AttemptCap
---- PASS: TestT15AttemptCap (0.01s)
---- GAS:  13545912
+--- PASS: TestT15AttemptCap (0.04s)
+--- GAS:  13554928
 === RUN   TestT16ConsentCap
---- PASS: TestT16ConsentCap (0.04s)
---- GAS:  85392455
+--- PASS: TestT16ConsentCap (0.16s)
+--- GAS:  85411357
 === RUN   TestT17CrossAuthorize
---- PASS: TestT17CrossAuthorize (0.00s)
---- GAS:  6017590
+--- PASS: TestT17CrossAuthorize (0.09s)
+--- GAS:  6021118
 === RUN   TestT18PermitSeparation
---- PASS: TestT18PermitSeparation (0.01s)
---- GAS:  10501456
+--- PASS: TestT18PermitSeparation (0.11s)
+--- GAS:  10507814
 === RUN   TestT24CallerPolicy
 --- PASS: TestT24CallerPolicy (0.00s)
---- GAS:  2077619
+--- GAS:  2078427
 === RUN   TestT19Verify
---- PASS: TestT19Verify (0.00s)
---- GAS:  23497807
+--- PASS: TestT19Verify (0.03s)
+--- GAS:  24355475
 === RUN   TestT20RenderRoutes
---- PASS: TestT20RenderRoutes (0.02s)
---- GAS:  85614876
+--- PASS: TestT20RenderRoutes (0.08s)
+--- GAS:  88046644
 === RUN   TestT21MarkdownInjection
---- PASS: TestT21MarkdownInjection (0.05s)
---- GAS:  329376778
+--- PASS: TestT21MarkdownInjection (0.10s)
+--- GAS:  430506144
 === RUN   TestT22CountersAndPagination
---- PASS: TestT22CountersAndPagination (0.07s)
---- GAS:  234571451
+--- PASS: TestT22CountersAndPagination (0.15s)
+--- GAS:  262868827
 === RUN   TestT25ReadOnly
 --- PASS: TestT25ReadOnly (0.03s)
---- GAS:  71453381
+--- GAS:  71585989
 === RUN   TestPreviewMatchesAppeal
---- PASS: TestPreviewMatchesAppeal (0.01s)
---- GAS:  20837778
-ok      ./bureau 	1.37s
+--- PASS: TestPreviewMatchesAppeal (0.02s)
+--- GAS:  20841306
+ok      ./bureau 	6.58s
+=== RUN   TestT01FirstApply
+--- PASS: TestT01FirstApply (0.00s)
+--- GAS:  3300075
+=== RUN   TestT02RepeatApply
+--- PASS: TestT02RepeatApply (0.00s)
+--- GAS:  3317625
+=== RUN   TestT03UnknownAndMalformed
+--- PASS: TestT03UnknownAndMalformed (0.01s)
+--- GAS:  14839905
+=== RUN   TestT04AppealBeforeApply
+--- PASS: TestT04AppealBeforeApply (0.01s)
+--- GAS:  4845819
+=== RUN   TestT05WrongForm
+--- PASS: TestT05WrongForm (0.00s)
+--- GAS:  3611371
+=== RUN   TestT06WrongDeclaration
+--- PASS: TestT06WrongDeclaration (0.00s)
+--- GAS:  2791619
+=== RUN   TestT07MissingWitnessConsent
+--- PASS: TestT07MissingWitnessConsent (0.00s)
+--- GAS:  5146047
+=== RUN   TestT08SelfWitness
+--- PASS: TestT08SelfWitness (0.00s)
+--- GAS:  4400192
+=== RUN   TestT09WitnessWithoutRejection
+--- PASS: TestT09WitnessWithoutRejection (0.00s)
+--- GAS:  4265873
+=== RUN   TestT10WitnessDifferentPermit
+--- PASS: TestT10WitnessDifferentPermit (0.00s)
+--- GAS:  5980138
+=== RUN   TestT11Approval
+--- PASS: TestT11Approval (0.00s)
+--- GAS:  7649313
+=== RUN   TestT12RepeatSuccessfulAppeal
+--- PASS: TestT12RepeatSuccessfulAppeal (0.01s)
+--- GAS:  7956720
+=== RUN   TestT13RevokedConsent
+--- PASS: TestT13RevokedConsent (0.01s)
+--- GAS:  6660847
+=== RUN   TestT14UnauthorizedRevocationAndSpoofing
+--- PASS: TestT14UnauthorizedRevocationAndSpoofing (0.01s)
+--- GAS:  11586403
+=== RUN   TestT15AttemptCap
+--- PASS: TestT15AttemptCap (0.04s)
+--- GAS:  20898994
+=== RUN   TestT16ConsentCap
+--- PASS: TestT16ConsentCap (0.14s)
+--- GAS:  104751411
+=== RUN   TestT17CrossAuthorize
+--- PASS: TestT17CrossAuthorize (0.02s)
+--- GAS:  10355199
+=== RUN   TestT18PermitSeparation
+--- PASS: TestT18PermitSeparation (0.05s)
+--- GAS:  16359859
+=== RUN   TestT24CallerPolicy
+--- PASS: TestT24CallerPolicy (0.00s)
+--- GAS:  3604259
+=== RUN   TestTwoCitizensDiffer
+--- PASS: TestTwoCitizensDiffer (0.00s)
+--- GAS:  2930016
+=== RUN   TestBorrowedPaperwork
+--- PASS: TestBorrowedPaperwork (0.01s)
+--- GAS:  7930880
+=== RUN   TestGrassWinterIntegration
+--- PASS: TestGrassWinterIntegration (0.00s)
+--- GAS:  5032423
+=== RUN   TestGrassSummerIntegration
+--- PASS: TestGrassSummerIntegration (0.00s)
+--- GAS:  3987534
+=== RUN   TestBusyCurrentShiftAccepted
+--- PASS: TestBusyCurrentShiftAccepted (0.00s)
+--- GAS:  3824524
+=== RUN   TestBusyPreviousShiftAccepted
+--- PASS: TestBusyPreviousShiftAccepted (0.01s)
+--- GAS:  3844074
+=== RUN   TestBusyStaleShift
+--- PASS: TestBusyStaleShift (0.01s)
+--- GAS:  5244300
+=== RUN   TestBusyLunchIsErrorAndNotCounted
+--- PASS: TestBusyLunchIsErrorAndNotCounted (0.01s)
+--- GAS:  7588035
+=== RUN   TestFormsSelfDoubt
+--- PASS: TestFormsSelfDoubt (0.00s)
+--- GAS:  7003480
+=== RUN   TestFormsDeclarationCountsThisAppeal
+--- PASS: TestFormsDeclarationCountsThisAppeal (0.01s)
+--- GAS:  6874658
+=== RUN   TestWeeklyNotYetOpen
+--- PASS: TestWeeklyNotYetOpen (0.00s)
+--- GAS:  7422887
+=== RUN   TestProcrastinateTooEarly
+--- PASS: TestProcrastinateTooEarly (0.00s)
+--- GAS:  5939332
+=== RUN   TestProcrastinateOnlyAtLunch
+--- PASS: TestProcrastinateOnlyAtLunch (0.01s)
+--- GAS:  7565889
+=== RUN   TestProcrastinateErratum
+--- PASS: TestProcrastinateErratum (0.01s)
+--- GAS:  5116854
+=== RUN   TestExitPrerequisites
+--- PASS: TestExitPrerequisites (0.04s)
+--- GAS:  28737801
+=== RUN   TestExitFormFromGrassCredential
+--- PASS: TestExitFormFromGrassCredential (0.05s)
+--- GAS:  30270048
+=== RUN   TestExitMoodDigitSum
+--- PASS: TestExitMoodDigitSum (0.13s)
+--- GAS:  17164358
+=== RUN   TestReopenAfterCoolingOff
+--- PASS: TestReopenAfterCoolingOff (0.02s)
+--- GAS:  19188436
+=== RUN   TestCaseDigitsDeterministic
+--- PASS: TestCaseDigitsDeterministic (0.00s)
+--- GAS:  633826
+=== RUN   TestCaseRefFormat
+--- PASS: TestCaseRefFormat (0.00s)
+--- GAS:  1533685
+=== RUN   TestFormsFixedPointAllRows
+--- PASS: TestFormsFixedPointAllRows (0.11s)
+--- GAS:  295740014
+=== RUN   TestSchedulesWellFormed
+--- PASS: TestSchedulesWellFormed (0.00s)
+--- GAS:  7769546
+=== RUN   TestLawbookWalkthrough
+--- PASS: TestLawbookWalkthrough (0.00s)
+--- GAS:  777755
+=== RUN   TestNoticeTiers
+--- PASS: TestNoticeTiers (0.00s)
+--- GAS:  581107
+=== RUN   TestNoticeCluesEscalate
+--- PASS: TestNoticeCluesEscalate (0.00s)
+--- GAS:  1779380
+=== RUN   TestCluesNeverStateAnAnswer
+--- PASS: TestCluesNeverStateAnAnswer (5.64s)
+--- GAS:  6223574203
+=== RUN   TestNoticeBodyCaseRef
+--- PASS: TestNoticeBodyCaseRef (0.00s)
+--- GAS:  4603081
+=== RUN   TestPoolOfferRequiresFile
+--- PASS: TestPoolOfferRequiresFile (0.00s)
+--- GAS:  3385442
+=== RUN   TestPoolOfferBounds
+--- PASS: TestPoolOfferBounds (0.04s)
+--- GAS:  53958995
+=== RUN   TestPoolSoloApproval
+--- PASS: TestPoolSoloApproval (0.00s)
+--- GAS:  4764599
+=== RUN   TestPoolWrongAnswerDoesNotConsume
+--- PASS: TestPoolWrongAnswerDoesNotConsume (0.00s)
+--- GAS:  5539926
+=== RUN   TestPoolSkipsSelf
+--- PASS: TestPoolSkipsSelf (0.01s)
+--- GAS:  10312092
+=== RUN   TestPoolEmptyIsError
+--- PASS: TestPoolEmptyIsError (0.00s)
+--- GAS:  7326597
+=== RUN   TestPoolRevoke
+--- PASS: TestPoolRevoke (0.01s)
+--- GAS:  7974392
+=== RUN   TestPoolApprovedWitnessMayOffer
+--- PASS: TestPoolApprovedWitnessMayOffer (0.02s)
+--- GAS:  6887430
+=== RUN   TestPreviewDoesNotJudgeAnswers
+--- PASS: TestPreviewDoesNotJudgeAnswers (0.00s)
+--- GAS:  11107805
+=== RUN   TestPreviewPrechecks
+--- PASS: TestPreviewPrechecks (0.01s)
+--- GAS:  15344322
+=== RUN   TestHallOfRecordsBounded
+--- PASS: TestHallOfRecordsBounded (0.10s)
+--- GAS:  359407267
+=== RUN   TestTitles
+--- PASS: TestTitles (0.00s)
+--- GAS:  476942
+=== RUN   TestCleanAppealAndBadges
+--- PASS: TestCleanAppealAndBadges (0.02s)
+--- GAS:  16583634
+=== RUN   TestT19Verify
+--- PASS: TestT19Verify (0.01s)
+--- GAS:  38265604
+=== RUN   TestRenderRoutes
+--- PASS: TestRenderRoutes (0.25s)
+--- GAS:  1247611113
+=== RUN   TestRenderNeverShowsGazetteAnswers
+--- PASS: TestRenderNeverShowsGazetteAnswers (3.63s)
+--- GAS:  20384750920
+=== RUN   TestRenderNoticeTiers
+--- PASS: TestRenderNoticeTiers (0.04s)
+--- GAS:  72234306
+=== RUN   TestPoolVerifyShowsViaPool
+--- PASS: TestPoolVerifyShowsViaPool (0.03s)
+--- GAS:  85715874
+=== RUN   TestFirstTenAndCleanAppeal
+--- PASS: TestFirstTenAndCleanAppeal (0.13s)
+--- GAS:  272817242
+=== RUN   TestT21MarkdownInjection
+--- PASS: TestT21MarkdownInjection (0.18s)
+--- GAS:  832606839
+=== RUN   TestT22CountersAndPagination
+--- PASS: TestT22CountersAndPagination (0.14s)
+--- GAS:  331597171
+=== RUN   TestT25ReadOnly
+--- PASS: TestT25ReadOnly (0.07s)
+--- GAS:  186519796
+=== RUN   TestEvaluatorDesignExample
+--- PASS: TestEvaluatorDesignExample (0.00s)
+--- GAS:  1744129
+=== RUN   TestGrassWinterUsesScheduleB
+--- PASS: TestGrassWinterUsesScheduleB (0.00s)
+--- GAS:  590467
+=== RUN   TestGrassSummerUsesScheduleA
+--- PASS: TestGrassSummerUsesScheduleA (0.00s)
+--- GAS:  1418554
+=== RUN   TestGrassSupersededFormRule
+--- PASS: TestGrassSupersededFormRule (0.00s)
+--- GAS:  672634
+=== RUN   TestGrassWrongDeclarationRule
+--- PASS: TestGrassWrongDeclarationRule (0.00s)
+--- GAS:  485006
+=== RUN   TestOpinionDefinitionForm
+--- PASS: TestOpinionDefinitionForm (0.00s)
+--- GAS:  934965
+=== RUN   TestOpinionErratumApplied
+--- PASS: TestOpinionErratumApplied (0.00s)
+--- GAS:  487088
+=== RUN   TestOpinionPersonalChoice
+--- PASS: TestOpinionPersonalChoice (0.00s)
+--- GAS:  979697
+=== RUN   TestBusyShiftRules
+--- PASS: TestBusyShiftRules (0.00s)
+--- GAS:  767165
+=== RUN   TestShiftArithmetic
+--- PASS: TestShiftArithmetic (0.00s)
+--- GAS:  559891
+=== RUN   TestFormsRules
+--- PASS: TestFormsRules (0.00s)
+--- GAS:  1132274
+=== RUN   TestFormsDeclarationRule
+--- PASS: TestFormsDeclarationRule (0.00s)
+--- GAS:  2181667
+=== RUN   TestProcrastinateRules
+--- PASS: TestProcrastinateRules (0.00s)
+--- GAS:  558864
+=== RUN   TestExitRules
+--- PASS: TestExitRules (0.00s)
+--- GAS:  2065150
+=== RUN   TestEvaluatorOrder
+--- PASS: TestEvaluatorOrder (0.00s)
+--- GAS:  747168
+=== RUN   TestReasonsHaveLawAndText
+--- PASS: TestReasonsHaveLawAndText (0.00s)
+--- GAS:  3886910
+ok      ./bureau2 	17.76s

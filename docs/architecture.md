@@ -146,8 +146,78 @@ verified on the pinned gnoweb to open the Actions form with the argument
 prefilled, with an Execute button for a connected wallet and the equivalent
 `gnokey` command.
 
+## Bureau v2
+
+v1 is immutable, so v2 is a new set of packages next to it. The identity
+rule, the token semantics and the storage approach above are unchanged.
+
+```text
+gno.land/r/<ns>/bureau404/v2   (gno/bureau2, package bureau404, policy V2)
+  rules.gno        general provisions, 6 permits and their laws, reasons,
+                   caseDigits and the pure evaluator evaluateAppeal
+  schedules.gno    the word tables (A, B, L, C, T, D, R, W, P, X)
+  definitions.gno  Definitions D-1 to D-6 (constants and doc comments)
+  errata.gno       Errata O-1 and P-1, referenced by the evaluator
+  notices.gno      escalating notice tiers and clue texts
+  bureau.gno       Apply, AuthorizeWitness, RevokeWitness, Appeal, ReopenFile,
+                   and precheck, shared by Appeal and PreviewAppeal
+  pool.gno         OfferPoolWitness, RevokePoolWitness, the pool claim
+  records.gno      Hall of Records, titles and badges
+  queries.gno      HasPermit, GetCaseRef, PoolSize, PreviewAppeal, ...
+  render.gno       Render(path)
+        ^
+        |  bureau.HasPermit passed as a value
+gno.land/p/<ns>/permitcheck    (gno/permitcheck, pure)
+        ^
+gno.land/r/<ns>/grassclub/v2   (gno/grassclub2): EnterClub via permitcheck.Require
+```
+
+**Case Reference.** `Apply` and `ReopenFile` store `ApplyHeight`. The eight
+digits are `sha256(applicant|permitID|applyHeight|PolicySalt)[i] % 10`,
+recomputed whenever needed and never stored.
+
+**Appeal.** `precheck` checks the caller, the shapes, the permit and its
+opening date, the file, the appeal limit, the department's hours (busy lunch,
+procrastinate's delay and hours), exit's prerequisites, and, for `POOL`, that
+a usable offer exists. Any failure is an `ERROR:*` and nothing changes.
+`PreviewAppeal` stops there and returns `READY_TO_FILE`. `Appeal` then calls
+`evaluateAppeal`, which checks the form, then the declaration, then the
+witness, and returns one reason. A rejection records a notice and uses an
+appeal; an approval issues the credential and, in the same transaction, marks
+the named consent used or removes the claimed pool offer.
+
+**State added to v1's layout.**
+
+```text
+pool         B+tree  "<permit idx>/<seq>"  -> witness address   at most 50 per permit
+hall         []string, at most 20 rows "<address>|<held>|<height>"
+application  + ApplyHeight, LastAppealHeight, Reopened, PoolOffers (at most 5),
+               PoolUsed, CredViaPool, CleanAppeal
+counters     + reopened files, pool sequence, pool offers claimed, open
+               offers per permit; per-permit arrays sized NumPermits (6)
+```
+
+A pool claim scans at most 6 entries from the head of the permit's key
+range, skipping the claimant's own offers (at most 5), so it is bounded
+whatever the pool holds. Notices keep the file's `ApplyHeight` in the row, so
+a notice prints the Case Reference it was judged under, even after a reopen.
+
+**Bounds.** 6 permits; 8 appeals per file; at most 18 notice IDs kept per
+file (older ones stay in the archive); 20 witness slots; 5 open pool offers
+per witness and permit, 50 per pool; 20 Hall of Records rows; 32-byte
+answers; 200-byte routes.
+
+**Routes.** `""`, `start`, `departments`, `permit/<id>`, `laws`,
+`laws/<id>`, `gazette`, `citizen/<address>`, `notice/<id>`,
+`verify/<credential>`, `share/<credential>`, `pool`, `records`,
+`archive[/<page>]`, `help`. Only Schedules A, B, L and R are printed;
+other schedules are linked in the Source tab
+(`<realm>$source&file=<file>`). Transaction links prefill only permit IDs,
+addresses, small integers and `POOL`, never a form or a declaration.
+
 ## What is deliberately not here
 
 No admin, no upgrade, no revocation, no transfer, no fee, no token, no
-off-chain service. Policy V1 is fixed at deployment; a new policy would be a
-new realm at a new path.
+off-chain service. Each policy (V1, V2) is fixed at deployment; a new policy
+is a new realm at a new path. v2's two later departments were written into
+its source before deployment and open on fixed dates.

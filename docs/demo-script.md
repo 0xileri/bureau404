@@ -5,49 +5,56 @@ record a local chain for the submission video and do not fake any screen.
 Cutting out signing waits is fine. Never show a mnemonic, password or
 recovery screen; addresses are public and fine to show.
 
+The flow is the 60-second judge flow of `DESIGN_V2.md` section 6.1, with a
+pay-it-forward ending.
+
 ## Before recording
 
-1. v2 is deployed and live (`docs/deployment.md`), and the witness pool is
-   seeded (`scripts/seed-pool.sh`): the Bureau home page shows at least one
-   open offer for `grass`.
-2. A fresh wallet in Adena (or a fresh `gnokey` key) with test GNOT. Keys
-   that already played get `ALREADY_*` answers.
-3. Work out the answers off camera, without signing anything, so the take
-   is clean: `GetDocket("<your address>", "grass")` works before you apply,
-   then apply the Clerk's Reckoning from `rules.gno`. (`PreviewAppeal` only
-   answers after `Apply`, so it happens on camera.)
+1. v2 is deployed and live (`docs/deployment.md`) and the Witness Pool is
+   seeded (`scripts/seed-pool.sh`): the Bureau home page shows open offers
+   for `grass`.
+2. A fresh wallet in Adena (or a fresh `gnokey` key) with test GNOT from
+   <https://faucet.gno.land>. Keys that already played get `ALREADY_*`
+   answers.
+3. Know the month: from December to February the grass form comes from
+   Schedule B (G-06), otherwise from Schedule A (G-02).
 4. Open these tabs (`<ns>` is the deployer address):
    1. `https://onyx.testnets.gno.land/r/<ns>/bureau404/v2`
-   2. `https://onyx.testnets.gno.land/r/<ns>/bureau404/v2:citizen/<your address>`
-   3. the Source tab of the Bureau, file `rules.gno`, scrolled to THE CLERK'S RECKONING
-   4. `https://onyx.testnets.gno.land/r/<ns>/grassclub/v2`
+   2. `https://onyx.testnets.gno.land/r/<ns>/bureau404/v2:laws/grass`
+   3. `https://onyx.testnets.gno.land/r/<ns>/grassclub/v2`
+
+The answers depend on the block height of your `Apply`, so they can only be
+worked out on camera, after step one. That is the point of the video.
 
 ## Shot list
 
 | Time | Screen | Narration |
 |---|---|---|
-| 0 to 10 s | Bureau home, click **Apply** on Permit to Touch Grass, sign in Adena; show `REJECTED:PRIOR_REJECTION_REQUIRED` and open the notice | "This government rejects everyone. That rejection is a real transaction, and the notice is on chain." |
-| 10 to 22 s | The notice's Clerk's note, then the citizen file with the docket number | "Every citizen gets a docket number, and their own answers. The website won't tell you what they are." |
-| 22 to 38 s | Source tab, `rules.gno`: THE CLERK'S RECKONING and Schedules A and B; point at `docket mod 8` | "The law is the source code. The Clerk's rule is right here: your docket picks your form from Schedule A and your declaration from Schedule B." |
-| 38 to 48 s | Actions tab: `PreviewAppeal(... "POOL")` returns `WOULD_APPROVE:B404-V2-GRASS-…` | "Check it for free. No witness of your own? Write POOL: a stranger who was rejected left a signed, single-use offer." |
-| 48 to 60 s | Sign `Appeal("grass", form, declaration, "POOL")`; show `APPROVED:B404-V2-GRASS-… witness=g1…`, then the `verify/…` page | "The contract approves. No clerk, no admin. Anyone can verify the certificate." |
-| 60 to 70 s | Grass Club v2: sign `EnterClub`, show `WELCOME` and the members table with the `permitcheck` snippet | "Other apps trust it. The Grass Club checks the Bureau on chain, in the same transaction, in one line." |
-| 70 to 75 s | Sign `OfferPublicWitness("grass")`; home page pool count goes up | "Then you pay it forward. Permission denied. Find the loophole." |
+| 0 to 8 s | Bureau home, the Start here box; click **Apply: Permit to Touch Grass**, sign in Adena; show `REJECTED:PRIOR_REJECTION_REQUIRED notice=<n> case=G-xxxx-xxxx` | "This government rejects everyone. That rejection is a real transaction, with a numbered notice." |
+| 8 to 18 s | Open the notice: it cites G-01 and prints the Case Reference | "Every citizen gets a Case Reference, and their own answers. The Bureau will not tell you what they are." |
+| 18 to 38 s | `:laws/grass`: G-02 (Schedule A, first digit), scroll to G-06 (Winter Filing Season, Schedule B), then §4 Lex Posterior; point at the row for the first digit, then Schedule L for the second | "The law is the source code. G-02 says Schedule A. Read on: G-06 says in winter, Schedule B. And §4 says the later law wins. My first digit picks the form; my second picks the place." |
+| 38 to 52 s | Click **Appeal via the Witness Pool**, type the form and the declaration (the link fills neither), sign; show `APPROVED:B404-V2-GRASS-<k> notice=<m>` | "No friend to vouch for me? A stranger in the Witness Pool left a signed, single-use offer. The contract approves. No clerk, no admin." |
+| 52 to 62 s | Grass Club v2: sign **EnterClub**, show `WELCOME` and the roster with the Bureau title column | "Other apps trust it. The Grass Club checks the Bureau on chain, in the same transaction, in one line." |
+| 62 to 70 s | `:share/B404-V2-GRASS-<k>`: the certificate and the X link | "Anyone can verify it. Copy my answers and you get BORROWED_PAPERWORK." |
+| 70 to 75 s | On `:permit/grass`, click **offer 5 witnesses to the pool**, sign; the pool count goes up | "Then you pay it forward. Permission denied. Find the loophole." |
 
 ## Commands, if recording with gnokey instead of Adena
 
 ```sh
 B=gno.land/r/<ns>/bureau404/v2
 C=gno.land/r/<ns>/grassclub/v2
-TX="-gas-fee 20000ugnot -gas-wanted 20000000 -chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443"
+R=https://rpc.onyx.testnets.gno.land:443
+TX="-gas-fee 50000ugnot -gas-wanted 50000000 -broadcast -chainid onyx-1 -remote $R"
 
 gnokey maketx call -pkgpath $B -func Apply -args grass $TX <key>
-gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data "$B.GetDocket(\"<address>\",\"grass\")"
-gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data "$B.PreviewAppeal(\"<address>\",\"grass\",\"<form>\",\"<declaration>\",\"POOL\")"
+gnokey query vm/qeval -remote $R -data "$B.GetCaseRef(\"<address>\",\"grass\")"
+gnokey query vm/qeval -remote $R -data "$B.PreviewAppeal(\"<address>\",\"grass\",\"<form>\",\"<declaration>\",\"POOL\")"
 gnokey maketx call -pkgpath $B -func Appeal -args grass -args <form> -args <declaration> -args POOL $TX <key>
 gnokey maketx call -pkgpath $C -func EnterClub $TX <key>
-gnokey maketx call -pkgpath $B -func OfferPublicWitness -args grass $TX <key>
+gnokey maketx call -pkgpath $B -func OfferPoolWitness -args grass -args 5 $TX <key>
 ```
 
-The gas figures above are the smoke test's settings, not measurements of
-these calls on Onyx; v2 gas on Onyx has not been measured yet.
+`-gas-wanted 50000000` is the scripts' default: about twice the most any
+player action used in the local rehearsals (25,294,149 gas, an `Appeal` with
+`POOL` against full pools; [`evidence/gas-results.md`](../evidence/gas-results.md)).
+v2 gas on Onyx has not been measured yet.

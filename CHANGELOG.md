@@ -1,56 +1,89 @@
 # Changelog
 
-## Unreleased (2026-12-05): Bureau 404 v2, not deployed
+## Unreleased (2026-12-05): Bureau 404 v2 (DESIGN_V2), not deployed
 
-Deployed packages are immutable, so v2 is a new realm,
-`bureau404/v2` (`gno/bureau2`, policy `V2`). v1 is unchanged and stays live.
+Deployed packages are immutable, so v2 is a new set of packages:
+`gno.land/r/<ns>/bureau404/v2` (`gno/bureau2`, policy `V2`),
+`gno.land/p/<ns>/permitcheck` (`gno/permitcheck`) and
+`gno.land/r/<ns>/grassclub/v2` (`gno/grassclub2`). v1 (`gno/bureau`,
+`gno/grassclub`) is byte-identical and stays live on Onyx. This replaces an
+earlier v2 draft (a public witness pool of single offers, docket numbers, a
+`late` department and `permitcheck.Check`), which was restarted from v1 to
+follow `DESIGN_V2.md`.
 
 ### Added
 
-- Witness pool (solo play). `OfferPublicWitness(permitID)` leaves one open,
-  single-use consent in the permit's pool; any other rejected citizen claims
-  the oldest one by appealing with the witness `POOL`. One open offer per
-  citizen per permit, at most 20 per permit, withdrawable with
-  `RevokePublicWitness` until used. An open offer holds one of the witness's
-  20 slots, and the claim is recorded as a used consent in the witness's file.
-  A pool with no offer from someone else gives `REJECTED:WITNESS_POOL_EMPTY`
-  (law X-04), or `SELF_WITNESS` when only the appellant's own offer is open.
-  `PreviewAppeal` resolves `POOL` the same way. New queries `GetPoolSize` and
-  `HasOpenOffer`. Home, permit, citizen, lawbook (§8) and help pages show
-  the pool. Tests P01-P06 in `gno/bureau2/pool_test.gno`.
-- A real loophole puzzle. The lawbook and hints no longer print any answer.
-  Each citizen's form and declaration come from their docket number
-  (sha256 of salt, permit and address, mod 10000) through Schedules A and B,
-  eight entries each per department. The rule, the Clerk's Reckoning, is
-  written only in `rules.gno`; the lawbook points there (General provision
-  §10). Docket numbers are printed on citizen files and notices, and
-  `GetDocket` returns them. Wrong-form and wrong-declaration notices carry a
-  Clerk's note that escalates with the appeal number: the law, then where the
-  Reckoning is kept, then the arithmetic. `PreviewAppeal` stays free and the
-  limit stays at 8 appeals.
-- A fourth department, the Department of Punctuality, issuing the Permit to
-  Be Fashionably Late (`late`). Its law L-06 contradicts L-03 (declare the
-  next Schedule B entry), and General provision §9 says the later-numbered
-  law prevails. Tests Z01-Z05 in `gno/bureau2/puzzle_test.gno`.
-- `gno.land/p/<ns>/permitcheck` (`gno/permitcheck`), a pure package with
-  `Check(lookup, isUser, holder, permitID)`. A `/p/` package cannot import a
-  realm, so the caller passes the Bureau's own `HasPermit`. Unit tests in
-  `permitcheck_test.gno`.
-- Grass Club v2 (`grassclub/v2`, `gno/grassclub2`) gates on Bureau v2
-  through `permitcheck`; its tests solve the puzzle from the copied schedules.
-  `docs/integration.md` opens with the 10-line snippet.
-- `JUDGES.md`: every claim with the command or URL to check it, the
-  expected output and the evidence. v1 rows link the real Onyx transactions
-  (hex hashes converted from `evidence/`, two re-checked against the RPC);
-  v2 rows and the timed live run say "fill after deploy" / "not run yet".
-- README rewritten for a two-minute read: pitch, screenshot placeholder,
-  "Try it in 60 seconds", three checkable numbers, how it works, versions,
-  honest limitations (the "Complete" status line is gone).
-  `docs/demo-script.md` is now a 75-second v2 video script.
+- **Per-citizen puzzle.** `Apply` stores the application height; the Case
+  Reference (e.g. `G-4719-8203`) is eight digits of
+  `sha256(applicant|permit|height|PolicySalt)`, recomputed, never stored. The
+  digits pick each citizen's rows in the schedules (`schedules.gno`), read
+  through the laws, the Definitions (`definitions.gno`) and the Errata
+  (`errata.gno`). Only Schedules A, B, L and R are printed on chain.
+- **Six departments.** Touch Grass (conflict of laws), Have an Opinion
+  (definitions and errata), Unemployed but Busy (block-height shifts and
+  lunch), Fill Out Forms (a self-referential form), and two Loophole of the
+  Week departments that open on fixed dates without any transaction:
+  Procrastinate (2026-12-14 00:00 UTC) and Exit Visa (2026-12-18 01:00 UTC).
+- **Special reasons** that teach the trick: `BORROWED_PAPERWORK`,
+  `SUPERSEDED_FORM`, `UNCORRECTED_TEXT`, `PERSONAL_CHOICE`, `STALE_SHIFT`,
+  `SELF_DOUBT`, `OFF_BY_ONE`; and precheck errors that record nothing:
+  `OFFICE_CLOSED_FOR_LUNCH`, `TOO_EARLY`, `OFFICE_OPEN`, `NOT_YET_OPEN`,
+  `PREREQUISITES_MISSING`, `POOL_EMPTY`.
+- **Escalating notices** (`notices.gno`): tier 1 cites the law, tier 2 points
+  to the law and the Gazette file, tier 3 names the digit and the schedule,
+  never the answer. Computed at render time; no text is stored.
+- **Witness Pool** (`pool.gno`): `OfferPoolWitness(permit, count)` (1 to 5
+  offers, 5 open per witness and permit, 50 per pool), `RevokePoolWitness`,
+  and the witness `POOL` in `Appeal` and `PreviewAppeal`. Answers are judged
+  before the pool is touched; a claim scans at most 6 entries and skips the
+  claimant's own offers. Credentials record the real witness and that it came
+  from the pool.
+- **`ReopenFile`**: an exhausted file reopens after 1,000 blocks with a new
+  Case Reference.
+- **Records**: First Ten per permit, Clean Appeal, a Hall of Records of 20,
+  titles from Applicant to Minister Without Portfolio, badges.
+- **Pages**: `start`, `laws/<id>`, `gazette`, `share/<credential>` (with an X
+  share link the player clicks), `pool`, `records`, plus v1's routes. Source
+  links use `<realm>$source&file=<file>`. Transaction links never prefill a
+  form or a declaration.
+- **`permitcheck`**: `Require`, `RequireAny`, `Count`, `Title`,
+  `ParseCredentialID`, `DenialNotice`, taking `bureau.HasPermit` as a value.
+- **Grass Club v2** gates through `permitcheck.Require` and shows each
+  member's Bureau title.
+- **Scripts**: `seed-pool.sh` (seed the Witness Pool, report in
+  `evidence/seed-*.md`) and `timed-run.sh` (one fresh wallet, three
+  transactions, wall time and cost). `rehearse-deploy.sh` and
+  `rehearse-onyx.sh` now deploy, smoke-test, seed and time v2 (`VERSION=2`,
+  the default); `rehearse-deploy.sh` takes `SEEDERS` and `TAG` to measure
+  full pools.
+- **Docs**: `docs/lawbook.md` (v2 laws with a worked example pinned by
+  `TestLawbookWalkthrough`), `docs/integration.md` (10-line snippet,
+  `permitcheck` API, The Opinion Column idea, realms that recognise Bureau
+  papers), `docs/security.md` (v2 threats), `JUDGES.md` from the design's
+  skeleton, README rewrite, `docs/demo-script.md` for the 6.1 flow.
 
 ### Changed
 
-- `scripts/set-namespace.sh` also rewrites `/p/<ns>/` paths and `JUDGES.md`.
+- `PreviewAppeal` no longer judges answers: it runs the shared `precheck` and
+  returns `READY_TO_FILE appeals_left_after=<n>` or the `ERROR`. The AGENTS.md
+  invariant now says so.
+- `scripts/deploy-testnet.sh` deploys the v2 set by default (permitcheck,
+  then the Bureau, then the Club; `VERSION=1` for the v1 pair) with measured
+  deposits and per-package gas.
+- Script transactions offer 50,000,000 gas and a 50,000 ugnot fee by default
+  (was 20,000,000 and 20,000 ugnot): an `Appeal` with `POOL` against full pools
+  used 25,294,149 gas in the local rehearsal.
+- `scripts/smoke-test.sh` (v2) solves each signer's answers from their Case
+  Reference and `schedules.gno` as deployed, and checks that no Gazette-only
+  answer appears on the lawbook or gazette pages.
+
+### Measured (local, see `evidence/gas-results.md`)
+
+- Uploads: permitcheck 13,617 bytes, Bureau v2 183,622 bytes, Grass Club v2
+  16,661 bytes (21.39 GNOT of deposit at 100 ugnot/byte), the same with or
+  without test files.
+- One player, three transactions (Apply, Appeal with `POOL`, EnterClub):
+  44,870,293 gas and 5,251 bytes against a seeded pool.
 
 ## Unreleased (2026-11-27): testnet preparation
 
