@@ -2,10 +2,11 @@
 // exactly the wallets holding a Bureau 404 Permit to Touch Grass.
 //
 // It is the integration example for Bureau 404 credentials. The club
-// statically imports the Bureau realm and asks it, at the moment of entry,
-// whether the signer of the transaction holds the "grass" permit. The club
-// keeps no copy of the permit rules and trusts no address supplied by the
-// caller: EnterClub takes no arguments.
+// statically imports the Bureau realm and, at the moment of entry, passes
+// the Bureau's own HasPermit to permitcheck.Require for the signer of the
+// transaction. The club keeps no copy of the permit rules and trusts no
+// address supplied by the caller: EnterClub takes no arguments. The roster
+// prints each member's Bureau rank, read from the Bureau at render time.
 package grassclub
 
 import (
@@ -15,12 +16,16 @@ import (
 	"strconv"
 	"strings"
 
+	"gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck"
 	"gno.land/p/nt/bptree/v0"
 	bureau "gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2"
 )
 
 // RequiredPermit is the Bureau permit checked at the gate.
 const RequiredPermit = "grass"
+
+// bureauPermits are the Bureau's six V2 permits, counted for a member's rank.
+var bureauPermits = []string{"grass", "opinion", "busy", "forms", "procrastinate", "exit"}
 
 const pageSize = 20
 
@@ -97,15 +102,15 @@ func init() {
 // "DENIED:GRASS_PERMIT_REQUIRED" / "DENIED:USER_SIGNATURE_REQUIRED", in
 // which case nothing is recorded.
 func EnterClub(cur realm) string {
-	prev := cur.Previous()
-	if !prev.IsUser() {
-		return "DENIED:USER_SIGNATURE_REQUIRED"
+	caller := cur.Previous()
+	if !caller.IsUser() {
+		return permitcheck.DeniedUserSignature
 	}
-	who := prev.Address().String()
+	who := caller.Address().String()
 
-	// The actual gate: a read-only query against the Bureau's register.
-	if !bureau.HasPermit(who, RequiredPermit) {
-		return "DENIED:GRASS_PERMIT_REQUIRED"
+	// The actual gate: the Bureau's own read-only query, for the signer.
+	if d := permitcheck.Require(bureau.HasPermit, who, RequiredPermit); d != "" {
+		return d
 	}
 	if members.Has(who) {
 		return "WELCOME"
@@ -141,12 +146,28 @@ func MemberCount() int {
 	return count
 }
 
+// RankOf returns the Bureau rank title of addr, from the permits the Bureau
+// has issued to it.
+func RankOf(addr string) string {
+	return permitcheck.Title(permitcheck.Count(bureau.HasPermit, addr, bureauPermits...))
+}
+
 func pad(n int) string {
 	s := strconv.Itoa(n)
 	for len(s) < 10 {
 		s = "0" + s
 	}
 	return s
+}
+
+// permitcheckPath is the path of the permitcheck package in this club's
+// namespace, "gno.land/p/<ns>/permitcheck".
+func permitcheckPath() string {
+	p := strings.Replace(selfPath, "gno.land/r/", "gno.land/p/", 1)
+	if i := strings.LastIndex(p, "/grassclub/"); i >= 0 {
+		return p[:i] + "/permitcheck"
+	}
+	return p
 }
 
 func webPath(pkgPath string) string {
@@ -178,7 +199,8 @@ func Render(path string) string {
 	b.WriteString("> Fictional and for entertainment only, like the permit itself. Not affiliated with any government or with gno.land.\n\n")
 	b.WriteString("The bouncer is a smart contract. When you sign `EnterClub`, this realm asks Bureau 404, " +
 		"on chain and in the same transaction, whether the signer of the transaction holds a Permit to Touch Grass:\n\n")
-	b.WriteString("```go\nimport bureau \"" + bureauPath + "\"\n\nif !bureau.HasPermit(signer, \"grass\") {\n\treturn \"DENIED:GRASS_PERMIT_REQUIRED\"\n}\n```\n\n")
+	b.WriteString("```go\nimport (\n\tbureau \"" + bureauPath + "\"\n\t\"" + permitcheckPath() + "\"\n)\n\n" +
+		"if d := permitcheck.Require(bureau.HasPermit, signer, \"grass\"); d != \"\" {\n\treturn d // DENIED:GRASS_PERMIT_REQUIRED\n}\n```\n\n")
 	b.WriteString("There is no list of approved addresses here, no admin, and no argument you could use to name somebody else's wallet.\n\n")
 	b.WriteString("- **No permit yet?** Get rejected first at the [Bureau](" + bureauWeb + ":permit/grass).\n")
 	b.WriteString("- **Have one?** [Enter the club](" + webPath(selfPath) + "$help&func=EnterClub).\n\n")
@@ -197,14 +219,14 @@ func Render(path string) string {
 	if bottom < 1 {
 		bottom = 1
 	}
-	b.WriteString("| # | Member | Permit | Admitted at block |\n|---:|---|---|---:|\n")
+	b.WriteString("| # | Member | Bureau title | Permit | Admitted at block |\n|---:|---|---|---|---:|\n")
 	for n := top; n >= bottom; n-- {
 		m, ok := memberAt(n)
 		if !ok {
 			continue
 		}
-		b.WriteString("| " + strconv.Itoa(m.Number) + " | [" + m.Address.String() + "](" + bureauWeb + ":citizen/" + m.Address.String() + ") | [" +
-			m.Credential + "](" + bureauWeb + ":verify/" + m.Credential + ") | " + strconv.FormatInt(m.Height, 10) + " |\n")
+		b.WriteString("| " + strconv.Itoa(m.Number) + " | [" + m.Address.String() + "](" + bureauWeb + ":citizen/" + m.Address.String() + ") | " +
+			RankOf(m.Address.String()) + " | [" + m.Credential + "](" + bureauWeb + ":verify/" + m.Credential + ") | " + strconv.FormatInt(m.Height, 10) + " |\n")
 	}
 	b.WriteString("\n")
 	if page > 1 {

@@ -6,6 +6,7 @@ import (
 	"testing"
 	"time"
 
+	"gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck"
 	"gno.land/p/nt/testutils/v0"
 	bureau "gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2"
 )
@@ -14,6 +15,11 @@ var (
 	alice   = testutils.TestAddress("alice")
 	bob     = testutils.TestAddress("bob")
 	charlie = testutils.TestAddress("charlie")
+	dave    = testutils.TestAddress("dave")
+	erin    = testutils.TestAddress("erin")
+	frank   = testutils.TestAddress("frank")
+	grace   = testutils.TestAddress("grace")
+	henry   = testutils.TestAddress("henry")
 )
 
 // The test solves its own appeals from the published Case Reference and the
@@ -138,7 +144,8 @@ func TestT23GrassClub(cur realm, t *testing.T) {
 	}
 
 	out := Render("")
-	for _, want := range []string{"# The Grass Club", "## Members: 1", "B404-V2-GRASS-1", alice.String(), "bureau.HasPermit(signer, \"grass\")", bureau.GetRealmPath()} {
+	for _, want := range []string{"# The Grass Club", "## Members: 1", "B404-V2-GRASS-1", alice.String(),
+		"permitcheck.Require(bureau.HasPermit, signer, \"grass\")", bureau.GetRealmPath(), permitcheckPath(), "| Licensed Citizen |"} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("render missing %q:\n%s", want, out)
 		}
@@ -148,5 +155,129 @@ func TestT23GrassClub(cur realm, t *testing.T) {
 	}
 	if !strings.Contains(Render("members/2"), "beyond the end") {
 		t.Fatalf("pagination")
+	}
+}
+
+// earn gives who the permit, with witness named on the appeal, solving the
+// appeal from who's own Case Reference as a player would.
+func earn(cur realm, t *testing.T, who, witness address, permitID string) string {
+	testing.SetRealm(testing.NewUserRealm(who))
+	bureau.Apply(cross(cur), permitID)
+	testing.SetRealm(testing.NewUserRealm(witness))
+	bureau.Apply(cross(cur), permitID)
+	bureau.AuthorizeWitness(cross(cur), permitID, who.String())
+	testing.SetRealm(testing.NewUserRealm(who))
+	form, decl := solve(who, permitID)
+	if r := bureau.Appeal(cross(cur), permitID, form, decl, witness.String()); !strings.HasPrefix(r, "APPROVED:B404-V2-") {
+		t.Fatalf("%s %s appeal: %s", who, permitID, r)
+	}
+	return bureau.GetCredentialID(who.String(), permitID)
+}
+
+func TestClubV2WelcomeWithPermit(cur realm, t *testing.T) {
+	setSummer()
+	before := MemberCount()
+	cred := earn(cur, t, dave, erin, "grass")
+
+	testing.SetRealm(testing.NewUserRealm(dave))
+	if r := EnterClub(cross(cur)); r != "WELCOME" {
+		t.Fatalf("dave: %s", r)
+	}
+	if !IsMember(dave.String()) || MemberCount() != before+1 {
+		t.Fatalf("dave must be the one new member, count=%d", MemberCount())
+	}
+	m, ok := getMember(dave.String())
+	if !ok || m.Credential != cred || m.Number != before+1 || m.Height != 5000 {
+		t.Fatalf("member record %s", encodeMember(m))
+	}
+	if RankOf(dave.String()) != "Licensed Citizen" {
+		t.Fatalf("rank %q", RankOf(dave.String()))
+	}
+	out := Render("")
+	for _, want := range []string{dave.String(), cred, "| Bureau title |", "| Licensed Citizen |"} {
+		if !strings.Contains(out, want) {
+			t.Fatalf("render missing %q:\n%s", want, out)
+		}
+	}
+}
+
+func TestClubV2DeniedWithout(cur realm, t *testing.T) {
+	setSummer()
+	before := MemberCount()
+
+	// Never applied.
+	testing.SetRealm(testing.NewUserRealm(frank))
+	if r := EnterClub(cross(cur)); r != "DENIED:GRASS_PERMIT_REQUIRED" {
+		t.Fatalf("frank: %s", r)
+	}
+	// Rejected is not approved.
+	bureau.Apply(cross(cur), "grass")
+	if r := EnterClub(cross(cur)); r != "DENIED:GRASS_PERMIT_REQUIRED" {
+		t.Fatalf("frank after rejection: %s", r)
+	}
+	// A realm in the middle is refused before the register is read.
+	testing.SetRealm(testing.NewCodeRealm("gno.land/r/evil/proxy"))
+	if r := EnterClub(cross(cur)); r != permitcheck.DeniedUserSignature {
+		t.Fatalf("proxy: %s", r)
+	}
+	if IsMember(frank.String()) || MemberCount() != before {
+		t.Fatalf("denials must record nothing")
+	}
+	if permitcheck.DenialNotice("DENIED:GRASS_PERMIT_REQUIRED") == "" {
+		t.Fatalf("a consumer UI can explain the denial")
+	}
+}
+
+// TestClubV2UsesPermitcheck proves that the Bureau's HasPermit, passed as a
+// value from this realm into the pure permitcheck package, reads the
+// Bureau's register on the pinned Gno version.
+func TestClubV2UsesPermitcheck(cur realm, t *testing.T) {
+	setSummer()
+	g := grace.String()
+	if d := permitcheck.Require(bureau.HasPermit, g, "grass"); d != "DENIED:GRASS_PERMIT_REQUIRED" {
+		t.Fatalf("before: %q", d)
+	}
+	if n := permitcheck.Count(bureau.HasPermit, g, bureauPermits...); n != 0 || RankOf(g) != "Applicant" {
+		t.Fatalf("before: count %d, rank %q", n, RankOf(g))
+	}
+
+	cred := earn(cur, t, grace, henry, "grass")
+	if d := permitcheck.Require(bureau.HasPermit, g, "grass"); d != "" {
+		t.Fatalf("holder denied: %q", d)
+	}
+	if d := permitcheck.Require(bureau.HasPermit, g, "grass", "opinion"); d != "DENIED:OPINION_PERMIT_REQUIRED" {
+		t.Fatalf("two permits: %q", d)
+	}
+	if d := permitcheck.RequireAny(bureau.HasPermit, g, "opinion", "grass"); d != "" {
+		t.Fatalf("any: %q", d)
+	}
+	if RankOf(g) != permitcheck.Title(1) || RankOf(g) != "Licensed Citizen" {
+		t.Fatalf("rank after one permit: %q", RankOf(g))
+	}
+
+	// The club's gate gives permitcheck's answer, for a holder and not.
+	testing.SetRealm(testing.NewUserRealm(henry))
+	if r, d := EnterClub(cross(cur)), permitcheck.Require(bureau.HasPermit, henry.String(), RequiredPermit); r != d || r != "DENIED:GRASS_PERMIT_REQUIRED" {
+		t.Fatalf("henry: club %q, permitcheck %q", r, d)
+	}
+	testing.SetRealm(testing.NewUserRealm(grace))
+	if r := EnterClub(cross(cur)); r != "WELCOME" {
+		t.Fatalf("grace: %s", r)
+	}
+
+	// The rank on the roster is read live: a second permit promotes her.
+	earn(cur, t, grace, henry, "opinion")
+	if n := permitcheck.Count(bureau.HasPermit, g, bureauPermits...); n != 2 || RankOf(g) != "Certified Nuisance" {
+		t.Fatalf("after two permits: count %d, rank %q", n, RankOf(g))
+	}
+	if !strings.Contains(Render(""), "| Certified Nuisance |") {
+		t.Fatalf("roster must show the new rank")
+	}
+
+	// The credential the club records parses.
+	m, _ := getMember(g)
+	v, c, n, ok := permitcheck.ParseCredentialID(m.Credential)
+	if !ok || m.Credential != cred || v != "V2" || c != "GRASS" || n < 1 {
+		t.Fatalf("parse %q: (%q, %q, %d, %v)", m.Credential, v, c, n, ok)
 	}
 }
