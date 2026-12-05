@@ -12,15 +12,15 @@
 #   CHAINID    chain ID, e.g. dev or onyx-1
 #   ALICE BOB CHARLIE   gnokey key names (three distinct, funded keys)
 # Optional:
-#   VERSION        2 (default): bureau404/v2 and grassclub/v2, 25 signatures
-#                  on a chain that restricts MsgRun; 1: the v1 pair
+#   VERSION        2 (default): bureau404/v2 and grassclub/v2, about 27
+#                  signatures on a chain that restricts MsgRun; 1: the v1 pair
 #   KEYHOME        gnokey home directory (default: gnokey's default)
 #   LOCAL_PASSWORD password piped to gnokey; only for throwaway local keys.
 #                  If unset, each signature asks for the key's password,
 #                  naming the key, and asks again (up to 3 times) after a
 #                  wrong password, which sends nothing.
-#   GAS_WANTED     per-transaction gas limit (default 20000000)
-#   GAS_FEE        per-transaction fee (default 20000ugnot, i.e. 1ugnot/1000 gas)
+#   GAS_WANTED     per-transaction gas limit (default 50000000, see tx-lib.sh)
+#   GAS_FEE        per-transaction fee (default 50000ugnot, i.e. 1ugnot/1000 gas)
 #   WITH_PROXY=1   also run the hostile-proxy checks (needs gno/e2eproxy deployed)
 #   WITH_RUN       auto (default): run the MsgRun steps only if the chain's
 #                  run_submitters param allows all three signers; 0 or 1 to force
@@ -28,9 +28,9 @@
 #                  or evidence/smoke-<chainid>-<utc>.md for v1)
 #
 # Expects Alice, Bob and Charlie to have no prior records in the Bureau under
-# test on this chain (v1 and v2 keep separate records), and v2 expects its
-# witness pools for grass and late to be empty: run it before
-# scripts/seed-pool.sh.
+# test on this chain (v1 and v2 keep separate records): for v2, run it before
+# scripts/seed-pool.sh, which gives the seeders files. Other players' Witness
+# Pool offers do not matter.
 # If a run on a shared chain stops short (a signature never sent), the same
 # keys cannot run it again (scripts/smoke-finish.sh finished the v1 run of
 # 2026-12-04). Helpers live in scripts/smoke-lib.sh and scripts/tx-lib.sh.

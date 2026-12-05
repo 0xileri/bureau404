@@ -35,6 +35,26 @@ func ProxyApplyV2(cur realm, permitID string) string {
 	return bureau2.Apply(cross(cur), permitID)
 }
 
+// ProxyOfferPoolWitnessV2 tries to offer pool witnesses through this realm.
+func ProxyOfferPoolWitnessV2(cur realm, permitID string, count int) string {
+	return bureau2.OfferPoolWitness(cross(cur), permitID, count)
+}
+
+// ProxyRevokePoolWitnessV2 tries to withdraw pool offers through this realm.
+func ProxyRevokePoolWitnessV2(cur realm, permitID string) string {
+	return bureau2.RevokePoolWitness(cross(cur), permitID)
+}
+
+// ProxyReopenFileV2 tries to reopen a file through this realm.
+func ProxyReopenFileV2(cur realm, permitID string) string {
+	return bureau2.ReopenFile(cross(cur), permitID)
+}
+
+// ProxyAppealPoolV2 tries to appeal via the Witness Pool through this realm.
+func ProxyAppealPoolV2(cur realm, permitID, form, declaration string) string {
+	return bureau2.Appeal(cross(cur), permitID, form, declaration, "POOL")
+}
+
 // ProxyEnterClubV2 tries to enter Grass Club v2 through this realm.
 func ProxyEnterClubV2(cur realm) string {
 	return club2.EnterClub(cross(cur))

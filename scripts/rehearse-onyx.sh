@@ -10,13 +10,17 @@
 #
 # It runs the real scripts in a copy of the repository whose namespace is a
 # fresh deployer key, funded with the budget docs/deployment.md recommends:
-#   1. deploy-testnet.sh with a short WAIT_LIVE: the Bureau is still parked,
-#      so it must stop with status 3;
-#   2. deploy-testnet.sh again: it must wait for the Bureau, upload the Club,
-#      wait for it, and finish with both live;
+#   1. deploy-testnet.sh with a short WAIT_LIVE: the first package is still
+#      parked, so it must stop with status 3;
+#   2. deploy-testnet.sh again: it must wait for each package in turn, upload
+#      the next, and finish with all of them live;
 #   3. deploy-testnet.sh a third time: nothing left to do;
-#   4. smoke-test.sh with the deployer as Alice (MsgRun steps skipped).
-# The report goes to evidence/rehearsal-onyx.md (enable gas included).
+#   4. smoke-test.sh with the deployer as Alice (MsgRun steps skipped);
+#   5. (VERSION=2) seed-pool.sh with the deployer, Bob and Charlie, then
+#      timed-run.sh with a fresh player key.
+# VERSION=2 (default) rehearses the V2 set into evidence/rehearsal-onyx-v2.md
+# and rehearsal-onyx-{smoke,seed,timed-run}-v2.md; VERSION=1 the V1 pair into
+# evidence/rehearsal-onyx.md and rehearsal-onyx-smoke.md. Enable gas included.
 #
 # Needs gnoland (make -C $GNOROOT/gno.land install.gnoland), gnokey, gno.
 # Uses ports 26656/26657, so stop any local chain first.
@@ -28,6 +32,23 @@ require_tool curl
 : "${GNOROOT:?set GNOROOT to the pinned gno checkout}"
 
 ENABLE_DELAY="${ENABLE_DELAY:-30}"
+VERSION="${VERSION:-2}"
+case "$VERSION" in
+1) SUFFIX="" DIRS=(bureau grassclub) ;;
+2) SUFFIX="-v2" DIRS=(permitcheck bureau2 grassclub2) ;;
+*) echo "error: VERSION must be 1 or 2" >&2; exit 2 ;;
+esac
+# The budget docs/deployment.md recommends, in GNOT: V1 deployer 15, Bob 2,
+# Charlie 1. V2 (measured locally, evidence/gas-results.md): the deployer
+# locks about 21.4 GNOT of package deposits and also signs as Alice and as a
+# seeder; Bob and Charlie sign the smoke test and seed; the player signs the
+# three timed-run transactions.
+if [ "$VERSION" = "2" ]; then
+	FUND_DEPLOYER="${FUND_DEPLOYER:-32}" FUND_BOB="${FUND_BOB:-5}"
+	FUND_CHARLIE="${FUND_CHARLIE:-5}" FUND_PLAYER="${FUND_PLAYER:-1}"
+else
+	FUND_DEPLOYER="${FUND_DEPLOYER:-15}" FUND_BOB="${FUND_BOB:-2}" FUND_CHARLIE="${FUND_CHARLIE:-1}" FUND_PLAYER=0
+fi
 RPC=127.0.0.1:26657
 PW=local-dev-only
 # The public development account every gno.land test chain funds (see
@@ -38,7 +59,7 @@ TEST1_ADDR=g1jg8mtutu9khhfwc4nxmuhcpftf0pajdhfvsqf5
 WORK="$(mktemp -d)"
 NODE="$WORK/node"
 KEYS="$WORK/keys"
-REPORT="$EVIDENCE_DIR/rehearsal-onyx.md"
+REPORT="$EVIDENCE_DIR/rehearsal-onyx$SUFFIX.md"
 NODEPID=""
 APPROVERPID=""
 cleanup() {
@@ -51,12 +72,12 @@ trap cleanup EXIT
 die() { echo "error: $*" >&2; exit 1; }
 curl -s --max-time 2 "http://$RPC/status" >/dev/null && die "something already listens on $RPC; stop it first"
 
-# Keys: test1 (approver), the deployer (also Alice), Bob, Charlie, and an
-# unrelated key that alone may send MsgRun.
+# Keys: test1 (approver), the deployer (also Alice), Bob, Charlie, a fresh
+# player for the timed run, and an unrelated key that alone may send MsgRun.
 mkdir -p "$KEYS"
 printf '%s\n%s\n%s\n' "$TEST1_SEED" "$PW" "$PW" |
 	gnokey add test1 -recover -home "$KEYS" -insecure-password-stdin -quiet >/dev/null 2>&1
-for k in deployer bob charlie runner; do
+for k in deployer bob charlie player runner; do
 	printf '%s\n%s\n' "$PW" "$PW" | gnokey add "$k" -home "$KEYS" -insecure-password-stdin -nobackup -quiet >/dev/null
 done
 addr() { gnokey list -home "$KEYS" | grep -E "^[0-9]+\. $1 " | sed -E 's/.*addr: (g1[0-9a-z]+).*/\1/'; }
@@ -70,8 +91,8 @@ cp -r "$REPO_ROOT/gno" "$REPO_ROOT/scripts" "$WORK/repo/"
 mkdir -p "$WORK/repo/docs" "$WORK/repo/evidence"
 touch "$WORK/repo/README.md"
 "$WORK/repo/scripts/set-namespace.sh" "$DEPLOYER" "$WORK/repo" >/dev/null
-BUREAU_PKG="$(module_of "$WORK/repo/gno/bureau")"
-CLUB_PKG="$(module_of "$WORK/repo/gno/grassclub")"
+PKGS=()
+for d in "${DIRS[@]}"; do PKGS+=("$(module_of "$WORK/repo/gno/$d")"); done
 
 # Genesis: let gnoland generate one (examples included), then switch the VM
 # params to Onyx's and reset the node to height 0.
@@ -113,32 +134,31 @@ TX=(-gas-fee 10000ugnot -gas-wanted 10000000 -broadcast -chainid dev -remote "$R
 fund() { # address ugnot
 	echo "$PW" | gnokey maketx send -to "$1" -send "$2" "${TX[@]}" test1 >/dev/null 2>&1 || die "could not fund $1"
 }
-# The budget from docs/deployment.md: deployer 15 GNOT, Bob 2, Charlie 1.
-fund "$DEPLOYER" 15000000ugnot
-fund "$(addr bob)" 2000000ugnot
-fund "$(addr charlie)" 1000000ugnot
+# The budget from docs/deployment.md (FUND_* above, in GNOT).
+fund "$DEPLOYER" "${FUND_DEPLOYER}000000ugnot"
+fund "$(addr bob)" "${FUND_BOB}000000ugnot"
+fund "$(addr charlie)" "${FUND_CHARLIE}000000ugnot"
+[ "$FUND_PLAYER" != "0" ] && fund "$(addr player)" "${FUND_PLAYER}000000ugnot"
 
 # The approver: enables each parked package of this namespace ENABLE_DELAY
 # seconds after first seeing it, approving the source in the repository copy.
 ENABLES="$WORK/enables.md"
 : >"$ENABLES"
 approver() {
-	local seen_b="" seen_c="" tried_b="" tried_c="" now p dir out s first
+	local -a seen=() tried=()
+	local i now p dir out s
 	while :; do
-		for p in "$BUREAU_PKG" "$CLUB_PKG"; do
+		for i in "${!PKGS[@]}"; do
+			p="${PKGS[$i]}"
+			[ -z "${tried[$i]:-}" ] || continue
 			s="$(gnokey query vm/qpkgmeta_json -remote "$RPC" -data "$p" 2>/dev/null | sed -n -E 's/^data: .*"status":"([a-z]+)".*/\1/p')"
 			[ "$s" = "inert" ] || continue
 			now="$(date +%s)"
-			if [ "$p" = "$BUREAU_PKG" ]; then
-				[ -z "$tried_b" ] || continue
-				dir="$WORK/repo/gno/bureau"; seen_b="${seen_b:-$now}"; first="$seen_b"
-			else
-				[ -z "$tried_c" ] || continue
-				dir="$WORK/repo/gno/grassclub"; seen_c="${seen_c:-$now}"; first="$seen_c"
-			fi
-			[ $((now - first)) -ge "$ENABLE_DELAY" ] || continue
+			dir="$WORK/repo/gno/${DIRS[$i]}"
+			seen[i]="${seen[$i]:-$now}"
+			[ $((now - seen[i])) -ge "$ENABLE_DELAY" ] || continue
 			# One attempt per package: a failure is reported, not retried.
-			if [ "$p" = "$BUREAU_PKG" ]; then tried_b=1; else tried_c=1; fi
+			tried[i]=1
 			out="$(echo "$PW" | gnokey maketx enablepkg -pkgpath "$p" -pkgdir "$dir" -gas-fee 1000000ugnot -gas-wanted 1000000000 \
 				-broadcast -chainid dev -remote "$RPC" -home "$KEYS" -insecure-password-stdin test1 2>&1)"
 			{
@@ -157,32 +177,45 @@ approver() {
 approver &
 APPROVERPID=$!
 
-D=(env CHAINID=dev REMOTE="$RPC" DEPLOY_KEY=deployer KEYHOME="$KEYS" LOCAL_PASSWORD="$PW" DEPLOY_CONFIRM=dev POLL=3)
+D=(env VERSION="$VERSION" CHAINID=dev REMOTE="$RPC" DEPLOY_KEY=deployer KEYHOME="$KEYS" LOCAL_PASSWORD="$PW" DEPLOY_CONFIRM=dev POLL=3)
+L=(env VERSION="$VERSION" REMOTE="$RPC" CHAINID=dev KEYHOME="$KEYS" LOCAL_PASSWORD="$PW")
 FAIL=0
 expect() { # description wanted-status actual-status
 	if [ "$2" = "$3" ]; then echo "PASS $1 (exit $3)"; RESULTS+=("- pass: $1 (exit $3)")
 	else echo "FAIL $1 (wanted exit $2, got $3)"; RESULTS+=("- **FAIL**: $1 (wanted exit $2, got $3)"); FAIL=1; fi
 }
+balance() { gnokey query "bank/balances/$1" -remote "$RPC" | sed -n -E 's/^data: "?([^"]*)"?$/\1/p'; }
 RESULTS=()
-BAL0="$(gnokey query "bank/balances/$DEPLOYER" -remote "$RPC" | sed -n -E 's/^data: "?([^"]*)"?$/\1/p')"
+BAL0="$(balance "$DEPLOYER")"
 
-echo "=== run 1: upload the Bureau, give up waiting after 5s"
+echo "=== run 1: upload the first package, give up waiting after 5s"
 "${D[@]}" WAIT_LIVE=5 "$WORK/repo/scripts/deploy-testnet.sh" --execute
-expect "run 1 stops while the Bureau is parked" 3 $?
-echo "=== run 2: continue until both are live"
+expect "run 1 stops while the first package is parked" 3 $?
+echo "=== run 2: continue until every package is live"
 "${D[@]}" WAIT_LIVE=300 SKIP_TESTS=1 "$WORK/repo/scripts/deploy-testnet.sh" --execute
-expect "run 2 finishes with both packages live" 0 $?
+expect "run 2 finishes with all ${#PKGS[@]} packages live" 0 $?
 echo "=== run 3: nothing left to do"
 "${D[@]}" WAIT_LIVE=60 SKIP_TESTS=1 "$WORK/repo/scripts/deploy-testnet.sh" --execute
-expect "run 3 skips both live packages" 0 $?
-BAL1="$(gnokey query "bank/balances/$DEPLOYER" -remote "$RPC" | sed -n -E 's/^data: "?([^"]*)"?$/\1/p')"
+expect "run 3 skips every live package" 0 $?
+BAL1="$(balance "$DEPLOYER")"
 
 echo "=== smoke test"
-SMOKE="$EVIDENCE_DIR/rehearsal-onyx-smoke.md"
-REMOTE="$RPC" CHAINID=dev KEYHOME="$KEYS" LOCAL_PASSWORD="$PW" ALICE=deployer BOB=bob CHARLIE=charlie \
-	REPORT="$SMOKE" "$WORK/repo/scripts/smoke-test.sh"
+SMOKE="rehearsal-onyx-smoke$SUFFIX.md"
+"${L[@]}" ALICE=deployer BOB=bob CHARLIE=charlie REPORT="$EVIDENCE_DIR/$SMOKE" "$WORK/repo/scripts/smoke-test.sh"
 expect "smoke test on the inert chain" 0 $?
-BAL2="$(gnokey query "bank/balances/$DEPLOYER" -remote "$RPC" | sed -n -E 's/^data: "?([^"]*)"?$/\1/p')"
+BAL2="$(balance "$DEPLOYER")"
+BAL3="" SEED="" TIMED=""
+if [ "$VERSION" = "2" ]; then
+	echo "=== seed the Witness Pool"
+	SEED="rehearsal-onyx-seed$SUFFIX.md"
+	"${L[@]}" SEEDERS="deployer bob charlie" REPORT="$EVIDENCE_DIR/$SEED" "$WORK/repo/scripts/seed-pool.sh"
+	expect "seed-pool on the inert chain" 0 $?
+	BAL3="$(balance "$DEPLOYER")"
+	echo "=== timed run"
+	TIMED="rehearsal-onyx-timed-run$SUFFIX.md"
+	"${L[@]}" PLAYER=player REPORT="$EVIDENCE_DIR/$TIMED" "$WORK/repo/scripts/timed-run.sh"
+	expect "timed run on the inert chain" 0 $?
+fi
 
 {
 	echo "# Rehearsal on a local chain configured like Onyx"
@@ -191,8 +224,12 @@ BAL2="$(gnokey query "bank/balances/$DEPLOYER" -remote "$RPC" | sed -n -E 's/^da
 	echo "- Node: \`gnoland\` $(gnoland version 2>/dev/null | head -1) built from the pin ($GNO_PIN_TAG, $GNO_PIN_COMMIT)"
 	echo "- VM params: code_submission_policy \`inert\`, pkg_approvers \`[test1]\`, run_submitters \`[an unrelated key]\`"
 	echo "- Approver: this script, enabling each parked package ${ENABLE_DELAY}s after it appears"
-	echo "- Deployer (also Alice): \`$DEPLOYER\`, funded with 15 GNOT; Bob 2 GNOT; Charlie 1 GNOT"
-	echo "- Deployer balance: $BAL0 before, $BAL1 after deployment, $BAL2 after the smoke test"
+	echo "- Packages: $(printf '`%s` ' "${PKGS[@]}")"
+	echo "- Deployer (also Alice): \`$DEPLOYER\`, funded with $FUND_DEPLOYER GNOT; Bob $FUND_BOB GNOT; Charlie $FUND_CHARLIE GNOT${TIMED:+; the timed-run player $FUND_PLAYER GNOT}"
+	echo "- Deployer balance: $BAL0 before, $BAL1 after deployment, $BAL2 after the smoke test${SEED:+, $BAL3 after seeding}"
+	for k in bob charlie ${TIMED:+player}; do
+		echo "- Balance of $k at the end: $(balance "$(addr "$k")")"
+	done
 	echo
 	echo "## Results"
 	echo
@@ -219,9 +256,9 @@ BAL2="$(gnokey query "bank/balances/$DEPLOYER" -remote "$RPC" | sed -n -E 's/^da
 		sed -e 's/^# /### /' "$f"
 	done
 	echo
-	echo "## Smoke test"
+	echo "## Smoke test, seeding and timed run"
 	echo
-	echo "See [rehearsal-onyx-smoke.md](rehearsal-onyx-smoke.md)."
+	echo "See [$SMOKE]($SMOKE)${SEED:+, [$SEED]($SEED) and [$TIMED]($TIMED)}."
 } >"$REPORT"
 echo "report: $REPORT"
 exit "$FAIL"

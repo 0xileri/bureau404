@@ -1,8 +1,8 @@
 # shellcheck shell=bash
 # Generic helpers for scripts that sign and check Bureau 404 transactions:
 # smoke-lib.sh (smoke-test.sh, smoke-finish.sh), seed-pool.sh and
-# judge-run.sh. Source after env.sh, with REMOTE and CHAINID set, and B (the
-# Bureau package) set before calling render_check.
+# timed-run.sh. Source after env.sh, with REMOTE and CHAINID set, and B (the
+# Bureau package) set before calling render_check, render_absent or solve.
 #
 # Optional: KEYHOME (gnokey home), LOCAL_PASSWORD (throwaway local keys
 # only), GAS_WANTED, GAS_FEE.
@@ -10,8 +10,11 @@
 require_tool gnokey
 
 : "${REMOTE:?set REMOTE}" "${CHAINID:?set CHAINID}"
-GAS_WANTED="${GAS_WANTED:-20000000}"
-GAS_FEE="${GAS_FEE:-20000ugnot}"
+# About 2x the most gas any player action used in the local rehearsals
+# (25,294,149: Appeal with witness POOL, every launch pool full at 50 offers;
+# evidence/gas-results.md), at the floor price of 1ugnot per 1,000 gas.
+GAS_WANTED="${GAS_WANTED:-50000000}"
+GAS_FEE="${GAS_FEE:-50000ugnot}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
@@ -127,6 +130,8 @@ record() {
 		"$STEP" "$who" "$msg" "$call" "$result" "${want//|/… or }" "$check" "${gas:--}" "${storage:-0 bytes}" "${height:--}" "${hash:--}" >>"$REPORT"
 	echo "[$STEP] $who $call -> $result ($check, gas ${gas:--})"
 	LAST_RESULT="$result"
+	LAST_GAS="$gas"
+	LAST_STORAGE="${storage%% *}"
 }
 
 call() { # signer-name key pkg func expected args...
@@ -193,64 +198,93 @@ report_footer() {
 	echo "all $STEP checks passed"
 }
 
-# The Clerk's Reckoning (Bureau v2), worked out the way a player would: read
-# the schedules and the salt from rules.gno as deployed at $B (or from
-# RULES_FILE), hash locally, look up the entries. Nothing here asks the
-# Bureau for an answer; callers compare DOCKET with GetDocket.
-RULES_SRC=""
-load_rules() {
-	[ -n "$RULES_SRC" ] && return 0
-	if [ -n "${RULES_FILE:-}" ]; then
-		RULES_SRC="$(cat "$RULES_FILE")"
+# render_absent route text: passes if the page does NOT contain text. Used to
+# prove that gazette-only answers stay off the lawbook pages.
+render_absent() { # route text [package, default $B]
+	local route=$1 text=$2 pkg=${3:-$B} out check
+	out="$(rquery vm/qrender -data "$pkg:$route")"
+	if [ -n "$out" ] && [[ "$out" != *"$text"* ]]; then check="pass"; else check="**FAIL**"; FAILS=$((FAILS + 1)); fi
+	STEP=$((STEP + 1))
+	printf '| %s | (query) | qrender | `%s:%s` | absent | `%s` | %s | - | - | - | - |\n' "$STEP" "${pkg##*/}" "$route" "$text" "$check" >>"$REPORT"
+	echo "[$STEP] render ${pkg##*/}:$route lacks '$text' ($check)"
+}
+
+# qval data: prints the value of a qeval, e.g. 7 for "(7 int)" or G-4719-8203
+# for '("G-4719-8203" string)'.
+qval() {
+	rquery vm/qeval -data "$1" | sed -n -E 's/^data: \("?([^"]*)"? [a-z0-9]+\)$/\1/p' | head -1
+}
+
+# The Bureau v2 solver, worked out the way a player would: the Case
+# Reference comes from the Bureau (it is printed on every notice), the
+# schedules from schedules.gno as deployed at $B (the Source tab), or from
+# SCHEDULES_FILE. Nothing here asks the Bureau for an answer.
+SCHED_SRC=""
+load_schedules() {
+	[ -n "$SCHED_SRC" ] && return 0
+	if [ -n "${SCHEDULES_FILE:-}" ]; then
+		SCHED_SRC="$(cat "$SCHEDULES_FILE")"
 	else
 		local out
-		out="$(rquery vm/qfile -data "$B/rules.gno")" || {
-			echo "error: cannot read $B/rules.gno from $REMOTE" >&2
+		out="$(rquery vm/qfile -data "$B/schedules.gno")" || {
+			echo "error: cannot read $B/schedules.gno from $REMOTE" >&2
 			return 1
 		}
-		RULES_SRC="$(printf '%s\n' "$out" | sed -n '/^data: /,$p' | sed '1s/^data: //')"
+		SCHED_SRC="$(printf '%s\n' "$out" | sed -n '/^data: /,$p' | sed '1s/^data: //')"
 	fi
 }
 
-# reckon permit address: sets DOCKET, FORM, DECL (the answers), DECL_L03 (the
-# declaration law X-03 alone would give, before law L-06), WRONG_FORM and
-# WRONG_DECL (entries that are not the answer).
-reckon() {
-	local permit=$1 who=$2 salt hex d b sh=0 kind val
-	local -a sa=() sb=()
-	load_rules || return 1
-	salt="$(printf '%s\n' "$RULES_SRC" | sed -n -E 's/^const reckoningSalt = "([^"]+)".*/\1/p' | head -1)"
-	while read -r kind val; do
-		case $kind in
-		A) sa+=("$val") ;;
-		B) sb+=("$val") ;;
-		S) sh=$val ;;
-		esac
-	done < <(printf '%s\n' "$RULES_SRC" | awk -v id="$permit" '
-		$0 ~ "^[ \t]*ID:[ \t]+\"" id "\"," { inp = 1; next }
-		!inp { next }
-		/^[ \t]*Laws:/ { exit }
-		/^[ \t]*ScheduleA:/ { sec = "A"; next }
-		/^[ \t]*ScheduleB:/ { sec = "B"; next }
-		sec != "" && /^[ \t]*},/ { sec = ""; next }
-		sec != "" {
-			s = $0
-			while (match(s, /"[^"]*"/)) { print sec, substr(s, RSTART + 1, RLENGTH - 2); s = substr(s, RSTART + RLENGTH) }
-			next
-		}
-		/^[ \t]*LaterDeclarationShift:[ \t]*[0-9]+/ { match($0, /[0-9]+/); print "S", substr($0, RSTART, RLENGTH) }
-	')
-	if [ -z "$salt" ] || [ "${#sa[@]}" -ne 8 ] || [ "${#sb[@]}" -ne 8 ]; then
-		echo "error: cannot read the salt and Schedules A and B for '$permit' from rules.gno" >&2
+# schedule NAME ROW: prints entry ROW (0 to 9) of Schedule NAME.
+schedule() {
+	load_schedules || return 1
+	printf '%s\n' "$SCHED_SRC" | awk -v name="schedule$1" -v row="$2" '
+		$0 ~ "^var " name " = " { inside = 1; n = 0; next }
+		inside && /^}/ { exit }
+		inside && match($0, /"[^"]*"/) { if (n == row) { print substr($0, RSTART + 1, RLENGTH - 2); exit } n++ }
+	'
+}
+
+# solve permit address: sets CASE (the Case Reference), D (its eight digits,
+# D[0] being the "first digit" of Definition D-3), FORM and DECL (the
+# answers), and the near misses a careless player would file: PRINTED_DECL
+# (opinion: Definition D-2 as printed, before Erratum O-1) and
+# SUPERSEDED_FORM (grass in winter: G-02's Schedule A, overruled by G-06).
+# The grass season is read from this machine's UTC clock, which agrees with
+# the block clock except within seconds of a month boundary.
+solve() {
+	local permit=$1 who=$2 digits month
+	CASE="$(qval "$B.GetCaseRef(\"$who\",\"$permit\")")"
+	digits="$(printf '%s' "$CASE" | tr -cd '0-9')"
+	if [ "${#digits}" -ne 8 ]; then
+		echo "error: no Case Reference for $who on $permit (got '$CASE'); apply first" >&2
 		return 1
 	fi
-	hex="$(printf '%s' "$salt/$permit/$who" | sha256sum | cut -c1-4)"
-	d=$((16#$hex % 10000))
-	b=$(((d / 8) % 8))
-	DOCKET=$d
-	FORM=${sa[d % 8]}
-	DECL=${sb[(b + sh) % 8]}
-	DECL_L03=${sb[b]}
-	WRONG_FORM=${sa[(d + 1) % 8]}
-	WRONG_DECL=${sb[(b + sh + 1) % 8]}
+	D=()
+	for i in 0 1 2 3 4 5 6 7; do D+=("${digits:$i:1}"); done
+	PRINTED_DECL="" SUPERSEDED_FORM=""
+	case $permit in
+	grass)
+		month="$(date -u +%m)"
+		if [ "$month" = "12" ] || [ "$month" = "01" ] || [ "$month" = "02" ]; then
+			FORM="$(schedule B "${D[0]}")"            # G-06 prevails over G-02 (§4)
+			SUPERSEDED_FORM="$(schedule A "${D[0]}")" # G-02 alone
+		else
+			FORM="$(schedule A "${D[0]}")" # G-02
+		fi
+		DECL="$(schedule L "${D[1]}")" # G-03
+		;;
+	opinion)
+		FORM="$(schedule C "${D[2]}")"         # O-02, Definition D-1: third digit
+		DECL="$(schedule T "${D[4]}")"         # O-03, Definition D-2 with Erratum O-1: fifth digit
+		PRINTED_DECL="$(schedule T "${D[3]}")" # D-2 as printed: fourth digit
+		;;
+	*)
+		echo "error: the scripts solve grass and opinion only, not '$permit'" >&2
+		return 1
+		;;
+	esac
+	if [ -z "$FORM" ] || [ -z "$DECL" ]; then
+		echo "error: cannot read the schedules for '$permit' from schedules.gno" >&2
+		return 1
+	fi
 }

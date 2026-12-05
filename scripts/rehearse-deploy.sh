@@ -5,8 +5,17 @@
 #   2. sets the namespace of the copy to the local "alice" key's address,
 #   3. starts an empty gnodev chain,
 #   4. deploys with scripts/deploy-testnet.sh --execute (as on a testnet),
-#   5. runs scripts/smoke-test.sh against the deployed packages.
-# Reports are copied to evidence/rehearsal-*.md.
+#   5. runs scripts/smoke-test.sh against the deployed packages,
+#   6. (VERSION=2) seeds the Witness Pool with scripts/seed-pool.sh (Alice,
+#      Bob and Charlie) and runs scripts/timed-run.sh with a fresh key, Dave.
+# VERSION=2 (default) rehearses the V2 set; reports go to
+# evidence/rehearsal-{deploy,smoke,seed,timed-run}-v2.md. VERSION=1 rehearses
+# the V1 pair into evidence/rehearsal-deploy.md and rehearsal-smoke.md.
+#
+# SEEDERS overrides the seeding keys (default "alice bob charlie"); missing
+# local keys are created. TAG is appended to the report names. For example,
+# ten seeders fill every launch pool to MaxPoolSize (50) before the timed run:
+#   SEEDERS="s01 s02 s03 s04 s05 s06 s07 s08 s09 s10" TAG=-fullpool scripts/rehearse-deploy.sh
 set -uo pipefail
 . "$(dirname "$0")/env.sh"
 require_tool gnodev
@@ -14,7 +23,12 @@ require_tool gnokey
 
 LOCAL_KEYHOME="${LOCAL_KEYHOME:-$HOME/.bureau404/local-keys}"
 export LOCAL_PASSWORD="local-dev-only"
-for k in alice bob charlie; do
+VERSION="${VERSION:-2}"
+SEEDERS="${SEEDERS:-alice bob charlie}"
+SUFFIX=""
+[ "$VERSION" = "2" ] && SUFFIX="-v2"
+SUFFIX="$SUFFIX${TAG:-}"
+for k in alice bob charlie dave $SEEDERS; do
 	if ! gnokey list -home "$LOCAL_KEYHOME" 2>/dev/null | grep -qE "^[0-9]+\. $k "; then
 		mkdir -p "$LOCAL_KEYHOME"
 		printf '%s\n%s\n' "$LOCAL_PASSWORD" "$LOCAL_PASSWORD" |
@@ -43,13 +57,23 @@ done
 grep -q "node is ready" "$LOG" || { tail -30 "$LOG" >&2; echo "gnodev did not start" >&2; exit 1; }
 
 STATUS=0
-CHAINID=dev REMOTE=127.0.0.1:26657 DEPLOY_KEY=alice KEYHOME="$LOCAL_KEYHOME" DEPLOY_CONFIRM=dev \
+VERSION="$VERSION" CHAINID=dev REMOTE=127.0.0.1:26657 DEPLOY_KEY=alice KEYHOME="$LOCAL_KEYHOME" DEPLOY_CONFIRM=dev \
 	"$WORK/scripts/deploy-testnet.sh" --execute || STATUS=1
-cp "$WORK"/evidence/deploy-dev-*.md "$EVIDENCE_DIR/rehearsal-deploy.md" 2>/dev/null
+cp "$WORK"/evidence/deploy-dev-*.md "$EVIDENCE_DIR/rehearsal-deploy$SUFFIX.md" 2>/dev/null
+REPORTS="evidence/rehearsal-deploy$SUFFIX.md"
 
+L=(env VERSION="$VERSION" REMOTE=127.0.0.1:26657 CHAINID=dev KEYHOME="$LOCAL_KEYHOME")
 if [ "$STATUS" = "0" ]; then
-	REMOTE=127.0.0.1:26657 CHAINID=dev KEYHOME="$LOCAL_KEYHOME" ALICE=alice BOB=bob CHARLIE=charlie \
-		REPORT="$EVIDENCE_DIR/rehearsal-smoke.md" "$WORK/scripts/smoke-test.sh" || STATUS=1
+	"${L[@]}" ALICE=alice BOB=bob CHARLIE=charlie REPORT="$EVIDENCE_DIR/rehearsal-smoke$SUFFIX.md" \
+		"$WORK/scripts/smoke-test.sh" || STATUS=1
+	REPORTS+=" evidence/rehearsal-smoke$SUFFIX.md"
 fi
-echo "rehearsal reports: evidence/rehearsal-deploy.md, evidence/rehearsal-smoke.md"
+if [ "$STATUS" = "0" ] && [ "$VERSION" = "2" ]; then
+	"${L[@]}" SEEDERS="$SEEDERS" REPORT="$EVIDENCE_DIR/rehearsal-seed$SUFFIX.md" \
+		"$WORK/scripts/seed-pool.sh" || STATUS=1
+	"${L[@]}" PLAYER=dave REPORT="$EVIDENCE_DIR/rehearsal-timed-run$SUFFIX.md" \
+		"$WORK/scripts/timed-run.sh" || STATUS=1
+	REPORTS+=" evidence/rehearsal-seed$SUFFIX.md evidence/rehearsal-timed-run$SUFFIX.md"
+fi
+echo "rehearsal reports: $REPORTS"
 exit "$STATUS"

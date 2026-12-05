@@ -56,7 +56,7 @@ report_header() { # title, then optional intro paragraph
 
 # Public, read-only verification agrees with the register. v1 needs CRED
 # (Alice's grass credential) and CRED_B (Bob's); v2 also CRED_C (Charlie's
-# late credential).
+# opinion credential), A_CASE, A_NOTICE1, C_FORM and C_DECL.
 final_checks() {
 	if [ "$VERSION" = "2" ]; then
 		final_checks_v2
@@ -84,28 +84,34 @@ final_checks_v2() {
 	query "HasPermit(alice, grass)" "true" "$B.HasPermit(\"$A_ADDR\",\"grass\")"
 	query "HasPermit(bob, grass)" "true" "$B.HasPermit(\"$B_ADDR\",\"grass\")"
 	query "HasPermit(charlie, grass)" "false" "$B.HasPermit(\"$C_ADDR\",\"grass\")"
-	query "HasPermit(charlie, late)" "true" "$B.HasPermit(\"$C_ADDR\",\"late\")"
-	query "HasPermit(alice, late)" "false" "$B.HasPermit(\"$A_ADDR\",\"late\")"
+	query "HasPermit(charlie, opinion)" "true" "$B.HasPermit(\"$C_ADDR\",\"opinion\")"
+	query "HasPermit(alice, opinion)" "false" "$B.HasPermit(\"$A_ADDR\",\"opinion\")"
 	query "GetCredentialHolder($CRED)" "$A_ADDR" "$B.GetCredentialHolder(\"$CRED\")"
 	query "GetCredentialHolder($CRED_B)" "$B_ADDR" "$B.GetCredentialHolder(\"$CRED_B\")"
 	query "GetCredentialHolder($CRED_C)" "$C_ADDR" "$B.GetCredentialHolder(\"$CRED_C\")"
 	query "GetApplicationStatus(charlie, grass)" "NOT_APPLIED" "$B.GetApplicationStatus(\"$C_ADDR\",\"grass\")"
-	query "GetApplicationStatus(bob, opinion)" "REJECTED" "$B.GetApplicationStatus(\"$B_ADDR\",\"opinion\")"
-	query "GetPoolSize(grass)" "(0 int)" "$B.GetPoolSize(\"grass\")"
-	query "GetPoolSize(late)" "(0 int)" "$B.GetPoolSize(\"late\")"
-	query "HasOpenOffer(bob, grass)" "false" "$B.HasOpenOffer(\"$B_ADDR\",\"grass\")"
+	query "GetApplicationStatus(alice, opinion)" "REJECTED" "$B.GetApplicationStatus(\"$A_ADDR\",\"opinion\")"
 	query "club.IsMember(alice)" "true" "$C.IsMember(\"$A_ADDR\")"
 	query "club.IsMember(bob)" "true" "$C.IsMember(\"$B_ADDR\")"
 	query "club.IsMember(charlie)" "false" "$C.IsMember(\"$C_ADDR\")"
 	render_check "verify/$CRED" "Holder:     $A_ADDR"
-	render_check "verify/$CRED" "Witness:    $B_ADDR"
-	render_check "verify/$CRED_C" "PERMIT TO BE FASHIONABLY LATE"
+	render_check "verify/$CRED" "(a stranger from the Witness Pool)"
+	render_check "verify/$CRED_B" "Clean:      yes"
+	render_check "verify/$CRED_C" "Witness:    $A_ADDR"
 	render_check "verify/B404-V2-GRASS-999999" "Status: NOT FOUND"
-	render_check "citizen/$A_ADDR" "| Docket |"
-	render_check "notice/$WRONG_FORM_NOTICE" "Clerk's note (appeal 1 of 8)"
-	render_check "notice/$POOL_NOTICE" "WITNESS_POOL_EMPTY"
-	render_check "laws" "§8 Witness pool"
-	render_check "laws" "§9 Precedence"
-	render_check "" "Witness pool: 0 open offers"
+	render_check "share/$CRED" "https://x.com/intent/post?text="
+	render_check "notice/$A_NOTICE1" "Your Case Reference is \`$A_CASE\`"
+	render_check "citizen/$A_ADDR" "\`$A_CASE\`"
+	render_check "laws/grass" "**Schedule B** (Forms, Winter Filing Season)"
+	# Gazette-only answers never appear on the lawbook pages.
+	for r in laws laws/opinion gazette; do
+		render_absent "$r" "$C_FORM"
+		render_absent "$r" "$C_DECL"
+	done
+	render_check "gazette" "definitions.gno"
+	render_check "pool" "# The Witness Pool"
+	render_check "records" "B404-V2-GRASS-1"
+	render_check "start" "# Start here"
 	render_check "" "Permission denied. Find the loophole."
+	render_check "" "| Licensed Citizen |" "$C"
 }
