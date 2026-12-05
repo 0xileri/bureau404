@@ -29,9 +29,9 @@ if [ "$OLD" = "$NEW" ]; then
 	exit 0
 fi
 
-mapfile -t TARGETS < <(grep -rlF "/r/$OLD/" "$ROOT/gno" "$ROOT/docs" "$ROOT/README.md" 2>/dev/null || true)
+mapfile -t TARGETS < <(grep -rlE "/(r|p)/$OLD/" "$ROOT/gno" "$ROOT/docs" "$ROOT/README.md" "$ROOT/JUDGES.md" 2>/dev/null || true)
 for f in "${TARGETS[@]}"; do
-	sed -i "s#gno\.land/r/$OLD/#gno.land/r/$NEW/#g; s#/r/$OLD/#/r/$NEW/#g" "$f"
+	sed -i "s#gno\.land/r/$OLD/#gno.land/r/$NEW/#g; s#/r/$OLD/#/r/$NEW/#g; s#gno\.land/p/$OLD/#gno.land/p/$NEW/#g; s#/p/$OLD/#/p/$NEW/#g" "$f"
 	echo "updated ${f#"$ROOT"/}"
 done
 echo "namespace: $OLD -> $NEW"

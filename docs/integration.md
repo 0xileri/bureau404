@@ -4,7 +4,43 @@ Any realm can recognize a Bureau 404 permit with one read-only call. No API
 key, no service, no oracle: your realm imports the Bureau and asks it, inside
 the same transaction.
 
-The working example is the Grass Club, `gno/grassclub/club.gno`.
+The working examples are the Grass Club v2, `gno/grassclub2/club.gno` (with
+the `permitcheck` package), and the original v1 club, `gno/grassclub/club.gno`.
+
+## In 10 lines, with `permitcheck` (v2)
+
+`gno.land/p/<ns>/permitcheck` is a pure package. It cannot import the Bureau
+(a `/p/` package may not import a realm), so you pass it the Bureau's own
+`HasPermit`:
+
+```go
+import (
+	bureau "gno.land/r/<ns>/bureau404/v2"
+	"gno.land/p/<ns>/permitcheck"
+)
+
+func Enter(cur realm) string {
+	prev := cur.Previous()
+	if denied := permitcheck.Check(bureau.HasPermit, prev.IsUser(), prev.Address().String(), "grass"); denied != "" {
+		return denied // DENIED:USER_SIGNATURE_REQUIRED or DENIED:GRASS_PERMIT_REQUIRED
+	}
+	return "WELCOME" // the gated action goes here
+}
+```
+
+`Check` returns `""` to let the caller through. It does not call the lookup
+unless the caller is a user, it rejects malformed permit IDs
+(`DENIED:UNKNOWN_PERMIT`) and a nil lookup (`DENIED:NO_REGISTER`), and it
+stores nothing. The check is only as good as the function you pass: always
+pass `HasPermit` from your static import of the deployed Bureau, never a
+function value someone handed you. Permit IDs in v2: `grass`, `opinion`,
+`busy`, `late`.
+
+`<ns>` is the deployer's namespace. Until v2 is deployed, these paths do not
+exist on any chain; the v1 paths below are live on Onyx.
+
+The rest of this page describes the v1 Bureau's read-only API, which v2
+keeps (v2 adds `GetDocket`, `GetPoolSize` and `HasOpenOffer`).
 
 ## The pattern
 

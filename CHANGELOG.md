@@ -32,6 +32,17 @@ Deployed packages are immutable, so v2 is a new realm,
   Be Fashionably Late (`late`). Its law L-06 contradicts L-03 (declare the
   next Schedule B entry), and General provision §9 says the later-numbered
   law prevails. Tests Z01-Z05 in `gno/bureau2/puzzle_test.gno`.
+- `gno.land/p/<ns>/permitcheck` (`gno/permitcheck`), a pure package with
+  `Check(lookup, isUser, holder, permitID)`. A `/p/` package cannot import a
+  realm, so the caller passes the Bureau's own `HasPermit`. Unit tests in
+  `permitcheck_test.gno`.
+- Grass Club v2 (`grassclub/v2`, `gno/grassclub2`) gates on Bureau v2
+  through `permitcheck`; its tests solve the puzzle from the copied schedules.
+  `docs/integration.md` opens with the 10-line snippet.
+
+### Changed
+
+- `scripts/set-namespace.sh` also rewrites `/p/<ns>/` paths and `JUDGES.md`.
 
 ## Unreleased (2026-11-27): testnet preparation
 
