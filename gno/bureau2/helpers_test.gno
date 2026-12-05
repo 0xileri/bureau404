@@ -103,3 +103,17 @@ func expectNotContains(t *testing.T, label, haystack, needle string) {
 }
 
 func s(a address) string { return a.String() }
+
+// formFor and declFor return the answers the Clerk's Reckoning assigns to
+// who for permitID, as a player who read rules.gno would work them out.
+func formFor(who address, permitID string) string {
+	p, _, _ := lookupPermit(permitID)
+	f, _ := reckon(p, who)
+	return f
+}
+
+func declFor(who address, permitID string) string {
+	p, _, _ := lookupPermit(permitID)
+	_, d := reckon(p, who)
+	return d
+}

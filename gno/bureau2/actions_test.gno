@@ -49,14 +49,14 @@ func TestT03UnknownAndMalformed(cur realm, t *testing.T) {
 		expectEq(t, "apply "+id, "ERROR:UNKNOWN_PERMIT", Apply(cross(cur), id))
 		expectEq(t, "authorize "+id, "ERROR:UNKNOWN_PERMIT", AuthorizeWitness(cross(cur), id, s(bob)))
 		expectEq(t, "revoke "+id, "ERROR:UNKNOWN_PERMIT", RevokeWitness(cross(cur), id, s(bob)))
-		expectEq(t, "appeal "+id, "ERROR:UNKNOWN_PERMIT", Appeal(cross(cur), id, "FORM-404", "OUTDOORS", s(bob)))
+		expectEq(t, "appeal "+id, "ERROR:UNKNOWN_PERMIT", Appeal(cross(cur), id, formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	}
 	upper := strings.ToUpper(s(bob))
 	for _, bad := range []string{"", "bob", "g1", upper, s(bob) + "x", "g1zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", "[x](javascript:alert(1))"} {
 		expectEq(t, "authorize "+bad, "ERROR:MALFORMED_APPLICANT", AuthorizeWitness(cross(cur), "grass", bad))
 		expectEq(t, "revoke "+bad, "ERROR:MALFORMED_APPLICANT", RevokeWitness(cross(cur), "grass", bad))
 		if bad != "" {
-			expectEq(t, "appeal witness "+bad, "ERROR:MALFORMED_WITNESS", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", bad))
+			expectEq(t, "appeal witness "+bad, "ERROR:MALFORMED_WITNESS", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), bad))
 		}
 	}
 	expectEq(t, "long form", "ERROR:MALFORMED_FORM", Appeal(cross(cur), "grass", strings.Repeat("F", 33), "OUTDOORS", s(bob)))
@@ -73,7 +73,7 @@ func TestT04AppealBeforeApply(cur realm, t *testing.T) {
 	Apply(cross(cur), "grass")
 	before := dumpState()
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "ERROR:NOT_APPLIED", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "appeal", "ERROR:NOT_APPLIED", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	expectEq(t, "authorize by non-applicant", "ERROR:WITNESS_NOT_REJECTED", AuthorizeWitness(cross(cur), "grass", s(bob)))
 	expectUnchanged(t, "appeal before apply", before)
 	if HasPermit(s(alice), "grass") || GetApplicationStatus(s(alice), "grass") != StatusNotApplied {
@@ -92,7 +92,7 @@ func TestT05WrongForm(cur realm, t *testing.T) {
 		t.Fatalf("appeals=%d notices=%d", app.Appeals, len(app.Notices))
 	}
 	// Case sensitivity: the lowercase form is wrong.
-	expectEq(t, "lowercase form", "REJECTED:WRONG_FORM notice=3 appeals_left=6", Appeal(cross(cur), "grass", "form-404", "OUTDOORS", ""))
+	expectEq(t, "lowercase form", "REJECTED:WRONG_FORM notice=3 appeals_left=6", Appeal(cross(cur), "grass", strings.ToLower(formFor(alice, "grass")), "OUTDOORS", ""))
 }
 
 // T06: a wrong declaration is recorded and counts as an appeal.
@@ -100,7 +100,7 @@ func TestT06WrongDeclaration(cur realm, t *testing.T) {
 	resetState()
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "grass")
-	expectEq(t, "wrong decl", "REJECTED:WRONG_DECLARATION notice=2 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "INDOORS", ""))
+	expectEq(t, "wrong decl", "REJECTED:WRONG_DECLARATION notice=2 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), "INDOORS", ""))
 	if getApplication(0, alice).Appeals != 1 || lawOf(mustOutcome(t, 2)) != "G-03" {
 		t.Fatalf("wrong declaration not recorded")
 	}
@@ -113,8 +113,8 @@ func TestT07MissingWitnessConsent(cur realm, t *testing.T) {
 	Apply(cross(cur), "grass")
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "grass")
-	expectEq(t, "no witness", "REJECTED:MISSING_WITNESS notice=3 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", ""))
-	expectEq(t, "no consent", "REJECTED:NO_WITNESS_CONSENT notice=4 appeals_left=6", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "no witness", "REJECTED:MISSING_WITNESS notice=3 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), ""))
+	expectEq(t, "no consent", "REJECTED:NO_WITNESS_CONSENT notice=4 appeals_left=6", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	if HasPermit(s(alice), "grass") || issuedCount != 0 || lawOf(mustOutcome(t, 4)) != "G-04" {
 		t.Fatalf("no credential expected")
 	}
@@ -128,7 +128,7 @@ func TestT08SelfWitness(cur realm, t *testing.T) {
 	before := dumpState()
 	expectEq(t, "self authorize", "ERROR:SELF_WITNESS", AuthorizeWitness(cross(cur), "grass", s(alice)))
 	expectUnchanged(t, "self authorize", before)
-	expectEq(t, "self appeal", "REJECTED:SELF_WITNESS notice=2 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(alice)))
+	expectEq(t, "self appeal", "REJECTED:SELF_WITNESS notice=2 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(alice)))
 	if HasPermit(s(alice), "grass") || len(getApplication(0, alice).Given) != 0 || consentCount != 0 {
 		t.Fatalf("self witness must not create consent or credential")
 	}
@@ -144,7 +144,7 @@ func TestT09WitnessWithoutRejection(cur realm, t *testing.T) {
 	expectEq(t, "authorize", "ERROR:WITNESS_NOT_REJECTED", AuthorizeWitness(cross(cur), "grass", s(alice)))
 	expectUnchanged(t, "unrejected witness", before)
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "REJECTED:WITNESS_NOT_REJECTED notice=2 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(charlie)))
+	expectEq(t, "appeal", "REJECTED:WITNESS_NOT_REJECTED notice=2 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(charlie)))
 }
 
 // T10: a rejection for one permit does not qualify a witness for another.
@@ -159,7 +159,7 @@ func TestT10WitnessDifferentPermit(cur realm, t *testing.T) {
 	expectEq(t, "applicant not rejected for opinion", "ERROR:APPLICANT_NOT_REJECTED", AuthorizeWitness(cross(cur), "opinion", s(alice)))
 	expectUnchanged(t, "cross-permit", before)
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "REJECTED:WITNESS_NOT_REJECTED notice=3 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "appeal", "REJECTED:WITNESS_NOT_REJECTED notice=3 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 }
 
 // T11: correct answers and an authorized witness issue exactly one credential.
@@ -174,7 +174,7 @@ func TestT11Approval(cur realm, t *testing.T) {
 		t.Fatalf("consent should be active")
 	}
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "APPROVED:B404-V2-GRASS-1 notice=3", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "appeal", "APPROVED:B404-V2-GRASS-1 notice=3", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 
 	if consentOf(0, alice, bob) != consentUsed {
 		t.Fatalf("consent must be used up")
@@ -207,7 +207,7 @@ func TestT12RepeatSuccessfulAppeal(cur realm, t *testing.T) {
 	approve(cur, t, alice, bob, "grass")
 	before := dumpState()
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "repeat appeal", "ALREADY_ISSUED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "repeat appeal", "ALREADY_ISSUED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	expectEq(t, "wrong answers after approval", "ALREADY_ISSUED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "x", "y", ""))
 	expectEq(t, "apply after approval", "ALREADY_ISSUED:B404-V2-GRASS-1", Apply(cross(cur), "grass"))
 	testing.SetRealm(testing.NewUserRealm(bob))
@@ -227,7 +227,7 @@ func TestT13RevokedConsent(cur realm, t *testing.T) {
 	expectEq(t, "revoke again", "REVOKED:ALREADY permit=grass applicant="+s(alice), RevokeWitness(cross(cur), "grass", s(alice)))
 
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "REJECTED:WITNESS_CONSENT_REVOKED notice=3 appeals_left=7", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "appeal", "REJECTED:WITNESS_CONSENT_REVOKED notice=3 appeals_left=7", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	if consentOf(0, alice, bob) != consentRevoked || HasPermit(s(alice), "grass") {
 		t.Fatalf("revoked consent must not be used up or grant anything")
 	}
@@ -238,7 +238,7 @@ func TestT13RevokedConsent(cur realm, t *testing.T) {
 		t.Fatalf("reactivation must reuse the same slot")
 	}
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "appeal", "APPROVED:B404-V2-GRASS-1 notice=4", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "appeal", "APPROVED:B404-V2-GRASS-1 notice=4", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 }
 
 // T14: only the witness can revoke; used consents cannot be revoked or reissued;
@@ -269,12 +269,12 @@ func TestT14UnauthorizedRevocationAndSpoofing(cur realm, t *testing.T) {
 	expectEq(t, "proxy apply", "ERROR:USER_SIGNATURE_REQUIRED", Apply(cross(cur), "grass"))
 	expectEq(t, "proxy authorize", "ERROR:USER_SIGNATURE_REQUIRED", AuthorizeWitness(cross(cur), "grass", s(alice)))
 	expectEq(t, "proxy revoke", "ERROR:USER_SIGNATURE_REQUIRED", RevokeWitness(cross(cur), "grass", s(alice)))
-	expectEq(t, "proxy appeal", "ERROR:USER_SIGNATURE_REQUIRED", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "proxy appeal", "ERROR:USER_SIGNATURE_REQUIRED", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	expectUnchanged(t, "proxy calls", before)
 
 	// Once used, a consent cannot be revoked or reissued.
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectPrefix(t, "approve", "APPROVED:", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectPrefix(t, "approve", "APPROVED:", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	testing.SetRealm(testing.NewUserRealm(bob))
 	expectEq(t, "revoke used", "ERROR:CONSENT_ALREADY_USED", RevokeWitness(cross(cur), "grass", s(alice)))
 }
@@ -299,7 +299,7 @@ func TestT15AttemptCap(cur realm, t *testing.T) {
 	before := dumpState()
 	testing.SetRealm(testing.NewUserRealm(alice))
 	expectEq(t, "over cap", "ERROR:ATTEMPT_LIMIT appeals_left=0", Appeal(cross(cur), "grass", "WRONG", "OUTDOORS", ""))
-	expectEq(t, "correct but over cap", "ERROR:ATTEMPT_LIMIT appeals_left=0", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "correct but over cap", "ERROR:ATTEMPT_LIMIT appeals_left=0", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	expectEq(t, "apply again", "ALREADY_APPLIED:REJECTED notice=2 appeals_left=0", Apply(cross(cur), "grass"))
 	expectUnchanged(t, "over cap", before)
 	if len(getApplication(0, alice).Notices) != 1+MaxAppeals {
@@ -321,7 +321,7 @@ func TestT15AttemptCap(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(bob))
 	AuthorizeWitness(cross(cur), "grass", s(alice))
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectPrefix(t, "last appeal", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectPrefix(t, "last appeal", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 }
 
 // T16: authorizing is idempotent and a witness has MaxWitnessSlots slots.
@@ -373,10 +373,10 @@ func TestT17CrossAuthorize(cur realm, t *testing.T) {
 	AuthorizeWitness(cross(cur), "grass", s(alice))
 	testing.SetRealm(testing.NewUserRealm(alice))
 	AuthorizeWitness(cross(cur), "grass", s(bob))
-	expectEq(t, "alice", "APPROVED:B404-V2-GRASS-1 notice=3", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "alice", "APPROVED:B404-V2-GRASS-1 notice=3", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	// Alice, now approved, still qualifies as a witness for Bob.
 	testing.SetRealm(testing.NewUserRealm(bob))
-	expectEq(t, "bob", "APPROVED:B404-V2-GRASS-2 notice=4", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(alice)))
+	expectEq(t, "bob", "APPROVED:B404-V2-GRASS-2 notice=4", Appeal(cross(cur), "grass", formFor(bob, "grass"), declFor(bob, "grass"), s(alice)))
 	if GetCredentialHolder("B404-V2-GRASS-1") != s(alice) || GetCredentialHolder("B404-V2-GRASS-2") != s(bob) || issuedCount != 2 {
 		t.Fatalf("distinct credentials expected")
 	}
@@ -386,7 +386,7 @@ func TestT17CrossAuthorize(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	AuthorizeWitness(cross(cur), "grass", s(charlie))
 	testing.SetRealm(testing.NewUserRealm(charlie))
-	expectPrefix(t, "charlie", "APPROVED:B404-V2-GRASS-3", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", s(alice)))
+	expectPrefix(t, "charlie", "APPROVED:B404-V2-GRASS-3", Appeal(cross(cur), "grass", formFor(charlie, "grass"), declFor(charlie, "grass"), s(alice)))
 }
 
 // T18: permits are independent: a grass credential or consent does nothing for opinion.
@@ -400,23 +400,23 @@ func TestT18PermitSeparation(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "opinion")
 	// Grass answers do not work for opinion.
-	expectEq(t, "grass answers", "REJECTED:WRONG_FORM notice=5 appeals_left=7", Appeal(cross(cur), "opinion", "FORM-404", "OUTDOORS", s(bob)))
-	expectEq(t, "witness not rejected for opinion", "REJECTED:WITNESS_NOT_REJECTED notice=6 appeals_left=6", Appeal(cross(cur), "opinion", "FORM-1984", "SUBJECTIVE", s(bob)))
+	expectEq(t, "grass answers", "REJECTED:WRONG_FORM notice=5 appeals_left=7", Appeal(cross(cur), "opinion", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
+	expectEq(t, "witness not rejected for opinion", "REJECTED:WITNESS_NOT_REJECTED notice=6 appeals_left=6", Appeal(cross(cur), "opinion", formFor(alice, "opinion"), declFor(alice, "opinion"), s(bob)))
 	testing.SetRealm(testing.NewUserRealm(bob))
 	Apply(cross(cur), "opinion")
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "grass consent not valid for opinion", "REJECTED:NO_WITNESS_CONSENT notice=8 appeals_left=5", Appeal(cross(cur), "opinion", "FORM-1984", "SUBJECTIVE", s(bob)))
+	expectEq(t, "grass consent not valid for opinion", "REJECTED:NO_WITNESS_CONSENT notice=8 appeals_left=5", Appeal(cross(cur), "opinion", formFor(alice, "opinion"), declFor(alice, "opinion"), s(bob)))
 	testing.SetRealm(testing.NewUserRealm(bob))
 	AuthorizeWitness(cross(cur), "opinion", s(alice))
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "opinion", "APPROVED:B404-V2-OPINION-1 notice=9", Appeal(cross(cur), "opinion", "FORM-1984", "SUBJECTIVE", s(bob)))
+	expectEq(t, "opinion", "APPROVED:B404-V2-OPINION-1 notice=9", Appeal(cross(cur), "opinion", formFor(alice, "opinion"), declFor(alice, "opinion"), s(bob)))
 	// Third department answers.
 	Apply(cross(cur), "busy")
 	testing.SetRealm(testing.NewUserRealm(bob))
 	Apply(cross(cur), "busy")
 	AuthorizeWitness(cross(cur), "busy", s(alice))
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "busy", "APPROVED:B404-V2-BUSY-1 notice=12", Appeal(cross(cur), "busy", "FORM-9TO5", "OCCUPIED", s(bob)))
+	expectEq(t, "busy", "APPROVED:B404-V2-BUSY-1 notice=12", Appeal(cross(cur), "busy", formFor(alice, "busy"), declFor(alice, "busy"), s(bob)))
 	if citizenCount != 2 || applicationCount != 6 {
 		t.Fatalf("citizens=%d apps=%d", citizenCount, applicationCount)
 	}
@@ -441,7 +441,7 @@ func TestT24CallerPolicy(cur realm, t *testing.T) {
 	} {
 		testing.SetRealm(testing.NewCodeRealm(path))
 		expectEq(t, "apply via "+path, "ERROR:USER_SIGNATURE_REQUIRED", Apply(cross(cur), "grass"))
-		expectEq(t, "appeal via "+path, "ERROR:USER_SIGNATURE_REQUIRED", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", ""))
+		expectEq(t, "appeal via "+path, "ERROR:USER_SIGNATURE_REQUIRED", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), ""))
 	}
 	expectUnchanged(t, "code realm callers", before)
 }
@@ -455,7 +455,8 @@ func approve(cur realm, t *testing.T, applicant, witness address, permitID strin
 	Apply(cross(cur), permitID)
 	AuthorizeWitness(cross(cur), permitID, s(applicant))
 	testing.SetRealm(testing.NewUserRealm(applicant))
-	r := Appeal(cross(cur), permitID, p.Form, p.Declaration, s(witness))
+	form, decl := reckon(p, applicant)
+	r := Appeal(cross(cur), permitID, form, decl, s(witness))
 	if !strings.HasPrefix(r, "APPROVED:") {
 		t.Fatalf("approve %s: %s", permitID, r)
 	}

@@ -268,7 +268,7 @@ func Appeal(cur realm, permitID, form, declaration, witness string) string {
 
 	// 5-7. Form, declaration, witness.
 	view, witnessApp, pos, w := witnessFor(idx, caller, witness)
-	reason := evaluateAppeal(p, form, declaration, view)
+	reason := evaluateAppeal(p, caller, form, declaration, view)
 
 	app.Appeals++
 	height := runtime.ChainHeight()

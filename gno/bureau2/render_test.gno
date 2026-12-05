@@ -132,25 +132,25 @@ func TestT21MarkdownInjection(cur realm, t *testing.T) {
 // newest first by direct lookup.
 func TestT22CountersAndPagination(cur realm, t *testing.T) {
 	resetState()
-	// One citizen, three permits: three files, one citizen.
+	// One citizen, four permits: four files, one citizen.
 	testing.SetRealm(testing.NewUserRealm(alice))
 	for _, p := range permitIDs {
 		Apply(cross(cur), p)
 		Apply(cross(cur), p) // idempotent, must not count
 	}
-	if applicationCount != 3 || citizenCount != 1 || outcomeCount != 3 || rejectionCount != 3 {
+	if applicationCount != 4 || citizenCount != 1 || outcomeCount != 4 || rejectionCount != 4 {
 		t.Fatalf("apps=%d cit=%d out=%d rej=%d", applicationCount, citizenCount, outcomeCount, rejectionCount)
 	}
-	// 42 more citizens apply for grass: 45 outcomes in total.
-	for i := 0; i < 42; i++ {
+	// 41 more citizens apply for grass: 45 outcomes in total.
+	for i := 0; i < 41; i++ {
 		testing.SetRealm(testing.NewUserRealm(testutils.TestAddress("citizen" + itoa(i))))
 		Apply(cross(cur), "grass")
 	}
 	apps, seen, outs, rej, issued, cons := Stats()
-	if apps != 45 || seen != 43 || outs != 45 || rej != 45 || issued != 0 || cons != 0 {
+	if apps != 45 || seen != 42 || outs != 45 || rej != 45 || issued != 0 || cons != 0 {
 		t.Fatalf("stats %d %d %d %d %d %d", apps, seen, outs, rej, issued, cons)
 	}
-	if permitApplicants[0] != 43 || permitRejections[0] != 43 {
+	if permitApplicants[0] != 42 || permitRejections[0] != 42 {
 		t.Fatalf("grass ledger")
 	}
 	p1 := Render("archive/1")
@@ -189,7 +189,7 @@ func TestT25ReadOnly(cur realm, t *testing.T) {
 			GetCredentialID(s(a), p)
 			GetApplicationStatus(s(a), p)
 			GetAppealsRemaining(s(a), p)
-			PreviewAppeal(s(a), p, "FORM-404", "OUTDOORS", s(bob))
+			PreviewAppeal(s(a), p, formFor(alice, "grass"), declFor(alice, "grass"), s(bob))
 		}
 		Render("citizen/" + s(a))
 	}
@@ -208,17 +208,17 @@ func TestPreviewMatchesAppeal(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(bob))
 	Apply(cross(cur), "grass")
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectEq(t, "not applied", "ERROR:NOT_APPLIED", PreviewAppeal(s(alice), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "not applied", "ERROR:NOT_APPLIED", PreviewAppeal(s(alice), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	Apply(cross(cur), "grass")
 
 	type tc struct{ form, decl, witness, reason string }
 	steps := []tc{
 		{"FORM-1", "OUTDOORS", "", ReasonWrongForm},
-		{"FORM-404", "INSIDE", "", ReasonWrongDeclaration},
-		{"FORM-404", "OUTDOORS", "", ReasonMissingWitness},
-		{"FORM-404", "OUTDOORS", s(alice), ReasonSelfWitness},
-		{"FORM-404", "OUTDOORS", s(charlie), ReasonWitnessUnknown},
-		{"FORM-404", "OUTDOORS", s(bob), ReasonNoConsent},
+		{formFor(alice, "grass"), "INSIDE", "", ReasonWrongDeclaration},
+		{formFor(alice, "grass"), declFor(alice, "grass"), "", ReasonMissingWitness},
+		{formFor(alice, "grass"), declFor(alice, "grass"), s(alice), ReasonSelfWitness},
+		{formFor(alice, "grass"), declFor(alice, "grass"), s(charlie), ReasonWitnessUnknown},
+		{formFor(alice, "grass"), declFor(alice, "grass"), s(bob), ReasonNoConsent},
 	}
 	for i, st := range steps {
 		before := dumpState()
@@ -230,7 +230,7 @@ func TestPreviewMatchesAppeal(cur realm, t *testing.T) {
 	}
 	testing.SetRealm(testing.NewUserRealm(bob))
 	AuthorizeWitness(cross(cur), "grass", s(alice))
-	expectEq(t, "would approve", "WOULD_APPROVE:B404-V2-GRASS-1", PreviewAppeal(s(alice), "grass", "FORM-404", "OUTDOORS", s(bob)))
+	expectEq(t, "would approve", "WOULD_APPROVE:B404-V2-GRASS-1", PreviewAppeal(s(alice), "grass", formFor(alice, "grass"), declFor(alice, "grass"), s(bob)))
 	expectEq(t, "malformed", "ERROR:MALFORMED_APPLICANT", PreviewAppeal("x", "grass", "", "", ""))
 	expectEq(t, "malformed witness", "ERROR:MALFORMED_WITNESS", PreviewAppeal(s(alice), "grass", "", "", "x"))
 }

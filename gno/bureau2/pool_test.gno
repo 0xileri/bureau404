@@ -26,9 +26,9 @@ func TestP01PoolClaim(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "grass")
 	expectEq(t, "preview", "WOULD_APPROVE:B404-V2-GRASS-1 witness="+s(bob),
-		PreviewAppeal(s(alice), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		PreviewAppeal(s(alice), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 	expectEq(t, "claim", "APPROVED:B404-V2-GRASS-1 notice=3 witness="+s(bob),
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 
 	if GetPoolSize("grass") != 0 || HasOpenOffer(s(bob), "grass") {
 		t.Fatalf("the claimed offer must leave the pool")
@@ -61,16 +61,16 @@ func TestP02PoolExhaustion(cur realm, t *testing.T) {
 	OfferPublicWitness(cross(cur), "grass")
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "grass")
-	expectPrefix(t, "first claim", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+	expectPrefix(t, "first claim", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 
 	testing.SetRealm(testing.NewUserRealm(charlie))
 	Apply(cross(cur), "grass")
 	expectEq(t, "preview empty", "WOULD_REJECT:WITNESS_POOL_EMPTY appeals_left_after=7",
-		PreviewAppeal(s(charlie), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		PreviewAppeal(s(charlie), "grass", formFor(charlie, "grass"), declFor(charlie, "grass"), PoolWitness))
 	expectEq(t, "wrong form first", "REJECTED:WRONG_FORM notice=5 appeals_left=7",
 		Appeal(cross(cur), "grass", "FORM-1", "OUTDOORS", PoolWitness))
 	expectEq(t, "empty pool", "REJECTED:WITNESS_POOL_EMPTY notice=6 appeals_left=6",
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(charlie, "grass"), declFor(charlie, "grass"), PoolWitness))
 	o := mustOutcome(t, 6)
 	if lawOf(o) != "G-04" || o.Witness != "" || HasPermit(s(charlie), "grass") {
 		t.Fatalf("empty pool outcome: %s law=%s", encodeOutcome(o), lawOf(o))
@@ -85,7 +85,7 @@ func TestP02PoolExhaustion(cur realm, t *testing.T) {
 	OfferPublicWitness(cross(cur), "grass") // bob may offer again: approval used one slot
 	testing.SetRealm(testing.NewUserRealm(charlie))
 	expectEq(t, "fifo claim", "APPROVED:B404-V2-GRASS-2 notice=8 witness="+s(dave),
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(charlie, "grass"), declFor(charlie, "grass"), PoolWitness))
 	if GetPoolSize("grass") != 1 || !HasOpenOffer(s(bob), "grass") {
 		t.Fatalf("bob's second offer should remain")
 	}
@@ -100,9 +100,9 @@ func TestP03PoolSelfClaim(cur realm, t *testing.T) {
 	Apply(cross(cur), "grass")
 	OfferPublicWitness(cross(cur), "grass")
 	expectEq(t, "preview self", "WOULD_REJECT:SELF_WITNESS appeals_left_after=7",
-		PreviewAppeal(s(alice), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		PreviewAppeal(s(alice), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 	expectEq(t, "self claim", "REJECTED:SELF_WITNESS notice=2 appeals_left=7",
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 	if !HasOpenOffer(s(alice), "grass") || HasPermit(s(alice), "grass") || len(getApplication(0, alice).Given) != 0 {
 		t.Fatalf("a refused self claim must not touch the offer")
 	}
@@ -112,7 +112,7 @@ func TestP03PoolSelfClaim(cur realm, t *testing.T) {
 	OfferPublicWitness(cross(cur), "grass")
 	testing.SetRealm(testing.NewUserRealm(alice))
 	expectEq(t, "skips own offer", "APPROVED:B404-V2-GRASS-1 notice=4 witness="+s(bob),
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 	if !HasOpenOffer(s(alice), "grass") || HasOpenOffer(s(bob), "grass") {
 		t.Fatalf("alice's own offer stays open; bob's is used")
 	}
@@ -137,13 +137,13 @@ func TestP04PoolRevoke(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(alice))
 	Apply(cross(cur), "grass")
 	expectEq(t, "claim withdrawn", "REJECTED:WITNESS_POOL_EMPTY notice=3 appeals_left=7",
-		Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+		Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 
 	// Re-offering after a withdrawal works and can be claimed.
 	testing.SetRealm(testing.NewUserRealm(bob))
 	expectEq(t, "re-offer", "OFFERED permit=grass pool=1", OfferPublicWitness(cross(cur), "grass"))
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectPrefix(t, "claim re-offer", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+	expectPrefix(t, "claim re-offer", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 }
 
 // P05: bounds and refusals. Unsigned callers, unknown permits, citizens
@@ -161,8 +161,8 @@ func TestP05PoolBounds(cur realm, t *testing.T) {
 	expectEq(t, "code realm revoke", "ERROR:USER_SIGNATURE_REQUIRED", RevokePublicWitness(cross(cur), "grass"))
 	testing.SetRealm(testing.NewUserRealm(alice))
 	for _, bad := range []string{"pool", "POOL ", "Pool", "g1"} {
-		expectEq(t, "witness "+bad, "ERROR:MALFORMED_WITNESS", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", bad))
-		expectEq(t, "preview "+bad, "ERROR:MALFORMED_WITNESS", PreviewAppeal(s(alice), "grass", "FORM-404", "OUTDOORS", bad))
+		expectEq(t, "witness "+bad, "ERROR:MALFORMED_WITNESS", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), bad))
+		expectEq(t, "preview "+bad, "ERROR:MALFORMED_WITNESS", PreviewAppeal(s(alice), "grass", formFor(alice, "grass"), declFor(alice, "grass"), bad))
 	}
 	expectUnchanged(t, "refused offers", before)
 
@@ -202,7 +202,7 @@ func TestP05PoolBounds(cur realm, t *testing.T) {
 	expectUnchanged(t, "slot limit", before)
 	// The held slot is what the pool claim uses: charlie gets through.
 	testing.SetRealm(testing.NewUserRealm(charlie))
-	expectPrefix(t, "claim held slot", "APPROVED:", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+	expectPrefix(t, "claim held slot", "APPROVED:", Appeal(cross(cur), "grass", formFor(charlie, "grass"), declFor(charlie, "grass"), PoolWitness))
 	if n := len(getApplication(0, bob).Given); n != MaxWitnessSlots {
 		t.Fatalf("given=%d, want %d", n, MaxWitnessSlots)
 	}
@@ -225,7 +225,7 @@ func TestP06PoolReusesPairSlot(cur realm, t *testing.T) {
 	RevokeWitness(cross(cur), "grass", s(alice))
 	OfferPublicWitness(cross(cur), "grass")
 	testing.SetRealm(testing.NewUserRealm(alice))
-	expectPrefix(t, "claim", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", "FORM-404", "OUTDOORS", PoolWitness))
+	expectPrefix(t, "claim", "APPROVED:B404-V2-GRASS-1", Appeal(cross(cur), "grass", formFor(alice, "grass"), declFor(alice, "grass"), PoolWitness))
 	if g := getApplication(0, bob).Given; len(g) != 1 || g[0] != givenEntry(alice, consentUsed) || consentCount != 1 {
 		t.Fatalf("given=%v count=%d", g, consentCount)
 	}

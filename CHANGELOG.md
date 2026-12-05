@@ -18,6 +18,20 @@ Deployed packages are immutable, so v2 is a new realm,
   `PreviewAppeal` resolves `POOL` the same way. New queries `GetPoolSize` and
   `HasOpenOffer`. Home, permit, citizen, lawbook (§8) and help pages show
   the pool. Tests P01-P06 in `gno/bureau2/pool_test.gno`.
+- A real loophole puzzle. The lawbook and hints no longer print any answer.
+  Each citizen's form and declaration come from their docket number
+  (sha256 of salt, permit and address, mod 10000) through Schedules A and B,
+  eight entries each per department. The rule, the Clerk's Reckoning, is
+  written only in `rules.gno`; the lawbook points there (General provision
+  §10). Docket numbers are printed on citizen files and notices, and
+  `GetDocket` returns them. Wrong-form and wrong-declaration notices carry a
+  Clerk's note that escalates with the appeal number: the law, then where the
+  Reckoning is kept, then the arithmetic. `PreviewAppeal` stays free and the
+  limit stays at 8 appeals.
+- A fourth department, the Department of Punctuality, issuing the Permit to
+  Be Fashionably Late (`late`). Its law L-06 contradicts L-03 (declare the
+  next Schedule B entry), and General provision §9 says the later-numbered
+  law prevails. Tests Z01-Z05 in `gno/bureau2/puzzle_test.gno`.
 
 ## Unreleased (2026-11-27): testnet preparation
 
