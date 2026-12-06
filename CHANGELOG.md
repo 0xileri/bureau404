@@ -68,7 +68,8 @@ follow `DESIGN_V2.md`.
   notices and results are read from the v2 realm on Onyx; no game logic is
   copied and no answer is preselected. Checked in a browser at desktop, tablet
   and phone sizes with a stand-in for Adena: no real signature has been made
-  from it yet, and it is not hosted.
+  from it yet. `.github/workflows/pages.yml` publishes it to GitHub Pages at
+  https://0xileri.github.io/bureau404/ when `web/` changes on `main`.
 
 ### Changed
 

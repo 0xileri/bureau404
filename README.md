@@ -25,6 +25,7 @@ One wallet, three signatures. You need [Adena](https://adena.app) on
 
 | | |
 |---|---|
+| Website (the first permit, v2) | [0xileri.github.io/bureau404](https://0xileri.github.io/bureau404/) |
 | Play v2 (solo, one wallet) | [Bureau v2 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start) · [Grass Club v2](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
 | Play v1 (live now, needs a friend as witness) | [Bureau v1 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1) · [Grass Club v1](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1) |
 | Read-only browse | [bureau404.up.railway.app](https://bureau404.up.railway.app): a pre-seeded v1 game on a private dev chain that resets on redeploy |
@@ -90,7 +91,10 @@ CSS and JavaScript, with no build step, dependencies or server of its own. It
 reads the official laws, the lists, the notices and the numbers from the v2
 realm on Onyx, adds a short summary of each law in plain words, and asks Adena
 to sign. It never works out or preselects an answer: only the contract judges.
-It is not hosted yet. To open it:
+
+GitHub Pages serves it at
+[0xileri.github.io/bureau404](https://0xileri.github.io/bureau404/), published
+from `main` by [`pages.yml`](.github/workflows/pages.yml). To open it locally:
 
 ```sh
 python3 -m http.server 4404 --directory web    # then http://localhost:4404

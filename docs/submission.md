@@ -80,6 +80,7 @@ authority or official gno.land product, and its permits confer no rights.
 
 Everything except the video and the release tag is live.
 
+- Website: https://0xileri.github.io/bureau404/
 - Start here (v2): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start
 - Bureau v2: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
 - Grass Club v2: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2
