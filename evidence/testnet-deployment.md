@@ -1,5 +1,52 @@
 # Testnet deployment
 
+## v2 (2026-12-06)
+
+**Status: deployed to Onyx (`onyx-1`) on 2026-12-06; smoke test, pool seeding
+and the timed run not run yet.** The three v2 packages were uploaded from
+commit `3c618ff`, tests included, one after the other. Onyx parked each upload
+(policy `inert`) and its approval service enabled each one about 35 seconds
+after the upload's block. The deploy script's own record is
+[`deploy-onyx-1-20261206T083213Z.md`](deploy-onyx-1-20261206T083213Z.md).
+
+| Item | Value |
+|---|---|
+| permitcheck package path | `gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck` |
+| permitcheck upload | tx `OgnU3usXjJUVNALp/6qT55qz+39Y+CEta8l0AjcNJsQ=` (hex `3a09d4deeb178c95153402e9ffaa93e79ab3fb7f58f8212d6bc97402370d26c4`), height 1,662,177 (block time 08:32:25 UTC), gas used 20,400,897 of 35,000,000; live at 08:32:59 UTC |
+| Bureau v2 package path | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2` |
+| Bureau v2 upload | tx `bziNfF/rPLd4F2sfKTnGP3t8EjpakzsBVGhfnUpjzKQ=` (hex `6f388d7c5feb3cb778176b1f2939c63f7b7c123a5a933b0154685f9d4a63cca4`), height 1,662,304 (block time 08:40:15 UTC), gas used 317,481,299 of 500,000,000; live at 08:40:49 UTC |
+| Grass Club v2 package path | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2` |
+| Grass Club v2 upload | tx `hMxLcLITEKwnG5Ytbm3OpOwUB3TH5xyRPMda1h+8Afk=` (hex `84cc4b70b21310ac271b962d6e6dcea4ec140774c7e71c913cc75ad61fbc01f9`), height 1,662,497 (block time 08:52:21 UTC), gas used 26,555,662 of 55,000,000; live at 08:52:56 UTC |
+| Source commit | `3c618ff7990c492cc9a36b7318da5a579a982ad6` |
+| Deployer | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6` |
+| Storage (`vm/qstorage`) | permitcheck 13,617 bytes (deposit 1,361,700 ugnot), Bureau v2 183,622 bytes (18,362,200 ugnot), Grass Club v2 16,661 bytes (1,666,100 ugnot): exactly the local rehearsal's figures |
+| Cost | 21.98 GNOT: upload fees of 0.035, 0.5 and 0.055 GNOT, and storage deposits of 21.39 GNOT taken when each package was enabled; balance 87.464 → 65.484 GNOT |
+| Public Bureau v2 page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2> |
+| Public Grass Club v2 page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2> |
+| Public permitcheck page | <https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck> |
+| Smoke test, pool seeding, timed run | not run yet |
+
+Checked after the deployment, on 2026-12-06 between 09:55 and 10:00 UTC:
+
+- heights, gas wanted and gas used re-read from the Onyx RPC (`/tx?hash=`),
+  none with an error;
+- `vm/qpkgmeta_json` reports `"status":"live"` for all three packages, creator
+  the deployer;
+- every file on chain (`vm/qfile`) is identical to the repository at
+  `3c618ff`: 3 files for permitcheck, 20 for Bureau v2 and 3 for Grass Club
+  v2, tests included. The chain adds an `[addpkg]` section (creator, height,
+  `max_deposit` 100 GNOT) to each `gnomod.toml`;
+- `vm/qrender` of the Bureau v2 home shows "Now serving notice #000000" (no
+  transaction yet) and the Start here box; the Grass Club v2 home renders;
+  `:permit/exit` shows "Opens at 2026-12-18 01:00 UTC";
+- the web pages for Bureau v2, `:laws/grass`, Grass Club v2 and permitcheck
+  answer HTTP 200.
+
+Before the deployment, the same scripts ran on local chains built from the
+pin: see the v2 rows of [`test-results.md`](test-results.md).
+
+## v1 (2026-11-29)
+
 **Status: deployed to Onyx (`onyx-1`) on 2026-11-29.** Both packages were
 uploaded from commit `f3f94f3`, enabled by Onyx's approval service within a
 few minutes, and render on the public web. The deploy script's own record is
@@ -61,6 +108,8 @@ Target network, as checked on 2026-11-26 (rules re-checked 2026-11-26 14:15 UTC)
 | MsgRun | `params/vm:p:run_submitters` lists one address, so other wallets cannot send MsgRun |
 | CLA | `r/sys/cla`: "CLA enforcement is currently DISABLED" |
 | Web | <https://onyx.testnets.gno.land> (`latest.testnets.gno.land` redirects there) |
+
+## Deploying again
 
 To deploy again (for example after a testnet reset), follow
 [`docs/deployment.md`](../docs/deployment.md). The deploy script writes

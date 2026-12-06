@@ -20,7 +20,7 @@ One wallet, three signatures. You need [Adena](https://adena.app) on
 
 | | |
 |---|---|
-| Play v2 (solo, one wallet) | **Link: fill after deploy.** v2 is built and tested but not deployed yet. |
+| Play v2 (solo, one wallet) | [Bureau v2 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start) · [Grass Club v2](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
 | Play v1 (live now, needs a friend as witness) | [Bureau v1 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1) · [Grass Club v1](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1) |
 | Read-only browse | [bureau404.up.railway.app](https://bureau404.up.railway.app): a pre-seeded v1 game on a private dev chain that resets on redeploy |
 
@@ -43,7 +43,7 @@ Every claim, step and expected output: [`JUDGES.md`](JUDGES.md).
   including every `ERROR:` path checked against a full state dump.
 - **3 transactions, 1 wallet** from first rejection to `WELCOME`. In the
   local rehearsal they used 44,870,293 gas and 5,251 bytes of storage
-  (0.53 GNOT of deposit); on Onyx: fill after deploy.
+  (0.53 GNOT of deposit); on Onyx: fill after the timed run.
 - **0 admin keys.** No function approves anyone by hand, changes a rule or
   takes the actor's address as an argument. New departments open on dates
   fixed in the source.
@@ -78,8 +78,9 @@ backend, indexer, database, oracle, token or AI.
 
 ## Honest limitations
 
-- **v2 is not deployed yet.** Until it is, the live game is v1 (fixed
-  answers, a friend as witness).
+- **v2 went live on Onyx on 2026-12-06; the smoke test, pool seeding and
+  timed run there have not been run yet.** Until the Witness Pool is seeded,
+  solo play has no offer to use.
 - **Anyone can compute anyone's answers.** The salt, addresses and heights
   are public, so a script can solve any file. That is the design: the game is
   solvable from the source alone. What it prevents is copying: your answers
@@ -100,9 +101,9 @@ backend, indexer, database, oracle, token or AI.
 |---|---|---|
 | Bureau v1 | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1` | Live on Onyx since 2026-11-29 ([evidence](evidence/testnet-deployment.md)). Immutable. |
 | Grass Club v1 | `.../grassclub/v1` | Live on Onyx |
-| Bureau v2 | `.../bureau404/v2` (`gno/bureau2`) | Not deployed yet |
-| permitcheck | `gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck` (`gno/permitcheck`) | Not deployed yet |
-| Grass Club v2 | `.../grassclub/v2` (`gno/grassclub2`) | Not deployed yet |
+| Bureau v2 | `.../bureau404/v2` (`gno/bureau2`) | Live on Onyx since 2026-12-06 ([evidence](evidence/testnet-deployment.md)). Immutable. |
+| permitcheck | `gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck` (`gno/permitcheck`) | Live on Onyx since 2026-12-06 |
+| Grass Club v2 | `.../grassclub/v2` (`gno/grassclub2`) | Live on Onyx since 2026-12-06 |
 
 Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs.
 

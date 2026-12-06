@@ -15,7 +15,8 @@ Onyx testnet version), Go 1.25.9, Ubuntu 26.04 under WSL2 (aarch64).
 | v2 rehearsal under Onyx's rules (inert policy, approver, restricted MsgRun) | `scripts/rehearse-onyx.sh` | 3 packages parked, enabled by the approver and live; the deploy script stopped, resumed and skipped as expected; smoke 64 of 64 (MsgRun skipped); seeding 24 of 24; timed run 5 of 5 | [`rehearsal-onyx-v2.md`](rehearsal-onyx-v2.md), [`rehearsal-onyx-smoke-v2.md`](rehearsal-onyx-smoke-v2.md), [`rehearsal-onyx-seed-v2.md`](rehearsal-onyx-seed-v2.md), [`rehearsal-onyx-timed-run-v2.md`](rehearsal-onyx-timed-run-v2.md) |
 | v1 deployment rehearsal | `VERSION=1 scripts/rehearse-deploy.sh` | both packages deployed and served; 43 of 43 checks passed (2026-11) | [`rehearsal-deploy.md`](rehearsal-deploy.md), [`rehearsal-smoke.md`](rehearsal-smoke.md) |
 | Testnet, v1 | `scripts/deploy-testnet.sh`, `scripts/smoke-test.sh` | deployed 2026-11-29; smoke test 32 of 41 and 19 of 21 (failures traced to refused passwords) | [`testnet-deployment.md`](testnet-deployment.md) |
-| Testnet, v2 | `deploy-testnet.sh`, `smoke-test.sh`, `seed-pool.sh`, `timed-run.sh` | **not run yet** | fill after deploy |
+| Testnet, v2 | `deploy-testnet.sh` | deployed 2026-12-06 from `3c618ff`: 3 packages live, every file on chain identical to the repository | [`testnet-deployment.md`](testnet-deployment.md), [`deploy-onyx-1-20261206T083213Z.md`](deploy-onyx-1-20261206T083213Z.md) |
+| Testnet, v2 | `smoke-test.sh`, `seed-pool.sh`, `timed-run.sh` | **not run yet** | fill after the runs |
 
 ## v2 test matrix (DESIGN_V2 section 8)
 

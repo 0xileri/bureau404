@@ -2,11 +2,12 @@
 
 All numbers below were **measured**, not estimated, on a local single-node chain
 (`gnodev`, chain ID `dev`) built from the same commit the Onyx testnet runs
-(Gno `v1.8.0-rc.1`, commit `fc79041f4`). They are the `GAS USED` and
-`STORAGE DELTA` fields of real transaction receipts. Testnet values for the
-same code path should be the same or very close, because gas is
-deterministic for the same code and state; they will be recorded in
-`testnet-deployment.md` after deployment.
+(Gno `v1.8.0-rc.1`, commit `fc79041f4`), unless marked "On Onyx itself".
+They are the `GAS USED` and `STORAGE DELTA` fields of real transaction
+receipts. Testnet values for the same code path should be the same or very
+close, because gas is deterministic for the same code and state; the Onyx
+deployments of v1 and v2 confirmed this (storage identical, upload gas about
+11,000 above), and are recorded in `testnet-deployment.md`.
 
 Sources: [`rehearsal-deploy.md`](rehearsal-deploy.md) (deployment through
 `scripts/deploy-testnet.sh`) and [`rehearsal-smoke.md`](rehearsal-smoke.md)
@@ -137,6 +138,13 @@ and the player 0.33 GNOT. The smoke test passed 64 of 64 checks (its three
 MsgRun steps skipped, as on Onyx), seeding 24 of 24, and the timed run 5 of
 5 in 14.602 s of wall time with scripted signing, using 44,049,552 gas and
 5,235 bytes.
+
+On Onyx itself (2026-12-06, [`testnet-deployment.md`](testnet-deployment.md)):
+upload gas 20,400,897 (permitcheck), 317,481,299 (Bureau v2) and 26,555,662
+(Grass Club v2), between 10,668 and 11,801 gas above the rehearsal; storage
+13,617, 183,622 and 16,661 bytes (`vm/qstorage`), exactly the rehearsal's,
+for deposits of 21.39 GNOT. With 0.59 GNOT of upload fees the deployment cost
+the deployer 21.98 GNOT. Player actions on Onyx: not run yet.
 
 ### Player actions (v2)
 

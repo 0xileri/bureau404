@@ -8,9 +8,10 @@ The working example is the Grass Club v2, `gno/grassclub2/club.gno`, which
 uses the `permitcheck` package. The original v1 club,
 `gno/grassclub/club.gno`, calls `HasPermit` directly.
 
-`<ns>` is the deployer's namespace. Until v2 is deployed, the v2 paths below
-do not exist on any chain (deployment: **fill after deploy**). The v1 paths
-are live on Onyx.
+`<ns>` is the deployer's namespace. On Onyx (`onyx-1`) it is
+`g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`, and the v1 and v2 paths below are
+all live there (v2 since 2026-12-06,
+[`evidence/testnet-deployment.md`](../evidence/testnet-deployment.md)).
 
 ## In 10 lines
 
@@ -124,7 +125,7 @@ the list below and to the `:help` page of the next Bureau release.
 | Realm | Checks | Author |
 |---|---|---|
 | Grass Club v1, `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1` | v1 Permit to Touch Grass | Bureau 404 (our own example) |
-| Grass Club v2, `gno.land/r/<ns>/grassclub/v2` (fill after deploy) | v2 Permit to Touch Grass, via `permitcheck` | Bureau 404 (our own example) |
+| Grass Club v2, `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2` | v2 Permit to Touch Grass, via `permitcheck` | Bureau 404 (our own example) |
 
 The Grass Clubs were written by the same team as the Bureau. They demonstrate
 the integration; they are not evidence of independent adoption.

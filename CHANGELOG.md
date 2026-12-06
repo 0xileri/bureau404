@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2026-12-05): Bureau 404 v2 (DESIGN_V2), not deployed
+## Unreleased (2026-12-05): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
 
 Deployed packages are immutable, so v2 is a new set of packages:
 `gno.land/r/<ns>/bureau404/v2` (`gno/bureau2`, policy `V2`),
@@ -84,6 +84,17 @@ follow `DESIGN_V2.md`.
   without test files.
 - One player, three transactions (Apply, Appeal with `POOL`, EnterClub):
   44,870,293 gas and 5,251 bytes against a seeded pool.
+
+### Deployed
+
+- 2026-12-06: permitcheck, Bureau v2 and Grass Club v2 are live on Onyx
+  (`onyx-1`) from commit `3c618ff`, tests included: uploads at heights
+  1,662,177, 1,662,304 and 1,662,497, each enabled by the approval service
+  about 35 seconds after its block. Upload gas 20,400,897, 317,481,299 and
+  26,555,662; storage exactly as measured locally (213,900 bytes). They cost
+  the deployer 21.98 GNOT. Every file on chain is identical to the
+  repository. Details in `evidence/testnet-deployment.md`. The smoke test,
+  pool seeding and timed run on Onyx have not been run yet.
 
 ## Unreleased (2026-11-27): testnet preparation
 
