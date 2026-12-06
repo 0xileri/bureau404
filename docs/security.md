@@ -86,8 +86,11 @@ state.
 - **Storage deposit.** Every recorded act locks a storage deposit from the
   signer (measured in `evidence/gas-results.md`). It is a chain mechanism,
   not a Bureau fee.
-- **Wallet UX not tested with Adena.** gnoweb forms and transaction links
-  were checked on the pinned gnoweb; signing through Adena has not been
-  tested by the authors. `gnokey` signing is tested.
+- **Adena tested with one wallet only.** One person signed `Apply`, `Appeal`
+  and `EnterClub` with Adena on Onyx
+  ([run](../evidence/adena-run-onyx-1-20261206.md)). Adena's result screen
+  does not show the contract's reply, so an `ERROR:*` or `REJECTED:*` looks
+  like a success there: players must read the result on the Bureau's pages or
+  the website. `gnokey` signing is tested.
 - **The grass season follows block time in UTC.** Winter is December,
   January and February (Definition D-5), whatever the player's hemisphere.

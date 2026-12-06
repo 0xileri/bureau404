@@ -23,6 +23,10 @@ pay-it-forward ending.
    2. `https://onyx.testnets.gno.land/r/<ns>/bureau404/v2:laws/grass`
    3. `https://onyx.testnets.gno.land/r/<ns>/grassclub/v2`
 
+Adena's result screen does not show the contract's reply. After each signature,
+show it on the `:citizen/<address>` page, or record the website
+(<https://0xileri.github.io/bureau404/>), which shows it.
+
 The answers depend on the block height of your `Apply`, so they can only be
 worked out on camera, after step one. That is the point of the video.
 

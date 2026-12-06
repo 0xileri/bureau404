@@ -114,11 +114,11 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
   themselves, and the pool makes solo play easy on purpose. Nothing of value
   depends on it.
 - **No demo video yet.** Script: [`docs/demo-script.md`](docs/demo-script.md).
-- **Adena signing is only partly tested.** One `Apply` was signed with Adena
-  from the gnoweb page on Onyx on 2026-12-06 (notice #000022). `Appeal` and
-  `EnterClub` have not been signed with it yet. The website's signing has only
-  been tested against a stand-in for Adena. `gnokey` signing is tested on
-  local chains and on Onyx, for v1 and v2.
+- **Adena is tested with one wallet only.** One person signed `Apply`,
+  `Appeal` and `EnterClub` with it on Onyx on 2026-12-06
+  ([run](evidence/adena-run-onyx-1-20261206.md)). Other wallets, versions and
+  browsers are untested. `gnokey` signing is tested on local chains and on
+  Onyx, for v1 and v2.
 - **Onyx restricts MsgRun** to one address, so testnet players use calls.
 - The Grass Club is our own integration example, not outside adoption.
 

@@ -69,7 +69,7 @@ repository.
 **Known limits:** the Witness Pool can run dry (15 offers per open permit
 were seeded on 2026-12-06, and each solo approval uses one); anyone can
 compute anyone's answers from public data, which is the design; addresses are
-not people; the authors have not tested signing with Adena; the Grass Club is
+not people; signing with Adena is tested with one wallet only; the Grass Club is
 our own example, not outside adoption. The full list is in the
 [README](../README.md#honest-limitations).
 

@@ -29,7 +29,12 @@ paths are `gno.land/r/<ns>/bureau404/v2`, `gno.land/r/<ns>/grassclub/v2` and
    `https://rpc.onyx.testnets.gno.land:443`), and get test GNOT at
    <https://faucet.gno.land>.
 2. Open [`bureau404/v2:start`](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start)
-   and follow the three links.
+   and follow the three links. Or play the same steps on the website:
+   <https://0xileri.github.io/bureau404/>.
+
+Adena's own result screen says only whether the transaction succeeded, not
+what the contract answered. Read the answer on your `:citizen/<address>` page
+(the website shows it for you).
 
 What you should see (the flow of `DESIGN_V2.md` section 6.1):
 
@@ -67,6 +72,7 @@ fixed test address is in [`docs/lawbook.md`](docs/lawbook.md).
 | 13 | A new department opens without an admin | open `:permit/exit` before and after 2026-12-18 01:00 UTC | countdown, then open | before: on 2026-12-06 the Onyx page shows "Opens at 2026-12-18 01:00 UTC"; after: fill after 2026-12-18; locally `TestWeeklyNotYetOpen` |
 | 14 | Timed live run | `scripts/timed-run.sh` (one fresh wallet, three transactions) | wall time from the first signature to `WELCOME` | Onyx, 2026-12-06: **28.459 s**, typing the password at each signature (Apply 8.456 s, solving 3.132 s, Appeal 10.280 s, EnterClub 6.591 s); txs `kJ2rUdIL6nhF2ktIgBtQWaDBchfoG/KCYB10l1F1wUg=`, `eNHSiLLiIFmBxt9gRdMwYHHyHl8pme7fF1SHDfyERb8=` (`APPROVED:B404-V2-GRASS-3`), `kRfeNPykOATSaAAxdWyQvrTkDIFDFIN6rCLNHwCtOS0=` (`WELCOME`), heights 1,668,177 to 1,668,183 ([`evidence/timed-run-onyx-1-20261206T144145Z.md`](evidence/timed-run-onyx-1-20261206T144145Z.md)). Local rehearsals, scripted signing: 1.968 s on gnodev ([`evidence/rehearsal-timed-run-v2.md`](evidence/rehearsal-timed-run-v2.md)), 14.602 s on a gnoland node with Onyx's rules ([`evidence/rehearsal-onyx-timed-run-v2.md`](evidence/rehearsal-onyx-timed-run-v2.md)) |
 | 15 | Cost per player | [`evidence/gas-results.md`](evidence/gas-results.md) | Onyx: 44,227,520 gas and 5,266 bytes (0.5266 GNOT of deposit) plus 3 fees of 0.05 GNOT: the player spent 0.6766 GNOT | Local: the three transactions used 44,870,293 gas and added 5,251 bytes (0.53 GNOT of deposit at 100 ugnot/byte), plus the fee offered per transaction |
+| 16 | Playable with a browser wallet | play the three steps with Adena | `REJECTED:...`, `APPROVED:...`, `WELCOME` | Onyx, 2026-12-06: `U2df6Mf1H1qbv0sVwE4zhsrnCZeku6U86Z6PejuzGGI=` (height 1,674,908), `nx+xI307yynICwTZyjvE27rDDG2W4UujYKaXBOevSH0=` (`APPROVED:B404-V2-GRASS-4`, 1,675,240), `NLq9Ucz8+lcNffpH/fyhtEHX8f+zJaSE5scSePDbYI0=` (`WELCOME`, 1,675,244) ([`evidence/adena-run-onyx-1-20261206.md`](evidence/adena-run-onyx-1-20261206.md)) |
 
 ## Claims: v1, live on Onyx
 
