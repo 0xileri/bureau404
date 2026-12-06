@@ -95,6 +95,9 @@ follow `DESIGN_V2.md`.
   links, deployment transactions and checklist. The README now says that a
   script worked out the answers in the timed run, and that `gnokey` signing on
   Onyx is tested for v2 too.
+- `scripts/seed-pool.sh` and `scripts/timed-run.sh` were committed without the
+  executable bit, so `rehearse-deploy.sh` failed in CI ("Permission denied").
+  Runs from a Windows drive in WSL ignore that bit and did not show it.
 
 ### Deployed
 
