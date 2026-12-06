@@ -119,9 +119,8 @@ Submissions close 2026-12-18 01:00 UTC. Plan to submit by 2026-12-16.
       reset, redeploy and refresh the evidence.
 - [ ] The `grass` Witness Pool still has offers (`bureau404/v2:pool`); top it
       up with `OfferPoolWitness` if it is low.
-- [ ] Video recorded from the live v2 realms on Onyx, not a local chain
-      ([`docs/demo-script.md`](demo-script.md)), and its link added above and
-      in the README.
+- [ ] Video recorded from the live v2 realms on Onyx, not a local chain, and
+      its link added above and in the README.
 - [ ] GIF added to the README.
 - [ ] Release tag pushed and its link added above.
 - [ ] Every link above opened in a private window.

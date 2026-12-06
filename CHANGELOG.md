@@ -60,7 +60,7 @@ follow `DESIGN_V2.md`.
   `TestLawbookWalkthrough`), `docs/integration.md` (10-line snippet,
   `permitcheck` API, The Opinion Column idea, realms that recognise Bureau
   papers), `docs/security.md` (v2 threats), `JUDGES.md` from the design's
-  skeleton, README rewrite, `docs/demo-script.md` for the 6.1 flow.
+  skeleton, README rewrite.
 - **Website** (`web/`): a static front page in black, ash and white, with a
   logo (the 0 of 404 as an official seal with a gap, and a dot leaving through
   it). It explains the game in three steps and lets a player apply, appeal,
@@ -79,6 +79,7 @@ follow `DESIGN_V2.md`.
 
 ### Changed
 
+- `docs/demo-script.md` is no longer part of the repository.
 - `PreviewAppeal` no longer judges answers: it runs the shared `precheck` and
   returns `READY_TO_FILE appeals_left_after=<n>` or the `ERROR`. The AGENTS.md
   invariant now says so.

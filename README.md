@@ -113,7 +113,7 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
 - **Addresses are not people.** One person with two wallets can witness for
   themselves, and the pool makes solo play easy on purpose. Nothing of value
   depends on it.
-- **No demo video yet.** Script: [`docs/demo-script.md`](docs/demo-script.md).
+- **No demo video yet.**
 - **Adena is tested with one wallet only.** One person signed `Apply`,
   `Appeal` and `EnterClub` with it on Onyx on 2026-12-06
   ([run](evidence/adena-run-onyx-1-20261206.md)). Other wallets, versions and
@@ -144,7 +144,6 @@ Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs.
   [`docs/security.md`](docs/security.md): design, state layout, review.
 - [`docs/deployment.md`](docs/deployment.md): deploy, smoke-test, seed and
   time a run.
-- [`docs/demo-script.md`](docs/demo-script.md): the 75-second video.
 - [`evidence/`](evidence/): test logs, end-to-end reports, gas, deployments.
 - [`CHANGELOG.md`](CHANGELOG.md).
 
