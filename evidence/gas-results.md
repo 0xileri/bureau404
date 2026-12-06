@@ -144,7 +144,18 @@ upload gas 20,400,897 (permitcheck), 317,481,299 (Bureau v2) and 26,555,662
 (Grass Club v2), between 10,668 and 11,801 gas above the rehearsal; storage
 13,617, 183,622 and 16,661 bytes (`vm/qstorage`), exactly the rehearsal's,
 for deposits of 21.39 GNOT. With 0.59 GNOT of upload fees the deployment cost
-the deployer 21.98 GNOT. Player actions on Onyx: not run yet.
+the deployer 21.98 GNOT.
+
+Player actions on Onyx, from the smoke test of 2026-12-06
+([`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md),
+nearly empty state, pools of at most 2 offers): first `Apply` 10,262,334 gas
+and 13,317 bytes (the first record of the realm), later ones 11,246,230 to
+11,339,759 gas and about 2,700 bytes; wrong appeals 12.8M to 13.5M gas and
+180 to 221 bytes; approvals with `POOL` 15,943,141 and 17,142,800 gas;
+`EnterClub` with a permit 10,011,871 gas and 11,148 bytes (the club's first
+member), 10,892,617 gas and 622 bytes (the second); `ERROR:` results 5.7M to
+7.4M gas and 0 bytes. 24 transactions used 251,873,684 gas and added 43,544
+bytes net. The timed run with a fresh wallet on Onyx: not run yet.
 
 ### Player actions (v2)
 

@@ -93,8 +93,13 @@ follow `DESIGN_V2.md`.
   about 35 seconds after its block. Upload gas 20,400,897, 317,481,299 and
   26,555,662; storage exactly as measured locally (213,900 bytes). They cost
   the deployer 21.98 GNOT. Every file on chain is identical to the
-  repository. Details in `evidence/testnet-deployment.md`. The smoke test,
-  pool seeding and timed run on Onyx have not been run yet.
+  repository. Details in `evidence/testnet-deployment.md`.
+- 2026-12-06: the three-wallet smoke test passed all 64 checks on Onyx
+  (`evidence/smoke-v2-onyx-1-20261206T135844Z.md`): 24 transactions at
+  heights 1,667,495 to 1,667,648, 251,873,684 gas, every hash re-read from
+  the RPC. Charlie signed with a new key, `b404-charlie2`, because the
+  password of `b404-charlie` is lost. Pool seeding and the timed run on Onyx
+  have not been run yet.
 
 ## Unreleased (2026-11-27): testnet preparation
 

@@ -2,8 +2,9 @@
 
 ## v2 (2026-12-06)
 
-**Status: deployed to Onyx (`onyx-1`) on 2026-12-06; smoke test, pool seeding
-and the timed run not run yet.** The three v2 packages were uploaded from
+**Status: deployed to Onyx (`onyx-1`) on 2026-12-06; the three-wallet smoke
+test passed all 64 checks the same day; pool seeding and the timed run not
+run yet.** The three v2 packages were uploaded from
 commit `3c618ff`, tests included, one after the other. Onyx parked each upload
 (policy `inert`) and its approval service enabled each one about 35 seconds
 after the upload's block. The deploy script's own record is
@@ -24,7 +25,8 @@ after the upload's block. The deploy script's own record is
 | Public Bureau v2 page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2> |
 | Public Grass Club v2 page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2> |
 | Public permitcheck page | <https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck> |
-| Smoke test, pool seeding, timed run | not run yet |
+| Smoke test | [`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md): all 64 checks passed, 24 signed transactions at heights 1,667,495 to 1,667,648 (13:58 to 14:10 UTC), 251,873,684 gas in total; the three MsgRun steps skipped (Onyx's `run_submitters` lists one other address). Signers: Alice `b404-deployer`, Bob `b404-bob`, Charlie `b404-charlie2` (`g1uw077e0vsn3mdwkcmewutavxdw5c34es3226uh`, a new key funded with 5 GNOT from the deployer because the password of `b404-charlie` is lost) |
+| Pool seeding, timed run | not run yet |
 
 Checked after the deployment, on 2026-12-06 between 09:55 and 10:00 UTC:
 
@@ -41,6 +43,15 @@ Checked after the deployment, on 2026-12-06 between 09:55 and 10:00 UTC:
   `:permit/exit` shows "Opens at 2026-12-18 01:00 UTC";
 - the web pages for Bureau v2, `:laws/grass`, Grass Club v2 and permitcheck
   answer HTTP 200.
+
+Checked after the smoke test, on 2026-12-06 around 14:11 UTC: every one of
+its 24 transaction hashes, re-read from the RPC (`/tx?hash=`), has the height
+and gas used the report shows and no error. The balances reconcile to the
+ugnot: 24 fees of 50,000 ugnot and 43,544 bytes of net storage at 100 ugnot
+per byte make 5,554,400 ugnot, exactly what the three signers spent (Alice
+4,145,400, Bob 728,200, Charlie 680,800). Bob's `RevokePoolWitness` (-5,444
+bytes) refunded 544,400 ugnot of deposit to Bob, the signer who freed the
+storage.
 
 Before the deployment, the same scripts ran on local chains built from the
 pin: see the v2 rows of [`test-results.md`](test-results.md).
