@@ -50,8 +50,10 @@ done
 log "gnoweb is up on port $PORT"
 
 if [ "${SEED:-1}" = "1" ]; then
+	# The demo loads the v1 pair above, so it replays the v1 scenario
+	# (smoke-test.sh defaults to v2).
 	(
-		if REMOTE="$RPC_LISTEN" CHAINID="$CHAIN_ID" KEYHOME="$KEYHOME" LOCAL_PASSWORD="$PW" \
+		if VERSION=1 REMOTE="$RPC_LISTEN" CHAINID="$CHAIN_ID" KEYHOME="$KEYHOME" LOCAL_PASSWORD="$PW" \
 			ALICE=alice BOB=bob CHARLIE=charlie REPORT="$KEYHOME/seed-report.md" \
 			"$APP_DIR/scripts/smoke-test.sh" >"$KEYHOME/seed.log" 2>&1; then
 			log "seeded the demo with the smoke scenario ($(tail -1 "$KEYHOME/seed.log"))"

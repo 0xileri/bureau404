@@ -85,6 +85,13 @@ follow `DESIGN_V2.md`.
 - One player, three transactions (Apply, Appeal with `POOL`, EnterClub):
   44,870,293 gas and 5,251 bytes against a seeded pool.
 
+### Fixed
+
+- The hosted demo (`deploy/demo/entrypoint.sh`) loads the v1 pair but called
+  `smoke-test.sh` without `VERSION`, which now defaults to v2, so its seeding
+  would have failed. It now passes `VERSION=1`; run locally, it seeded with
+  all 43 checks.
+
 ### Deployed
 
 - 2026-12-06: permitcheck, Bureau v2 and Grass Club v2 are live on Onyx
