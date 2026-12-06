@@ -30,7 +30,7 @@ paths are `gno.land/r/<ns>/bureau404/v2`, `gno.land/r/<ns>/grassclub/v2` and
    <https://faucet.gno.land>.
 2. Open [`bureau404/v2:start`](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start)
    and follow the three links. Or play the same steps on the website:
-   <https://0xileri.github.io/bureau404/>.
+   <https://playbureau404.up.railway.app>.
 
 Adena's own result screen says only whether the transaction succeeded, not
 what the contract answered. Read the answer on your `:citizen/<address>` page
