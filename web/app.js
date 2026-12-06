@@ -60,7 +60,7 @@ const ADVICE = {
   WRONG_FORM: "That is not your form. Check which list applies today, then find the row for your 1st digit.",
   SUPERSEDED_FORM: "So close. That form was right until a later rule replaced it. Look for another rule about forms.",
   WRONG_DECLARATION: "Your form was right, but the place was not. Check the row for your 2nd digit.",
-  BORROWED_PAPERWORK: "Those answers belong to another citizen. Use your own case number.",
+  BORROWED_PAPERWORK: "That form belongs to a citizen with another case number. Check which list applies today, then find the row for your own 1st digit.",
 };
 
 const ERRORS = {

@@ -74,6 +74,8 @@ follow `DESIGN_V2.md`.
   `Apply`, `Appeal` and `EnterClub` with Adena, ending in `WELCOME`. The docs
   no longer say Adena is untested, and they say where to read the contract's
   reply, which Adena's result screen does not show.
+- The website's advice for `BORROWED_PAPERWORK`, the reply to a form from the
+  wrong row, now says what to check.
 
 ### Changed
 
