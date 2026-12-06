@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/brand/logo-white.svg">
+  <img src="web/brand/logo-black.svg" alt="Bureau 404" height="64">
+</picture>
+
 # Bureau 404
 
 **Permission denied. Find the loophole.** Bureau 404 is an on-chain
@@ -78,6 +83,19 @@ Everything is on chain: the rules, every notice, consent and credential, and
 the pages themselves (gnoweb renders the realm's Markdown). There is no
 backend, indexer, database, oracle, token or AI.
 
+## The website
+
+[`web/`](web/) is a simple front page for the first permit. It is plain HTML,
+CSS and JavaScript, with no build step, dependencies or server of its own. It
+reads the official laws, the lists, the notices and the numbers from the v2
+realm on Onyx, adds a short summary of each law in plain words, and asks Adena
+to sign. It never works out or preselects an answer: only the contract judges.
+It is not hosted yet. To open it:
+
+```sh
+python3 -m http.server 4404 --directory web    # then http://localhost:4404
+```
+
 ## Honest limitations
 
 - **The Witness Pool can run dry.** It was seeded with 15 offers for each
@@ -92,9 +110,11 @@ backend, indexer, database, oracle, token or AI.
   themselves, and the pool makes solo play easy on purpose. Nothing of value
   depends on it.
 - **No demo video yet.** Script: [`docs/demo-script.md`](docs/demo-script.md).
-- **Adena signing has not been tested by the authors.** The gnoweb forms and
-  transaction links were checked; `gnokey` signing is tested on local chains
-  and on Onyx, for v1 and v2.
+- **Adena signing is only partly tested.** One `Apply` was signed with Adena
+  from the gnoweb page on Onyx on 2026-12-06 (notice #000022). `Appeal` and
+  `EnterClub` have not been signed with it yet. The website's signing has only
+  been tested against a stand-in for Adena. `gnokey` signing is tested on
+  local chains and on Onyx, for v1 and v2.
 - **Onyx restricts MsgRun** to one address, so testnet players use calls.
 - The Grass Club is our own integration example, not outside adoption.
 

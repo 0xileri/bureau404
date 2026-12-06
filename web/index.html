@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bureau 404: Permission denied. Find the loophole.</title>
+  <meta name="description" content="A game about beating a bureaucracy. Apply for a permit, get rejected, find the loophole in the rules, and win your appeal. Runs on the gno.land test network.">
+  <meta name="theme-color" content="#0b0b0b">
+  <meta property="og:title" content="Bureau 404">
+  <meta property="og:description" content="Permission denied. Find the loophole.">
+  <meta http-equiv="Content-Security-Policy" content="connect-src 'self' https://rpc.onyx.testnets.gno.land; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <symbol id="mark" viewBox="0 0 100 100">
+    <path d="M80.02 34.04A34 34 0 1 1 65.96 19.98" fill="none" stroke="currentColor" stroke-width="15"/>
+    <circle cx="83" cy="17" r="7.5" fill="currentColor"/>
+  </symbol>
+  <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="4" result="n"/>
+    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -5 3.6" result="holes"/>
+    <feComposite in="SourceGraphic" in2="holes" operator="in"/>
+  </filter>
+</svg>
+
+<a class="skip" href="#play">Skip to the game</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#home" aria-label="Bureau 404, home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg><span>Bureau 404</span>
+    </a>
+    <nav aria-label="Main">
+      <a href="#how">How it works</a>
+      <a href="#permits">Permits</a>
+      <a href="#register">Register</a>
+      <a href="#questions">Questions</a>
+    </nav>
+    <button class="btn btn-small btn-white" id="connect" type="button">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="home">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <h1><span>Permission denied.</span> <span>Find the loophole.</span></h1>
+        <p class="lead">Bureau 404 is a game. You ask for permission to touch grass. The Bureau says no. You win by finding the gap in its rules.</p>
+        <div class="actions">
+          <a class="btn btn-white" href="#play">Start playing</a>
+          <a class="btn btn-line" href="#how">See how it works</a>
+        </div>
+        <p class="fine">Free to play. It runs on a test network, so the coins have no value.</p>
+      </div>
+      <figure class="letter-wrap" aria-live="polite">
+        <div class="letter" id="letter">
+          <div class="letter-head">
+            <svg aria-hidden="true"><use href="#mark"/></svg>
+            <strong>Bureau 404</strong>
+            <span class="mono" id="letter-number">Notice</span>
+          </div>
+          <dl class="letter-fields">
+            <div><dt>To</dt><dd class="mono" id="letter-to">Citizen</dd></div>
+            <div><dt>Subject</dt><dd id="letter-subject">Your application</dd></div>
+          </dl>
+          <p id="letter-body">Dear citizen, we have received your application, read it with care, and rejected it.</p>
+          <p class="letter-sign">The Bureau</p>
+          <span class="stamp" id="letter-stamp">Rejected</span>
+        </div>
+        <figcaption id="letter-caption">A typical letter from the Bureau</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="how" id="how">
+    <div class="wrap">
+      <h2>Three steps to a permit</h2>
+      <ol class="steps">
+        <li>
+          <h3>Apply</h3>
+          <p>Ask for a Permit to Touch Grass. You will be rejected, because everyone is. Your rejection letter comes with a case number.</p>
+        </li>
+        <li>
+          <h3>Find the loophole</h3>
+          <p>The rules turn your case number into two answers: a form and a place. Two of the rules disagree. Work out which one wins.</p>
+        </li>
+        <li>
+          <h3>Appeal</h3>
+          <p>Send your two answers. If they are right, the contract approves you by itself. Nobody can refuse you, and nobody can do you a favour.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="play" id="play">
+    <div class="wrap">
+      <div class="play-head">
+        <h2>Permit to Touch Grass</h2>
+        <ol class="progress" id="progress" aria-label="Your progress">
+          <li data-step="1">Apply</li>
+          <li data-step="2">Appeal</li>
+          <li data-step="3">Enter the club</li>
+        </ol>
+      </div>
+      <div class="desk" id="desk" aria-live="polite"></div>
+      <noscript><p class="desk">This game needs JavaScript. You can also play on <a href="https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start">gno.land</a>.</p></noscript>
+    </div>
+  </section>
+
+  <section class="permits" id="permits">
+    <div class="wrap">
+      <h2>Six permits, six tricks</h2>
+      <p class="section-lead">Start with grass. The others hide their loopholes better, and you play them on the contract's own pages.</p>
+      <ul class="permit-list" id="permit-list"><li class="quiet">Loading the departments…</li></ul>
+    </div>
+  </section>
+
+  <section class="register" id="register">
+    <div class="wrap">
+      <h2>The public register</h2>
+      <p class="section-lead">Every decision is recorded on the network, for anyone to check.</p>
+      <dl class="counts" id="counts">
+        <div><dt>Citizens</dt><dd data-count="citizens">-</dd></div>
+        <div><dt>Rejections</dt><dd data-count="rejections">-</dd></div>
+        <div><dt>Approvals</dt><dd data-count="approvals">-</dd></div>
+      </dl>
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Latest decisions">
+        <table>
+          <thead><tr><th>Notice</th><th>Citizen</th><th>Permit</th><th>Decision</th><th>Why</th></tr></thead>
+          <tbody id="notices"><tr><td colspan="5" class="quiet">Loading the latest decisions…</td></tr></tbody>
+        </table>
+      </div>
+      <p><a class="link" id="archive-link" href="https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:archive">See every notice</a></p>
+    </div>
+  </section>
+
+  <section class="questions" id="questions">
+    <div class="wrap narrow">
+      <h2>Questions</h2>
+      <details><summary>Is this a real government?</summary><p>No. Bureau 404 is satire. It is not a government, an identity service or an official gno.land product, and its permits give you no rights.</p></details>
+      <details><summary>Does it cost anything?</summary><p>No. You need a little test GNOT, which is free from the <a href="https://faucet.gno.land">gno.land faucet</a> and has no value.</p></details>
+      <details><summary>What do I need to play?</summary><p>A computer with the <a href="https://adena.app">Adena</a> wallet in your browser, set to the Onyx test network. Adena shows you each action and you approve it. This site never sees your keys.</p></details>
+      <details><summary>Can I copy a friend's answers?</summary><p>No. Your answers come from your own case number. If you send someone else's, the Bureau rejects you for borrowed paperwork.</p></details>
+      <details><summary>Why is it on a blockchain?</summary><p>The rules are public code that nobody can change, including us. There is no admin who can approve a friend, block a stranger or lose your file. You can read <a href="https://github.com/0xileri/bureau404">all of the code</a>.</p></details>
+      <details><summary>What can I do with a permit?</summary><p>Other apps on gno.land can check it. The Grass Club is the first: it only lets you in if the Bureau says you may touch grass.</p></details>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <img src="brand/logo-white.svg" alt="Bureau 404" width="150" height="60">
+    <p>Satire, for entertainment only. Bureau 404 is not a real government, identity authority or official gno.land product. Permits confer no rights.</p>
+    <nav aria-label="More">
+      <a href="https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2">The contract</a>
+      <a href="https://github.com/0xileri/bureau404">Source code</a>
+      <a href="https://github.com/0xileri/bureau404/blob/main/JUDGES.md">For judges</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>

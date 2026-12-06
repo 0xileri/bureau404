@@ -61,6 +61,14 @@ follow `DESIGN_V2.md`.
   `permitcheck` API, The Opinion Column idea, realms that recognise Bureau
   papers), `docs/security.md` (v2 threats), `JUDGES.md` from the design's
   skeleton, README rewrite, `docs/demo-script.md` for the 6.1 flow.
+- **Website** (`web/`): a static front page in black, ash and white, with a
+  logo (the 0 of 404 as an official seal with a gap, and a dot leaving through
+  it). It explains the game in three steps and lets a player apply, appeal,
+  enter the Grass Club and offer to be a witness with Adena. Laws, lists,
+  notices and results are read from the v2 realm on Onyx; no game logic is
+  copied and no answer is preselected. Checked in a browser at desktop, tablet
+  and phone sizes with a stand-in for Adena: no real signature has been made
+  from it yet, and it is not hosted.
 
 ### Changed
 
