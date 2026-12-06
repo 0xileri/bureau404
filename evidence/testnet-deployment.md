@@ -3,8 +3,8 @@
 ## v2 (2026-12-06)
 
 **Status: deployed to Onyx (`onyx-1`) on 2026-12-06; the three-wallet smoke
-test passed all 64 checks and the Witness Pool was seeded (15 offers in each
-of the four open pools) the same day; the timed run not run yet.** The three v2 packages were uploaded from
+test passed all 64 checks, the Witness Pool was seeded (15 offers in each of
+the four open pools) and the timed run passed the same day.** The three v2 packages were uploaded from
 commit `3c618ff`, tests included, one after the other. Onyx parked each upload
 (policy `inert`) and its approval service enabled each one about 35 seconds
 after the upload's block. The deploy script's own record is
@@ -27,7 +27,7 @@ after the upload's block. The deploy script's own record is
 | Public permitcheck page | <https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck> |
 | Smoke test | [`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md): all 64 checks passed, 24 signed transactions at heights 1,667,495 to 1,667,648 (13:58 to 14:10 UTC), 251,873,684 gas in total; the three MsgRun steps skipped (Onyx's `run_submitters` lists one other address). Signers: Alice `b404-deployer`, Bob `b404-bob`, Charlie `b404-charlie2` (`g1uw077e0vsn3mdwkcmewutavxdw5c34es3226uh`, a new key funded with 5 GNOT from the deployer because the password of `b404-charlie` is lost) |
 | Pool seeding | [`seed-onyx-1-20261206T142910Z.md`](seed-onyx-1-20261206T142910Z.md): all 24 checks passed, 24 transactions at heights 1,667,974 to 1,668,051 (14:29 to 14:34 UTC), 264,627,983 gas; seeders `b404-deployer`, `b404-bob`, `b404-charlie2`, 5 offers each per permit; `PoolSize` is 15 for grass, opinion, busy and forms (re-read with `vm/qeval` after the run) |
-| Timed run | not run yet |
+| Timed run | [`timed-run-onyx-1-20261206T144145Z.md`](timed-run-onyx-1-20261206T144145Z.md): all 5 checks passed; fresh wallet `b404-player` (`g1wqqluc0au09yz9l95slq9hgey6w2ezex3c9h8l`, funded with 1 GNOT from the deployer), `Apply` to `WELCOME` in 28.459 s with the password typed at each of the three signatures; heights 1,668,177 to 1,668,183 (block times 14:41:54 to 14:42:14 UTC); 44,227,520 gas and 5,266 bytes; `B404-V2-GRASS-3`, witness the deployer's pool offer; grass pool 15 then 14 |
 
 Checked after the deployment, on 2026-12-06 between 09:55 and 10:00 UTC:
 
@@ -59,6 +59,13 @@ fees plus 76,788 bytes of deposit make 8,878,800 ugnot, exactly what the
 seeders spent (deployer 2,560,900, Bob 3,401,700, Charlie 2,916,200).
 Balances afterwards: deployer 53,775,700, Bob 94,909,000, `b404-charlie2`
 1,403,000 ugnot.
+
+Checked after the timed run: its 3 hashes match the RPC; `HasPermit`,
+`club.IsMember` and `GetCredentialHolder("B404-V2-GRASS-3")` all name the
+player; `:verify/B404-V2-GRASS-3` shows `VALID` and `Clean: yes`;
+`PoolSize("grass")` is 14. The player spent 676,600 ugnot (3 fees and 5,266
+bytes of deposit) and has 323,400 left; the deployer has 52,773,700 after
+sending 1 GNOT and a 2,000 ugnot fee.
 
 Before the deployment, the same scripts ran on local chains built from the
 pin: see the v2 rows of [`test-results.md`](test-results.md).

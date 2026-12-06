@@ -18,7 +18,7 @@ Onyx testnet version), Go 1.25.9, Ubuntu 26.04 under WSL2 (aarch64).
 | Testnet, v2 | `deploy-testnet.sh` | deployed 2026-12-06 from `3c618ff`: 3 packages live, every file on chain identical to the repository | [`testnet-deployment.md`](testnet-deployment.md), [`deploy-onyx-1-20261206T083213Z.md`](deploy-onyx-1-20261206T083213Z.md) |
 | Testnet, v2 | `smoke-test.sh` | 2026-12-06: all 64 checks passed (24 transactions, MsgRun steps skipped as Onyx restricts MsgRun); every hash re-read from the RPC | [`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md) |
 | Testnet, v2 | `seed-pool.sh` | 2026-12-06: all 24 checks passed; 15 offers in each of the four open pools; every hash re-read from the RPC | [`seed-onyx-1-20261206T142910Z.md`](seed-onyx-1-20261206T142910Z.md) |
-| Testnet, v2 | `timed-run.sh` | **not run yet** | fill after the run |
+| Testnet, v2 | `timed-run.sh` | 2026-12-06: all 5 checks passed; one fresh wallet, 3 transactions, 28.459 s with the password typed each time; hashes re-read from the RPC | [`timed-run-onyx-1-20261206T144145Z.md`](timed-run-onyx-1-20261206T144145Z.md) |
 
 ## v2 test matrix (DESIGN_V2 section 8)
 

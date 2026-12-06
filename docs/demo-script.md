@@ -57,4 +57,5 @@ gnokey maketx call -pkgpath $B -func OfferPoolWitness -args grass -args 5 $TX <k
 `-gas-wanted 50000000` is the scripts' default: about twice the most any
 player action used in the local rehearsals (25,294,149 gas, an `Appeal` with
 `POOL` against full pools; [`evidence/gas-results.md`](../evidence/gas-results.md)).
-v2 gas on Onyx has not been measured yet.
+On Onyx the timed run's three transactions used 12,267,599, 20,998,725 and
+10,961,196 gas ([`evidence/timed-run-onyx-1-20261206T144145Z.md`](../evidence/timed-run-onyx-1-20261206T144145Z.md)).

@@ -101,8 +101,11 @@ follow `DESIGN_V2.md`.
   password of `b404-charlie` is lost.
 - 2026-12-06: the Witness Pool was seeded on Onyx
   (`evidence/seed-onyx-1-20261206T142910Z.md`): 24 of 24 checks, 15 offers
-  in each of the four open pools, 264,627,983 gas. The timed run on Onyx has
-  not been run yet.
+  in each of the four open pools, 264,627,983 gas.
+- 2026-12-06: timed run on Onyx (`evidence/timed-run-onyx-1-20261206T144145Z.md`): a
+  fresh wallet went from `Apply` to `WELCOME` in 28.459 s, typing its
+  password three times; 44,227,520 gas and 5,266 bytes; the player spent
+  0.6766 GNOT. Every v2 step of `docs/deployment.md` has now run on Onyx.
 
 ## Unreleased (2026-11-27): testnet preparation
 

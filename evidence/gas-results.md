@@ -155,7 +155,13 @@ and 13,317 bytes (the first record of the realm), later ones 11,246,230 to
 `EnterClub` with a permit 10,011,871 gas and 11,148 bytes (the club's first
 member), 10,892,617 gas and 622 bytes (the second); `ERROR:` results 5.7M to
 7.4M gas and 0 bytes. 24 transactions used 251,873,684 gas and added 43,544
-bytes net. The timed run with a fresh wallet on Onyx: not run yet.
+bytes net.
+
+The timed run on Onyx (2026-12-06, [`timed-run-onyx-1-20261206T144145Z.md`](timed-run-onyx-1-20261206T144145Z.md),
+grass pool of 15): `Apply` 12,267,599 gas and 2,720 bytes, `Appeal` with
+`POOL` 20,998,725 gas and 1,974 bytes, `EnterClub` 10,961,196 gas and 572
+bytes; 44,227,520 gas and 5,266 bytes in total, against 44,870,293 gas and
+5,251 bytes in the local rehearsal with pools of 15.
 
 ### Player actions (v2)
 

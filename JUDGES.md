@@ -13,9 +13,9 @@ v2 is live on Onyx since 2026-12-06 ([`evidence/testnet-deployment.md`](evidence
 The three-wallet smoke test passed all 64 checks on Onyx on 2026-12-06
 ([`evidence/smoke-v2-onyx-1-20261206T135844Z.md`](evidence/smoke-v2-onyx-1-20261206T135844Z.md), step numbers below), and the Witness Pool was
 seeded with 15 offers for each open permit
-([`evidence/seed-onyx-1-20261206T142910Z.md`](evidence/seed-onyx-1-20261206T142910Z.md)). The timed run
-has not been run on Onyx yet; rows that need it still say "fill after the
-runs".
+([`evidence/seed-onyx-1-20261206T142910Z.md`](evidence/seed-onyx-1-20261206T142910Z.md)), and a fresh wallet
+went from its first rejection to `WELCOME` in 28.459 s
+([`evidence/timed-run-onyx-1-20261206T144145Z.md`](evidence/timed-run-onyx-1-20261206T144145Z.md)).
 v1 is live on Onyx since 2026-11-29, and its rows carry real transaction
 hashes from [`evidence/`](evidence/). Namespace (the deployer's address),
 written `<ns>` below: `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`. The v2
@@ -57,7 +57,7 @@ fixed test address is in [`docs/lawbook.md`](docs/lawbook.md).
 | 3 | Every player gets different answers | open `:citizen/<addr A>` and `:citizen/<addr B>` after both apply | different Case References | Onyx: Alice `G-1244-4800` (notice 1), Bob `G-4911-1763` (notice 2), smoke steps 1 to 4; locally `TestTwoCitizensDiffer` |
 | 4 | Copying another player's answer fails | Appeal with B's form from A | `REJECTED:BORROWED_PAPERWORK` | Onyx: Alice filed Bob's answers, tx `oI+jYp/AwiWpy/o6NE1pX7xZcJpmh+tWY/G7XKl3GNU=` (height 1,667,582, smoke step 13); locally `TestBorrowedPaperwork` |
 | 5 | Solvable from source alone | read `:laws/grass` and the Source tab | answers derivable; see the [`docs/lawbook.md`](docs/lawbook.md) walkthrough | `TestLawbookWalkthrough` pins the walkthrough |
-| 6 | Solo play with one wallet | `Apply`, then `Appeal(..., "POOL")` | `APPROVED:B404-V2-GRASS-<k>` | Onyx: Alice `APPROVED:B404-V2-GRASS-1` with a stranger's pool offer, tx `HNTVgLXmhRdjXzOLbuaYTqbZJwfGiGqCkoacLw9ME6I=` (height 1,667,586, smoke step 15); timed run with a fresh wallet: fill after the runs; locally [`evidence/rehearsal-timed-run-v2.md`](evidence/rehearsal-timed-run-v2.md) |
+| 6 | Solo play with one wallet | `Apply`, then `Appeal(..., "POOL")` | `APPROVED:B404-V2-GRASS-<k>` | Onyx: Alice `APPROVED:B404-V2-GRASS-1` with a stranger's pool offer, tx `HNTVgLXmhRdjXzOLbuaYTqbZJwfGiGqCkoacLw9ME6I=` (height 1,667,586, smoke step 15); a fresh wallet in the timed run: `APPROVED:B404-V2-GRASS-3`, tx `eNHSiLLiIFmBxt9gRdMwYHHyHl8pme7fF1SHDfyERb8=` (height 1,668,181, [`evidence/timed-run-onyx-1-20261206T144145Z.md`](evidence/timed-run-onyx-1-20261206T144145Z.md)) |
 | 7 | Wrong answers never use a pool offer | `gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 -data '<path>.PoolSize("grass")'` before and after a wrong appeal | same number | Onyx: pool 2 before and after three wrong appeals (smoke steps 8 to 14, heights 1,667,577 to 1,667,582), 1 after the approval (step 16); locally `TestPoolWrongAnswerDoesNotConsume` |
 | 8 | Preview is not an oracle | `qeval` `PreviewAppeal` with a wrong answer | `READY_TO_FILE appeals_left_after=<n>` | Onyx: smoke step 10 (`READY_TO_FILE appeals_left_after=7` for wrong answers); `TestPreviewDoesNotJudgeAnswers` |
 | 9 | No admin | search the source for owner or admin checks | none exist | `gno/bureau2/`, identical to the [source on chain](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2$source) |
@@ -65,8 +65,8 @@ fixed test address is in [`docs/lawbook.md`](docs/lawbook.md).
 | 11 | Another realm checks credentials | `EnterClub` on `grassclub/v2` with and without a permit | `WELCOME` / `DENIED:GRASS_PERMIT_REQUIRED` | Onyx: `WELCOME` tx `X8idIJyfIfPIj79DTq5n2nNjHltq6d5Bzyhz8IRIJcs=` (height 1,667,596, step 19); `DENIED:GRASS_PERMIT_REQUIRED` tx `SKrSeUJ7VCLpb0F2rNkjLDA3LqA5H3pHQFTGUd+Xcro=` (height 1,667,509, step 5); locally `TestClubV2WelcomeWithPermit`, `TestClubV2DeniedWithout` |
 | 12 | permitcheck is reusable | `cd gno && gno test ./permitcheck` | `ok` | [`evidence/test-run.log`](evidence/test-run.log) |
 | 13 | A new department opens without an admin | open `:permit/exit` before and after 2026-12-18 01:00 UTC | countdown, then open | before: on 2026-12-06 the Onyx page shows "Opens at 2026-12-18 01:00 UTC"; after: fill after 2026-12-18; locally `TestWeeklyNotYetOpen` |
-| 14 | Timed live run | `scripts/timed-run.sh` (one fresh wallet, three transactions) | total wall time: fill after the runs | Onyx: fill after the runs. Local rehearsals, scripted signing: 1.968 s on gnodev ([`evidence/rehearsal-timed-run-v2.md`](evidence/rehearsal-timed-run-v2.md)), 14.602 s on a gnoland node with Onyx's rules ([`evidence/rehearsal-onyx-timed-run-v2.md`](evidence/rehearsal-onyx-timed-run-v2.md)) |
-| 15 | Cost per player | [`evidence/gas-results.md`](evidence/gas-results.md) | Onyx: fill after the runs | Local: the three transactions used 44,870,293 gas and added 5,251 bytes (0.53 GNOT of deposit at 100 ugnot/byte), plus the fee offered per transaction |
+| 14 | Timed live run | `scripts/timed-run.sh` (one fresh wallet, three transactions) | wall time from the first signature to `WELCOME` | Onyx, 2026-12-06: **28.459 s**, typing the password at each signature (Apply 8.456 s, solving 3.132 s, Appeal 10.280 s, EnterClub 6.591 s); txs `kJ2rUdIL6nhF2ktIgBtQWaDBchfoG/KCYB10l1F1wUg=`, `eNHSiLLiIFmBxt9gRdMwYHHyHl8pme7fF1SHDfyERb8=` (`APPROVED:B404-V2-GRASS-3`), `kRfeNPykOATSaAAxdWyQvrTkDIFDFIN6rCLNHwCtOS0=` (`WELCOME`), heights 1,668,177 to 1,668,183 ([`evidence/timed-run-onyx-1-20261206T144145Z.md`](evidence/timed-run-onyx-1-20261206T144145Z.md)). Local rehearsals, scripted signing: 1.968 s on gnodev ([`evidence/rehearsal-timed-run-v2.md`](evidence/rehearsal-timed-run-v2.md)), 14.602 s on a gnoland node with Onyx's rules ([`evidence/rehearsal-onyx-timed-run-v2.md`](evidence/rehearsal-onyx-timed-run-v2.md)) |
+| 15 | Cost per player | [`evidence/gas-results.md`](evidence/gas-results.md) | Onyx: 44,227,520 gas and 5,266 bytes (0.5266 GNOT of deposit) plus 3 fees of 0.05 GNOT: the player spent 0.6766 GNOT | Local: the three transactions used 44,870,293 gas and added 5,251 bytes (0.53 GNOT of deposit at 100 ugnot/byte), plus the fee offered per transaction |
 
 ## Claims: v1, live on Onyx
 
@@ -108,11 +108,9 @@ passwords refused before signing, not to the realms) and
 
 ## Known limitations
 
-- v2 is deployed on Onyx, its smoke test passed and its pools are seeded,
-  but the timed run has not been run there yet. Each approval with `POOL`
-  uses one offer; once a pool is empty, `Appeal(..., "POOL")` answers
-  `ERROR:POOL_EMPTY` (which records nothing) until approved citizens offer
-  more.
+- Each approval with `POOL` uses one offer; once a pool is empty,
+  `Appeal(..., "POOL")` answers `ERROR:POOL_EMPTY` (which records nothing)
+  until approved citizens offer more.
 - Addresses are not people. One person with two wallets can witness for
   themselves, and the pool makes solo play easy on purpose. Do not use these
   permits where Sybil resistance matters.

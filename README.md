@@ -41,9 +41,10 @@ Every claim, step and expected output: [`JUDGES.md`](JUDGES.md).
 
 - **120 test functions in 5 packages, all passing** (`scripts/test.sh`),
   including every `ERROR:` path checked against a full state dump.
-- **3 transactions, 1 wallet** from first rejection to `WELCOME`. In the
-  local rehearsal they used 44,870,293 gas and 5,251 bytes of storage
-  (0.53 GNOT of deposit); on Onyx: fill after the timed run.
+- **3 transactions, 1 wallet** from first rejection to `WELCOME`. On Onyx
+  a fresh wallet did it in 28.5 seconds, typing its password three times,
+  for 44,227,520 gas and 5,266 bytes of storage (0.53 GNOT of deposit plus
+  three fees; [timed run](evidence/timed-run-onyx-1-20261206T144145Z.md)).
 - **0 admin keys.** No function approves anyone by hand, changes a rule or
   takes the actor's address as an argument. New departments open on dates
   fixed in the source.
@@ -78,10 +79,10 @@ backend, indexer, database, oracle, token or AI.
 
 ## Honest limitations
 
-- **v2 went live on Onyx on 2026-12-06, passed its three-wallet smoke test
-  there (64 of 64 checks) and has 15 pool offers for each open permit; the
-  timed run has not been run yet.** Each solo approval uses one offer; when a
-  pool runs out, `POOL` appeals wait for approved citizens to offer more.
+- **The Witness Pool can run dry.** It was seeded with 15 offers for each
+  open permit on 2026-12-06; each solo approval uses one. When a pool is
+  empty, `POOL` appeals answer `ERROR:POOL_EMPTY` (nothing recorded) until
+  approved citizens offer more.
 - **Anyone can compute anyone's answers.** The salt, addresses and heights
   are public, so a script can solve any file. That is the design: the game is
   solvable from the source alone. What it prevents is copying: your answers
