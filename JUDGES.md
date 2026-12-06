@@ -11,8 +11,11 @@ Source commit: `3c618ff7990c492cc9a36b7318da5a579a982ad6`
 
 v2 is live on Onyx since 2026-12-06 ([`evidence/testnet-deployment.md`](evidence/testnet-deployment.md)).
 The three-wallet smoke test passed all 64 checks on Onyx on 2026-12-06
-([`evidence/smoke-v2-onyx-1-20261206T135844Z.md`](evidence/smoke-v2-onyx-1-20261206T135844Z.md), step numbers below). Pool seeding and the timed run have not
-been run on Onyx yet; rows that need them still say "fill after the runs".
+([`evidence/smoke-v2-onyx-1-20261206T135844Z.md`](evidence/smoke-v2-onyx-1-20261206T135844Z.md), step numbers below), and the Witness Pool was
+seeded with 15 offers for each open permit
+([`evidence/seed-onyx-1-20261206T142910Z.md`](evidence/seed-onyx-1-20261206T142910Z.md)). The timed run
+has not been run on Onyx yet; rows that need it still say "fill after the
+runs".
 v1 is live on Onyx since 2026-11-29, and its rows carry real transaction
 hashes from [`evidence/`](evidence/). Namespace (the deployer's address),
 written `<ns>` below: `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`. The v2
@@ -105,10 +108,11 @@ passwords refused before signing, not to the realms) and
 
 ## Known limitations
 
-- v2 is deployed and its smoke test passed on Onyx, but pool seeding and
-  the timed run have not been run there yet. Until the pool is seeded,
-  `Appeal(..., "POOL")` on Onyx can find it empty (`ERROR:POOL_EMPTY`, which
-  records nothing).
+- v2 is deployed on Onyx, its smoke test passed and its pools are seeded,
+  but the timed run has not been run there yet. Each approval with `POOL`
+  uses one offer; once a pool is empty, `Appeal(..., "POOL")` answers
+  `ERROR:POOL_EMPTY` (which records nothing) until approved citizens offer
+  more.
 - Addresses are not people. One person with two wallets can witness for
   themselves, and the pool makes solo play easy on purpose. Do not use these
   permits where Sybil resistance matters.

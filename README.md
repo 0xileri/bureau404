@@ -78,10 +78,10 @@ backend, indexer, database, oracle, token or AI.
 
 ## Honest limitations
 
-- **v2 went live on Onyx on 2026-12-06 and passed its three-wallet smoke
-  test there (64 of 64 checks); pool seeding and the timed run have not been
-  run yet.** Until the Witness Pool is seeded, solo play has no offer to
-  use.
+- **v2 went live on Onyx on 2026-12-06, passed its three-wallet smoke test
+  there (64 of 64 checks) and has 15 pool offers for each open permit; the
+  timed run has not been run yet.** Each solo approval uses one offer; when a
+  pool runs out, `POOL` appeals wait for approved citizens to offer more.
 - **Anyone can compute anyone's answers.** The salt, addresses and heights
   are public, so a script can solve any file. That is the design: the game is
   solvable from the source alone. What it prevents is copying: your answers

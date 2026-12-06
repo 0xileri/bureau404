@@ -17,7 +17,8 @@ Onyx testnet version), Go 1.25.9, Ubuntu 26.04 under WSL2 (aarch64).
 | Testnet, v1 | `scripts/deploy-testnet.sh`, `scripts/smoke-test.sh` | deployed 2026-11-29; smoke test 32 of 41 and 19 of 21 (failures traced to refused passwords) | [`testnet-deployment.md`](testnet-deployment.md) |
 | Testnet, v2 | `deploy-testnet.sh` | deployed 2026-12-06 from `3c618ff`: 3 packages live, every file on chain identical to the repository | [`testnet-deployment.md`](testnet-deployment.md), [`deploy-onyx-1-20261206T083213Z.md`](deploy-onyx-1-20261206T083213Z.md) |
 | Testnet, v2 | `smoke-test.sh` | 2026-12-06: all 64 checks passed (24 transactions, MsgRun steps skipped as Onyx restricts MsgRun); every hash re-read from the RPC | [`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md) |
-| Testnet, v2 | `seed-pool.sh`, `timed-run.sh` | **not run yet** | fill after the runs |
+| Testnet, v2 | `seed-pool.sh` | 2026-12-06: all 24 checks passed; 15 offers in each of the four open pools; every hash re-read from the RPC | [`seed-onyx-1-20261206T142910Z.md`](seed-onyx-1-20261206T142910Z.md) |
+| Testnet, v2 | `timed-run.sh` | **not run yet** | fill after the run |
 
 ## v2 test matrix (DESIGN_V2 section 8)
 

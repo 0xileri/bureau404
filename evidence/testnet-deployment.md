@@ -3,8 +3,8 @@
 ## v2 (2026-12-06)
 
 **Status: deployed to Onyx (`onyx-1`) on 2026-12-06; the three-wallet smoke
-test passed all 64 checks the same day; pool seeding and the timed run not
-run yet.** The three v2 packages were uploaded from
+test passed all 64 checks and the Witness Pool was seeded (15 offers in each
+of the four open pools) the same day; the timed run not run yet.** The three v2 packages were uploaded from
 commit `3c618ff`, tests included, one after the other. Onyx parked each upload
 (policy `inert`) and its approval service enabled each one about 35 seconds
 after the upload's block. The deploy script's own record is
@@ -26,7 +26,8 @@ after the upload's block. The deploy script's own record is
 | Public Grass Club v2 page | <https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2> |
 | Public permitcheck page | <https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck> |
 | Smoke test | [`smoke-v2-onyx-1-20261206T135844Z.md`](smoke-v2-onyx-1-20261206T135844Z.md): all 64 checks passed, 24 signed transactions at heights 1,667,495 to 1,667,648 (13:58 to 14:10 UTC), 251,873,684 gas in total; the three MsgRun steps skipped (Onyx's `run_submitters` lists one other address). Signers: Alice `b404-deployer`, Bob `b404-bob`, Charlie `b404-charlie2` (`g1uw077e0vsn3mdwkcmewutavxdw5c34es3226uh`, a new key funded with 5 GNOT from the deployer because the password of `b404-charlie` is lost) |
-| Pool seeding, timed run | not run yet |
+| Pool seeding | [`seed-onyx-1-20261206T142910Z.md`](seed-onyx-1-20261206T142910Z.md): all 24 checks passed, 24 transactions at heights 1,667,974 to 1,668,051 (14:29 to 14:34 UTC), 264,627,983 gas; seeders `b404-deployer`, `b404-bob`, `b404-charlie2`, 5 offers each per permit; `PoolSize` is 15 for grass, opinion, busy and forms (re-read with `vm/qeval` after the run) |
+| Timed run | not run yet |
 
 Checked after the deployment, on 2026-12-06 between 09:55 and 10:00 UTC:
 
@@ -52,6 +53,12 @@ per byte make 5,554,400 ugnot, exactly what the three signers spent (Alice
 4,145,400, Bob 728,200, Charlie 680,800). Bob's `RevokePoolWitness` (-5,444
 bytes) refunded 544,400 ugnot of deposit to Bob, the signer who freed the
 storage.
+
+Checked after the seeding, the same way: all 24 hashes match the RPC, and 24
+fees plus 76,788 bytes of deposit make 8,878,800 ugnot, exactly what the
+seeders spent (deployer 2,560,900, Bob 3,401,700, Charlie 2,916,200).
+Balances afterwards: deployer 53,775,700, Bob 94,909,000, `b404-charlie2`
+1,403,000 ugnot.
 
 Before the deployment, the same scripts ran on local chains built from the
 pin: see the v2 rows of [`test-results.md`](test-results.md).

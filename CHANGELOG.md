@@ -98,8 +98,11 @@ follow `DESIGN_V2.md`.
   (`evidence/smoke-v2-onyx-1-20261206T135844Z.md`): 24 transactions at
   heights 1,667,495 to 1,667,648, 251,873,684 gas, every hash re-read from
   the RPC. Charlie signed with a new key, `b404-charlie2`, because the
-  password of `b404-charlie` is lost. Pool seeding and the timed run on Onyx
-  have not been run yet.
+  password of `b404-charlie` is lost.
+- 2026-12-06: the Witness Pool was seeded on Onyx
+  (`evidence/seed-onyx-1-20261206T142910Z.md`): 24 of 24 checks, 15 offers
+  in each of the four open pools, 264,627,983 gas. The timed run on Onyx has
+  not been run yet.
 
 ## Unreleased (2026-11-27): testnet preparation
 
