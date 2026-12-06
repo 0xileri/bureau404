@@ -42,9 +42,10 @@ Every claim, step and expected output: [`JUDGES.md`](JUDGES.md).
 - **120 test functions in 5 packages, all passing** (`scripts/test.sh`),
   including every `ERROR:` path checked against a full state dump.
 - **3 transactions, 1 wallet** from first rejection to `WELCOME`. On Onyx
-  a fresh wallet did it in 28.5 seconds, typing its password three times,
-  for 44,227,520 gas and 5,266 bytes of storage (0.53 GNOT of deposit plus
-  three fees; [timed run](evidence/timed-run-onyx-1-20261206T144145Z.md)).
+  a fresh wallet did it in 28.5 seconds, with the password typed three
+  times and a script working out the answers, for 44,227,520 gas and 5,266
+  bytes of storage (0.53 GNOT of deposit plus three fees;
+  [timed run](evidence/timed-run-onyx-1-20261206T144145Z.md)).
 - **0 admin keys.** No function approves anyone by hand, changes a rule or
   takes the actor's address as an argument. New departments open on dates
   fixed in the source.
@@ -93,7 +94,7 @@ backend, indexer, database, oracle, token or AI.
 - **No demo video yet.** Script: [`docs/demo-script.md`](docs/demo-script.md).
 - **Adena signing has not been tested by the authors.** The gnoweb forms and
   transaction links were checked; `gnokey` signing is tested on local chains
-  and, for v1, on Onyx.
+  and on Onyx, for v1 and v2.
 - **Onyx restricts MsgRun** to one address, so testnet players use calls.
 - The Grass Club is our own integration example, not outside adoption.
 

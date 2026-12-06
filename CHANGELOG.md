@@ -91,6 +91,10 @@ follow `DESIGN_V2.md`.
   `smoke-test.sh` without `VERSION`, which now defaults to v2, so its seeding
   would have failed. It now passes `VERSION=1`; run locally, it seeded with
   all 43 checks.
+- `docs/submission.md` still described and linked v1. It now has the v2 text,
+  links, deployment transactions and checklist. The README now says that a
+  script worked out the answers in the timed run, and that `gnokey` signing on
+  Onyx is tested for v2 too.
 
 ### Deployed
 
