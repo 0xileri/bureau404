@@ -10,9 +10,11 @@ government on [gno.land](https://gno.land) that rejects everything, and the
 only way to get approved is to read its source code, because on gno.land the
 source code is the law.
 
-<!-- GIF placeholder: the rejection, the lawbook, the approval, WELCOME.
-     Record from the deployed v2 realm on Onyx, not a local chain. -->
-> *GIF goes here (not recorded yet).*
+[![The website: a rejected application, the rules, the right form and place, and an approved permit](docs/demo.gif)](https://youtu.be/bFsBUmqyXok)
+
+**[Watch the demo video](https://youtu.be/bFsBUmqyXok)** (80 seconds). Both
+it and the GIF were recorded with Adena on Onyx, with the waiting shortened.
+The voice is synthetic.
 
 > **Disclaimer.** Satire. Not a real government, identity authority or
 > official gno.land product. Permits confer no rights.
@@ -113,7 +115,6 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
 - **Addresses are not people.** One person with two wallets can witness for
   themselves, and the pool makes solo play easy on purpose. Nothing of value
   depends on it.
-- **No demo video yet.**
 - **Adena is tested with one wallet only.** One person signed `Apply`,
   `Appeal` and `EnterClub` with it on Onyx on 2026-12-06
   ([run](evidence/adena-run-onyx-1-20261206.md)). Other wallets, versions and

@@ -78,7 +78,7 @@ authority or official gno.land product, and its permits confer no rights.
 
 ## Links
 
-Everything except the video and the release tag is live.
+Everything except the release tag is live.
 
 - Website: https://playbureau404.up.railway.app
 - Start here (v2): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start
@@ -87,7 +87,7 @@ Everything except the video and the release tag is live.
 - permitcheck: https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck
 - Repository: https://github.com/0xileri/bureau404
 - Judges' guide: https://github.com/0xileri/bureau404/blob/main/JUDGES.md
-- Demo video: TBD
+- Demo video: https://youtu.be/bFsBUmqyXok
 - Release tag: TBD
 - v1 (first version, needs a friend as witness): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1
   and https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1
@@ -119,9 +119,9 @@ Submissions close 2026-12-18 01:00 UTC. Plan to submit by 2026-12-16.
       reset, redeploy and refresh the evidence.
 - [ ] The `grass` Witness Pool still has offers (`bureau404/v2:pool`); top it
       up with `OfferPoolWitness` if it is low.
-- [ ] Video recorded from the live v2 realms on Onyx, not a local chain, and
+- [x] Video recorded from the live v2 realms on Onyx, not a local chain, and
       its link added above and in the README.
-- [ ] GIF added to the README.
+- [x] GIF added to the README.
 - [ ] Release tag pushed and its link added above.
 - [ ] Every link above opened in a private window.
 - [ ] Screenshot of the DoraHacks confirmation kept.

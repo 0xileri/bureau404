@@ -77,6 +77,8 @@ follow `DESIGN_V2.md`.
   reply, which Adena's result screen does not show.
 - The website's advice for `BORROWED_PAPERWORK`, the reply to a form from the
   wrong row, now says what to check.
+- **Demo video** (https://youtu.be/bFsBUmqyXok) and a GIF
+  (`docs/demo.gif`) in the README, both recorded on Onyx with Adena.
 
 ### Changed
 
