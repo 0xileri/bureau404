@@ -1,7 +1,8 @@
 # Submission
 
 Text and links for the DoraHacks form (Gnome Tavern). The entry is v2; v1
-stays live on Onyx as the first version.
+stays live on Onyx as the first version. The fields to paste into the BUIDL
+page are in [`buidl-page.md`](buidl-page.md).
 
 **Name:** Bureau 404
 
@@ -69,8 +70,8 @@ repository.
 **Known limits:** the Witness Pool can run dry (15 offers per open permit
 were seeded on 2026-12-06, and each solo approval uses one); anyone can
 compute anyone's answers from public data, which is the design; addresses are
-not people; signing with Adena is tested with one wallet only; the Grass Club is
-our own example, not outside adoption. The full list is in the
+not people; signing with Adena is tested with two wallets only, both ours; the
+Grass Club is our own example, not outside adoption. The full list is in the
 [README](../README.md#honest-limitations).
 
 **Disclaimer:** Bureau 404 is satire. It is not a real government, identity
@@ -87,7 +88,9 @@ Everything here is live.
 - permitcheck: https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck
 - Repository: https://github.com/0xileri/bureau404
 - Judges' guide: https://github.com/0xileri/bureau404/blob/main/JUDGES.md
-- Demo video: https://youtu.be/bFsBUmqyXok
+- Demo video (80 seconds): https://x.com/0xileri/status/2129921085680304186
+- The same video on YouTube: https://youtu.be/bFsBUmqyXok
+- Website mirror (GitHub Pages): https://0xileri.github.io/bureau404/
 - Release tag: https://github.com/0xileri/bureau404/tree/v2.0.0
 - v1 (first version, needs a friend as witness): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1
   and https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1

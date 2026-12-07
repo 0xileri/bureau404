@@ -1,5 +1,36 @@
 # Changelog
 
+## Unreleased
+
+No contract code changed: `scripts/onyx.sh source v2` still finds every file
+identical to the source on chain.
+
+### Added
+
+- `scripts/onyx.sh`: reads pages, queries, transactions and the deployed source
+  over the public RPC. It needs `bash`, `curl` and `awk`, and no key or Gno
+  toolchain.
+- `scripts/players.sh`: lists every address that has applied, what each solved,
+  permits per type and the Witness Pool. Our own wallets go in
+  `evidence/own-wallets.txt`. First output:
+  `evidence/players-2026-12-07.txt`.
+- `scripts/check-judges.sh`: runs the commands printed in `JUDGES.md` and
+  compares them with the expected output. Output:
+  `evidence/judges-check-2026-12-07.txt`.
+- `scripts/check-dec14.sh`: checks that a scheduled department opened by itself.
+- `docs/buidl-page.md`: the DoraHacks BUIDL fields, ready to paste.
+
+### Changed
+
+- `JUDGES.md`: a 2-minute quickstart, a "Who has played" section, and a command,
+  expected output, link and result for every row. Row 13 is now the department
+  that opens on 2026-12-14, and the new row 17 is the one that opens on
+  2026-12-18. Local rows L-2 to L-6 are now L-1 to L-5, and the old L-1 is
+  part of row 2.
+- The demo video is linked at the top of the README, on the website and in
+  `docs/submission.md`.
+- `scripts/test.sh` ends with the number of tests passed and failed.
+
 ## v2.0.0 (2026-12-07): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
 
 Deployed packages are immutable, so v2 is a new set of packages:

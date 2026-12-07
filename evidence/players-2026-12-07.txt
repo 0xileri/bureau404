@@ -1,0 +1,45 @@
+Bureau 404 v2: who has played
+
+Command:  scripts/players.sh
+Run at:   2026-12-07 13:02 UTC
+Chain:    onyx-1, block 1689768
+Realm:    gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
+Source:   https://rpc.onyx.testnets.gno.land (archive pages 1 to 2, home page, Stats, PoolStats)
+
+PLAYERS (addresses that have applied, oldest first)
+
+#   address                                    owner    applied for                  loopholes solved
+1   g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6   ?        grass,opinion,busy,forms     grass
+2   g1dth5r25z8nlskdl27yvd52gvhn6p0vczulh2lg   ?        grass,opinion,busy,forms     grass
+3   g1uw077e0vsn3mdwkcmewutavxdw5c34es3226uh   ?        opinion,grass,busy,forms     opinion
+4   g1wqqluc0au09yz9l95slq9hgey6w2ezex3c9h8l   ?        grass                        grass
+5   g183m9sx0emw9nxj40z70hmdcr8uqhp7r9f3jthz   ?        grass                        grass
+6   g1hs5ff4vedvjnu7cy94vfgjkytz57pyhdm9ay7k   ?        grass                        grass
+7   g1x3cc9l0jlhvgmqr83ys97azers5djty34329kn   ?        grass                        grass
+
+Total players:    7
+Our own wallets:  not listed yet (evidence/own-wallets.txt is empty)
+Outside players:  unknown until that file is filled in
+Solved something: 7
+
+PERMITS
+
+type           applicants rejections permits issued  pool offers
+grass                   7         10              6           21
+opinion                 3          4              1           15
+busy                    3          3              0           15
+forms                   3          3              0           15
+procrastinate           0          0              0            0
+exit                    0          0              0            0
+total                  16         20              7           66
+
+Witness Pool: 66 open offers, 6 used by approvals so far.
+
+check ok:   notices read (27)
+check ok:   addresses (7)
+check ok:   grass permits issued (6)
+check ok:   opinion permits issued (1)
+check ok:   busy permits issued (0)
+check ok:   forms permits issued (0)
+check ok:   procrastinate permits issued (0)
+check ok:   exit permits issued (0)

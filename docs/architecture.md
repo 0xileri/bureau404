@@ -33,8 +33,8 @@ realm already has.
 | `gno.land/r/<ns>/e2eproxy` | `e2eproxy` | Local test fixture only, never deployed. A hostile relay used to prove relayed calls are refused on a real chain. |
 
 `<ns>` is the deployer's address: gno.land only accepts packages under the
-signer's own address namespace. The repository uses the placeholder
-`bureau404dev` until `scripts/set-namespace.sh` sets it (see
+signer's own address namespace. The repository uses the address that deployed
+v1 and v2, and `scripts/set-namespace.sh` changes it (see
 [deployment.md](deployment.md)).
 
 Dependencies (all part of the chain's standard package set, checked present

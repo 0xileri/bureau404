@@ -1,0 +1,4 @@
+# Wallets that belong to the Bureau 404 team, one g1 address per line.
+# scripts/players.sh does not count these as outside players.
+# Text after a # is a note and is ignored.
+# Public addresses only. Never put a mnemonic, key or password in this file.

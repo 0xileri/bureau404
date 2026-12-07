@@ -21,7 +21,13 @@ run() {
 	echo "ok"
 	echo
 	echo "## gno test -v ./..."
-	gno test -v ./...
+	local log status=0
+	log="$(mktemp)"
+	gno test -v ./... 2>&1 | tee "$log" || status=$?
+	echo
+	echo "$(grep -c '^--- PASS' "$log" || true) passed, $(grep -c '^--- FAIL' "$log" || true) failed"
+	rm -f "$log"
+	return "$status"
 }
 
 if [ "${1:-}" = "--record" ]; then

@@ -1,0 +1,41 @@
+JUDGES.md, run at 2026-12-07 13:21 UTC
+
+PASS     1      Bureau v2, Grass Club v2 and permitcheck are deployed and live on Onyx
+PASS     2      The code is public and tested: 120 tests in 5 packages
+PASS     3      Every player gets different answers: the same permit gives two wallets two Case References
+PASS     4      Copying another player's answer fails: Alice files Bob's form
+PASS     5      It can be solved from the published laws alone: two laws conflict, and a third says which wins
+PASS     6      You can win alone: a stranger from the Witness Pool is your witness
+PASS     7      A wrong answer never uses up a pool offer: 2 offers, 3 wrong appeals, 1 approval, 1 new offer, and the pool holds 2
+PASS     8      The free preview does not give the answer away: it accepts nonsense answers too
+PASS     9      There is no admin: these 7 functions are every way to change the Bureau, none of them sets a rule or approves someone else, and the code on chain is this code
+PASS     10     Another contract cannot act for you: relayed calls are refused
+PASS     11     Another contract checks the permit in the same transaction: the Grass Club lets in holders only
+PASS     12     Any realm can do the same with the permitcheck package
+PENDING  13     A new department opens by itself on 2026-12-14 00:00 UTC (`OpensAt` 1797206400): the Licence to Procrastinate
+PASS     14     One fresh wallet went from its first rejection to `WELCOME` in three transactions, inside 7 blocks
+PASS     15     Those three transactions cost 44,227,520 gas and 5,266 bytes of storage
+PASS     16     It plays with a browser wallet: two wallets used Adena, the second one in the demo video
+PENDING  17     The last department, the Exit Visa, opens on 2026-12-18 01:00 UTC (`OpensAt` 1797555600), the minute submissions close, on purpose
+PASS     V1-1   Bureau v1 is deployed and live
+PASS     V1-2   Grass Club v1 is deployed and live
+PASS     V1-3   A first application is always rejected, and the rejection is recorded
+PASS     V1-4   A wrong form is rejected with its own reason
+PASS     V1-5   A wrong declaration is rejected with its own reason
+PASS     V1-6   Naming a witness who did not consent is not enough
+PASS     V1-7   Consent is explicit and can be revoked until it is used: Bob agrees, revokes, and Alice is rejected
+PASS     V1-8   A correct appeal is approved by the contract itself
+PASS     V1-9   One permit per citizen, and a used consent cannot be revoked
+PASS     V1-10  Another contract checks the permit in the same transaction
+PASS     V1-11  Witnessing goes both ways: Alice, now approved, vouches for Bob
+PASS     V1-12  Anyone can verify a permit
+PASS     V1-13  Anyone can query the register for free
+PASS     V1-14  A made-up permit number is not on file
+PASS     V1-15  Every rejection is in a public archive
+PASS     L-1    The pool rules are tested: limits, solo approval, skipping your own offers, an empty pool, withdrawing
+PASS     L-2    The puzzles are tested: each department's rule, and each near miss
+PASS     L-3    A call that answers `ERROR:` changes nothing: the tests compare the whole state before and after
+PASS     L-4    The whole game runs on a fresh local chain, v1 and v2
+PASS     L-5    Deploying, testing, seeding and timing work under Onyx's own rules
+
+35 PASS, 0 FAIL, 2 PENDING

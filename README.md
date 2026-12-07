@@ -5,16 +5,18 @@
 
 # Bureau 404
 
+## [Play now](https://playbureau404.up.railway.app) · [Watch the 80-second demo](https://x.com/0xileri/status/2129921085680304186)
+
 **Permission denied. Find the loophole.** Bureau 404 is an on-chain
 government on [gno.land](https://gno.land) that rejects everything, and the
 only way to get approved is to read its source code, because on gno.land the
 source code is the law.
 
-[![The website: a rejected application, the rules, the right form and place, and an approved permit](docs/demo.gif)](https://youtu.be/bFsBUmqyXok)
+[![The website: a rejected application, the rules, the right form and place, and an approved permit](docs/demo.gif)](https://x.com/0xileri/status/2129921085680304186)
 
-**[Watch the demo video](https://youtu.be/bFsBUmqyXok)** (80 seconds). Both
-it and the GIF were recorded with Adena on Onyx, with the waiting shortened.
-The voice is synthetic.
+The demo is also on [YouTube](https://youtu.be/bFsBUmqyXok). Both it and the
+GIF were recorded with Adena on Onyx, with the waiting shortened. The voice
+is synthetic.
 
 > **Disclaimer.** Satire. Not a real government, identity authority or
 > official gno.land product. Permits confer no rights.
@@ -115,11 +117,11 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
 - **Addresses are not people.** One person with two wallets can witness for
   themselves, and the pool makes solo play easy on purpose. Nothing of value
   depends on it.
-- **Adena is tested with one wallet only.** One person signed `Apply`,
-  `Appeal` and `EnterClub` with it on Onyx on 2026-12-06
-  ([run](evidence/adena-run-onyx-1-20261206.md)). Other wallets, versions and
-  browsers are untested. `gnokey` signing is tested on local chains and on
-  Onyx, for v1 and v2.
+- **Adena is tested with two wallets only, both ours.** They signed `Apply`,
+  `Appeal` and `EnterClub` with it on Onyx on 2026-12-06 and 2026-12-07 (row 16
+  of [`JUDGES.md`](JUDGES.md)). Other wallets, versions and browsers are
+  untested. `gnokey` signing is tested on local chains and on Onyx, for v1 and
+  v2.
 - **Onyx restricts MsgRun** to one address, so testnet players use calls.
 - The Grass Club is our own integration example, not outside adoption.
 
@@ -137,7 +139,8 @@ Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs.
 
 ## Docs
 
-- [`JUDGES.md`](JUDGES.md): every claim, how to check it, expected output.
+- [`JUDGES.md`](JUDGES.md): a 2-minute quickstart, then every claim with its
+  command, expected output and transaction. `scripts/check-judges.sh` runs them.
 - [`docs/lawbook.md`](docs/lawbook.md): the v2 laws in plain language, with
   a worked example.
 - [`docs/integration.md`](docs/integration.md): gate your realm on a permit.
@@ -145,7 +148,8 @@ Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs.
   [`docs/security.md`](docs/security.md): design, state layout, review.
 - [`docs/deployment.md`](docs/deployment.md): deploy, smoke-test, seed and
   time a run.
-- [`evidence/`](evidence/): test logs, end-to-end reports, gas, deployments.
+- [`evidence/`](evidence/): test logs, end-to-end reports, gas, deployments, and
+  who has played (`scripts/players.sh`).
 - [`CHANGELOG.md`](CHANGELOG.md).
 
 ## Run it locally
