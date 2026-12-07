@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased (2026-12-05): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
+## v2.0.0 (2026-12-07): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
 
 Deployed packages are immutable, so v2 is a new set of packages:
 `gno.land/r/<ns>/bureau404/v2` (`gno/bureau2`, policy `V2`),
@@ -140,7 +140,7 @@ follow `DESIGN_V2.md`.
   password three times; 44,227,520 gas and 5,266 bytes; the player spent
   0.6766 GNOT. Every v2 step of `docs/deployment.md` has now run on Onyx.
 
-## Unreleased (2026-11-27): testnet preparation
+## 2026-11-27: testnet preparation
 
 Onyx turned out to run the `inert` code submission policy (uploads are parked
 until an approver enables them) and to restrict MsgRun to one address. The
