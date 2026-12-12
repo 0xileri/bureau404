@@ -86,9 +86,10 @@ state.
 - **Storage deposit.** Every recorded act locks a storage deposit from the
   signer (measured in `evidence/gas-results.md`). It is a chain mechanism,
   not a Bureau fee.
-- **Adena tested with one wallet only.** One person signed `Apply`, `Appeal`
-  and `EnterClub` with Adena on Onyx
-  ([run](../evidence/adena-run-onyx-1-20261206.md)). Adena's result screen
+- **Adena tested with two wallets only, both ours.** They signed `Apply`,
+  `Appeal` and `EnterClub` with Adena on Onyx on 2026-12-06 and 2026-12-07
+  ([first run](../evidence/adena-run-onyx-1-20261206.md), row 16 of
+  [`JUDGES.md`](../JUDGES.md)). Adena's result screen
   does not show the contract's reply, so an `ERROR:*` or `REJECTED:*` looks
   like a success there: players must read the result on the Bureau's pages or
   the website. `gnokey` signing is tested.

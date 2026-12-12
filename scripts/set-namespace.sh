@@ -2,10 +2,11 @@
 # Rewrites the package namespace of every Gno package in this repository.
 #
 # gno.land only accepts packages under the deployer's own address namespace
-# (gno.land/r/<g1 address>/...). The repository is developed under the
-# placeholder namespace "bureau404dev"; before deploying, set the namespace
-# to the deploying key's address and commit the result, so the deployed
-# source is exactly the committed source.
+# (gno.land/r/<g1 address>/...). The repository uses the namespace of the
+# address that deployed v1 and v2 on Onyx. To deploy from another key, set
+# the namespace to that key's address and commit the result, so the deployed
+# source is exactly the committed source. The read-only demo image sets
+# "bureau404dev".
 #
 # Usage: scripts/set-namespace.sh <namespace> [<root dir>]
 #   <namespace>  a g1 address (or a registered name) in lowercase

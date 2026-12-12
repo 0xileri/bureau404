@@ -62,5 +62,6 @@ scripts/rehearse-onyx.sh    # same, on a local gnoland node with Onyx's rules
 ```
 
 Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), Go 1.25.9. On Windows, run
-scripts in WSL. The namespace in the repository stays `bureau404dev` until a
-deployment; `scripts/set-namespace.sh` changes it.
+scripts in WSL. The repository uses the namespace of the address that deployed
+v1 and v2 on Onyx; `scripts/set-namespace.sh` changes it (the read-only demo
+image sets `bureau404dev`).

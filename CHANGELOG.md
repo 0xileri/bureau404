@@ -34,6 +34,10 @@ identical to the source on chain.
   (`evidence/players-2026-12-12.txt`).
 - `scripts/players.sh` prints the time of the block it read, because a public
   node can be hours behind the chain.
+- Stale lines fixed: `docs/security.md` says Adena was tested with two
+  wallets, `docs/buidl-page.md` no longer says "four departments are open",
+  and `AGENTS.md` and `scripts/set-namespace.sh` say the repository uses the
+  deployed namespace, not `bureau404dev`.
 
 ## v2.0.0 (2026-12-07): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
 

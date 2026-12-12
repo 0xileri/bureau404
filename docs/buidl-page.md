@@ -45,8 +45,8 @@ Steps 1 to 4 take three signatures with one wallet.
 ## What is different about it
 
 - **Your answers are your own.** Your case number comes from your address, the permit and the block you applied in. Send a friend's correct form and you are rejected for `BORROWED_PAPERWORK`.
-- **Four departments are open, with four different tricks:** laws that conflict, words that do not mean what you think, an office that closes for lunch, and a form that counts itself.
-- **Two more open by themselves,** on 14 December and 18 December 2026. The dates are fixed in the deployed source, so nobody has to send a transaction.
+- **Six departments, six different tricks.** Four opened at launch: laws that conflict, words that do not mean what you think, an office that closes for lunch, and a form that counts itself.
+- **Two open by themselves,** on 14 December and 18 December 2026. The dates are fixed in the deployed source, so nobody has to send a transaction.
 - **Nobody runs it.** There are no admin keys, no custody of funds and no token. The contract never stores text a player typed.
 - **Other contracts can use the permits.** Any realm can require one with one call:
 
