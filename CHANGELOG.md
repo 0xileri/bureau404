@@ -30,6 +30,10 @@ identical to the source on chain.
 - The demo video is linked at the top of the README, on the website and in
   `docs/submission.md`.
 - `scripts/test.sh` ends with the number of tests passed and failed.
+- `JUDGES.md`: the player numbers of 2026-12-12 next to those of 2026-12-07
+  (`evidence/players-2026-12-12.txt`).
+- `scripts/players.sh` prints the time of the block it read, because a public
+  node can be hours behind the chain.
 
 ## v2.0.0 (2026-12-07): Bureau 404 v2 (DESIGN_V2), deployed to Onyx 2026-12-06
 

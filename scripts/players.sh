@@ -53,7 +53,8 @@ echo "Bureau 404 v2: who has played"
 echo
 echo "Command:  scripts/players.sh"
 echo "Run at:   $(date -u '+%Y-%m-%d %H:%M UTC')"
-echo "Chain:    $CHAIN, block $HEIGHT"
+# The block time matters: a public node can be hours behind the chain.
+echo "Chain:    $CHAIN, block $HEIGHT of ${TIME:0:10} ${TIME:11:5} UTC"
 echo "Realm:    $BUREAU2_PKG"
 echo "Source:   $REMOTE (archive pages 1 to $pages, home page, Stats, PoolStats)"
 echo

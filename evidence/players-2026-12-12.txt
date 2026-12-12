@@ -1,0 +1,47 @@
+Bureau 404 v2: who has played
+
+Command:  scripts/players.sh
+Run at:   2026-12-12 13:10 UTC
+Chain:    onyx-1, block 1806793 of 2026-12-12 13:09 UTC
+Realm:    gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
+Source:   https://rpc.onyx.testnets.gno.land (archive pages 1 to 2, home page, Stats, PoolStats)
+
+PLAYERS (addresses that have applied, oldest first)
+
+#   address                                    owner    applied for                  loopholes solved
+1   g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6   ?        grass,opinion,busy,forms     grass
+2   g1dth5r25z8nlskdl27yvd52gvhn6p0vczulh2lg   ?        grass,opinion,busy,forms     grass
+3   g1uw077e0vsn3mdwkcmewutavxdw5c34es3226uh   ?        opinion,grass,busy,forms     opinion
+4   g1wqqluc0au09yz9l95slq9hgey6w2ezex3c9h8l   ?        grass                        grass
+5   g183m9sx0emw9nxj40z70hmdcr8uqhp7r9f3jthz   ?        grass                        grass
+6   g1hs5ff4vedvjnu7cy94vfgjkytz57pyhdm9ay7k   ?        grass                        grass
+7   g1x3cc9l0jlhvgmqr83ys97azers5djty34329kn   ?        grass                        grass
+8   g1tz0l7rcwpmjnd095fjfk8hukfhch4yrxjpzzfv   ?        grass                        grass
+9   g1amzrs8gunnlmd3y6ypxv3qj3ry780szwuvjql3   ?        grass                        none yet
+
+Total players:    9
+Our own wallets:  not listed yet (evidence/own-wallets.txt is empty)
+Outside players:  unknown until that file is filled in
+Solved something: 8
+
+PERMITS
+
+type           applicants rejections permits issued  pool offers
+grass                   9         12              7           20
+opinion                 3          4              1           15
+busy                    3          3              0           15
+forms                   3          3              0           15
+procrastinate           0          0              0            0
+exit                    0          0              0            0
+total                  18         22              8           65
+
+Witness Pool: 65 open offers, 7 used by approvals so far.
+
+check ok:   notices read (30)
+check ok:   addresses (9)
+check ok:   grass permits issued (7)
+check ok:   opinion permits issued (1)
+check ok:   busy permits issued (0)
+check ok:   forms permits issued (0)
+check ok:   procrastinate permits issued (0)
+check ok:   exit permits issued (0)

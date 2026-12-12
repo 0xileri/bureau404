@@ -56,24 +56,28 @@ tables open the same transaction as raw JSON on the public RPC.
 
 ## Who has played
 
-As of 2026-12-07, from [`evidence/players-2026-12-07.txt`](evidence/players-2026-12-07.txt):
+From [`evidence/players-2026-12-07.txt`](evidence/players-2026-12-07.txt) and
+[`evidence/players-2026-12-12.txt`](evidence/players-2026-12-12.txt):
 
-| | |
-|---|---:|
-| Wallets that have applied | 7 |
-| Wallets that solved at least one loophole | 7 |
-| Permits to Touch Grass issued | 6 |
-| Licenses to Have an Opinion issued | 1 |
-| Certificates of Being Unemployed but Busy issued | 0 |
-| Permits to Fill Out Forms issued | 0 |
-| Witness Pool | 66 open offers, 6 used |
+| | 2026-12-07 | 2026-12-12 |
+|---|---:|---:|
+| Wallets that have applied | 7 | 9 |
+| Wallets that solved at least one loophole | 7 | 8 |
+| Permits to Touch Grass issued | 6 | 7 |
+| Licenses to Have an Opinion issued | 1 | 1 |
+| Certificates of Being Unemployed but Busy issued | 0 | 0 |
+| Permits to Fill Out Forms issued | 0 | 0 |
+| Witness Pool: open offers | 66 | 65 |
+| Witness Pool: offers used by approvals | 6 | 7 |
 
-At least six of the seven wallets are ours: three from the
+At least six of the nine wallets are ours: three from the
 [smoke test](evidence/smoke-v2-onyx-1-20261206T135844Z.md), one from the
 [timed run](evidence/timed-run-onyx-1-20261206T144145Z.md), one from the
 [Adena run](evidence/adena-run-onyx-1-20261206.md) and one from the demo video.
-**We do not claim any outside player yet.** The script counts outside players
-once [`evidence/own-wallets.txt`](evidence/own-wallets.txt) lists our wallets.
+Two wallets played for the first time after 2026-12-07: one solved Grass, and
+one has applied. **We do not claim any outside player yet.** The script
+counts outside players once [`evidence/own-wallets.txt`](evidence/own-wallets.txt)
+lists our wallets.
 
 For the numbers now, run:
 
