@@ -60,7 +60,7 @@ const ADVICE = {
   WRONG_FORM: "That is not your form. Check which list applies today, then find the row for your 1st digit.",
   SUPERSEDED_FORM: "So close. That form was right until a later rule replaced it. Look for another rule about forms.",
   WRONG_DECLARATION: "Your form was right, but the place was not. Check the row for your 2nd digit.",
-  BORROWED_PAPERWORK: "That form belongs to a citizen with another case number. Check which list applies today, then find the row for your own 1st digit.",
+  BORROWED_PAPERWORK: "That form belongs to a citizen with another case number. Check which list applies today, then use the row whose number is your own 1st digit (rows start at 0).",
 };
 
 const ERRORS = {
@@ -77,7 +77,7 @@ const PLAIN_RULES = [
   ["G-02", "Find your form in List A, in the row of your 1st digit."],
   ["G-03", "Find your place in List L, in the row of your 2nd digit."],
   ["G-04", "You need a witness. We use a stranger who has already agreed to help."],
-  ["G-06", "In December, January and February, find your form in List B."],
+  ["G-06", "In December, January and February, find your form in List B instead, in the row of your 1st digit."],
   ["§4", "If two rules disagree, the one with the higher number wins."],
 ];
 
