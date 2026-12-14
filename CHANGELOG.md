@@ -15,7 +15,8 @@ permitcheck and Bureau v2 are live; Grass Club v2 is in the approval service's
 review queue. The Witness Pool was seeded from the deployer: 5 offers in each
 of the five open departments (JUDGES.md row M-7, 4.89 GNOT). Record:
 `evidence/mainnet-deployment.md`. Cost so far 20.31 GNOT,
-the same deposits as on Onyx.
+the same deposits as on Onyx. First mainnet game on 2026-12-15, with the
+website and Adena: `B404-V2-GRASS-1` (JUDGES.md row M-8).
 
 ### Added
 
