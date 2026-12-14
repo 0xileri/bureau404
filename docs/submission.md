@@ -122,7 +122,7 @@ Submissions close 2026-12-18 01:00 UTC. Plan to submit by 2026-12-16.
 - [x] Deployed to mainnet from the testnet key (rule of 2026-12-11): Bureau v2
       and permitcheck live, Grass Club v2 in review
       ([record](../evidence/mainnet-deployment.md)).
-- [ ] The two mainnet lines pasted at the top of the BUIDL Details
+- [x] The two mainnet lines pasted at the top of the BUIDL Details
       ([fields](buidl-page.md)).
 - [x] The mainnet Witness Pool seeded: 5 offers in each open department
       (JUDGES.md row M-7).
