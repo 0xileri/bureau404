@@ -38,6 +38,10 @@ Gas differs from the Onyx uploads by at most 124 per package (permitcheck
 20,399,967 against 20,400,897; Bureau v2 317,481,423 against 317,481,299;
 Grass Club v2 26,555,786 against 26,555,662).
 
-Not done yet on mainnet: the Witness Pool is empty (`PoolSize` 0 for every
-permit), so a solo player cannot be approved until it is seeded
-(`scripts/seed-pool.sh`).
+Witness Pool, 2026-12-14 (22:45 UTC): seeded from the deployer with
+`scripts/seed-pool.sh` (`SEEDERS=deployer`, `PERMITS="grass opinion busy forms procrastinate"`,
+`COUNT=5`). All 10 checks passed: one `Apply` (a first rejection) and one
+`OfferPoolWitness` per department; `PoolSize` is 5 for each of the five open
+departments. Report: [`seed-gnoland-1-20261214T224530Z.md`](seed-gnoland-1-20261214T224530Z.md).
+It cost 4.89 GNOT (fees and about 2.7 to 3 KB of storage per transaction);
+balance 29.686 → 24.801 GNOT.

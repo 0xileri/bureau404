@@ -124,8 +124,8 @@ Submissions close 2026-12-18 01:00 UTC. Plan to submit by 2026-12-16.
       ([record](../evidence/mainnet-deployment.md)).
 - [ ] The two mainnet lines pasted at the top of the BUIDL Details
       ([fields](buidl-page.md)).
-- [ ] The mainnet Witness Pool seeded (`scripts/seed-pool.sh`), so solo
-      players can win on mainnet.
+- [x] The mainnet Witness Pool seeded: 5 offers in each open department
+      (JUDGES.md row M-7).
 - [ ] Grass Club v2 enabled on mainnet (JUDGES.md row M-6).
 - [ ] Onyx still serves Bureau v2, Grass Club v2 and permitcheck; if it was
       reset, redeploy and refresh the evidence.

@@ -12,7 +12,9 @@ mainnet to be judged. The v2 set was deployed to `gnoland-1` from the testnet
 deployer's key with `scripts/deploy-testnet.sh` (`CHAINID=gnoland-1`), from
 commit `121fdba`, whose `gno/` tree is identical to the Onyx commit `3c618ff`.
 permitcheck and Bureau v2 are live; Grass Club v2 is in the approval service's
-review queue. Record: `evidence/mainnet-deployment.md`. Cost so far 20.31 GNOT,
+review queue. The Witness Pool was seeded from the deployer: 5 offers in each
+of the five open departments (JUDGES.md row M-7, 4.89 GNOT). Record:
+`evidence/mainnet-deployment.md`. Cost so far 20.31 GNOT,
 the same deposits as on Onyx.
 
 ### Added
