@@ -45,3 +45,11 @@ Witness Pool, 2026-12-14 (22:45 UTC): seeded from the deployer with
 departments. Report: [`seed-gnoland-1-20261214T224530Z.md`](seed-gnoland-1-20261214T224530Z.md).
 It cost 4.89 GNOT (fees and about 2.7 to 3 KB of storage per transaction);
 balance 29.686 → 24.801 GNOT.
+
+First game on mainnet, 2026-12-15: our wallet `g183m9sx0emw9nxj40z70hmdcr8uqhp7r9f3jthz` (funded with 3 GNOT from
+the deployer) played the Permit to Touch Grass on the website with Adena:
+`Apply` (notice 6, case `G-5050-2852`), two appeals rejected for
+`BORROWED_PAPERWORK` (notices 7 and 8: a winter form from the wrong row), then
+approved with `FORM-SLUSH-6`, `OUTDOORS` and a pool witness (notice 9, block
+2,290,812): `B404-V2-GRASS-1`, the first permit issued on mainnet. Four
+transactions, 0.99 GNOT. The grass pool went from 5 to 4 offers.
