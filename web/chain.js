@@ -1,14 +1,69 @@
-// chain.js reads Bureau 404 from the Onyx testnet. Everything here is a
-// read-only query (no signature, no fee). The rules, lists and records shown
-// on the site come from the contract's own pages, so the site holds no copy
-// of the game's logic.
+// chain.js reads Bureau 404 from gno.land. Everything here is a read-only
+// query (no signature, no fee). The rules, lists and records shown on the site
+// come from the contract's own pages, so the site holds no copy of the game's
+// logic.
+//
+// The same v2 contracts run on two networks, at the same paths: gno.land
+// mainnet (the default) and the Onyx test network (free test coins). The
+// network is chosen once when the page loads; switching reloads the page.
 
 export const NS = "g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6";
-export const CHAIN_ID = "onyx-1";
-export const RPC = "https://rpc.onyx.testnets.gno.land";
+
+export const NETWORKS = {
+  mainnet: {
+    id: "mainnet",
+    name: "gno.land mainnet",
+    short: "Mainnet",
+    chainId: "gnoland-1",
+    rpc: "https://rpc.gno.land",
+    web: "https://gno.land",
+    free: false,
+  },
+  onyx: {
+    id: "onyx",
+    name: "the Onyx test network",
+    short: "Onyx (free)",
+    chainId: "onyx-1",
+    rpc: "https://rpc.onyx.testnets.gno.land",
+    web: "https://onyx.testnets.gno.land",
+    free: true,
+  },
+};
+
+const STORE = "bureau404-network";
+
+function chooseNetwork() {
+  const asked = new URLSearchParams(location.search).get("net");
+  if (asked && NETWORKS[asked]) return NETWORKS[asked];
+  try {
+    const saved = localStorage.getItem(STORE);
+    if (saved && NETWORKS[saved]) return NETWORKS[saved];
+  } catch {
+    // Storage can be blocked; the default is fine.
+  }
+  return NETWORKS.mainnet;
+}
+
+export const NETWORK = chooseNetwork();
+
+// switchNetwork remembers the choice and reloads the page on that network.
+export function switchNetwork(id) {
+  if (!NETWORKS[id] || id === NETWORK.id) return;
+  try {
+    localStorage.setItem(STORE, id);
+  } catch {
+    // The address below still carries the choice.
+  }
+  const url = new URL(location.href);
+  url.searchParams.set("net", id);
+  location.assign(url);
+}
+
+export const CHAIN_ID = NETWORK.chainId;
+export const RPC = NETWORK.rpc;
 export const BUREAU = `gno.land/r/${NS}/bureau404/v2`;
 export const CLUB = `gno.land/r/${NS}/grassclub/v2`;
-export const WEB = "https://onyx.testnets.gno.land";
+export const WEB = NETWORK.web;
 export const BUREAU_WEB = `${WEB}/r/${NS}/bureau404/v2`;
 export const CLUB_WEB = `${WEB}/r/${NS}/grassclub/v2`;
 
@@ -131,7 +186,8 @@ export async function getFile(address) {
     ask(BUREAU, "GetCaseRef", address, "grass"),
     ask(BUREAU, "GetAppealsRemaining", address, "grass"),
     ask(BUREAU, "GetCredentialID", address, "grass"),
-    ask(CLUB, "IsMember", address),
+    // null when the club cannot be reached (for example before its package is live).
+    ask(CLUB, "IsMember", address).catch(() => null),
     ask(BUREAU, "PoolSize", "grass"),
     getBalance(address),
     page(BUREAU, `citizen/${address}`),

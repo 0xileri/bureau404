@@ -82,7 +82,8 @@ authority or official gno.land product, and its permits confer no rights.
 Everything here is live.
 
 - Website: https://playbureau404.up.railway.app
-- Start here (v2): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start
+- Mainnet (judged): https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2 (start: https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start). Deployment record: ../evidence/mainnet-deployment.md
+- Start here on Onyx (free): https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start
 - Bureau v2: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
 - Grass Club v2: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2
 - permitcheck: https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck
@@ -118,6 +119,14 @@ Submissions close 2026-12-18 01:00 UTC. Plan to submit by 2026-12-16.
 
 - [ ] Organizer rules, deadline and categories rechecked on DoraHacks,
       including any rule about disclosing AI assistance.
+- [x] Deployed to mainnet from the testnet key (rule of 2026-12-11): Bureau v2
+      and permitcheck live, Grass Club v2 in review
+      ([record](../evidence/mainnet-deployment.md)).
+- [ ] The two mainnet lines pasted at the top of the BUIDL Details
+      ([fields](buidl-page.md)).
+- [ ] The mainnet Witness Pool seeded (`scripts/seed-pool.sh`), so solo
+      players can win on mainnet.
+- [ ] Grass Club v2 enabled on mainnet (JUDGES.md row M-6).
 - [ ] Onyx still serves Bureau v2, Grass Club v2 and permitcheck; if it was
       reset, redeploy and refresh the evidence.
 - [ ] The `grass` Witness Pool still has offers (`bureau404/v2:pool`); top it

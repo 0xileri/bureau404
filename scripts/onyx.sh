@@ -7,6 +7,7 @@
 #   scripts/onyx.sh page <package> [route]          a page, as Markdown
 #   scripts/onyx.sh tx <hex hash>...                what each transaction did
 #   scripts/onyx.sh source <package>                compare gno/ with the chain
+#   scripts/onyx.sh live <package>                  live, or exit 3 if not yet
 #   scripts/onyx.sh status                          chain, height and time
 #
 # <package> is v2, club2, permitcheck, v1, club1 or a full package path.
@@ -14,12 +15,14 @@
 #   gnokey query vm/qeval -remote https://rpc.onyx.testnets.gno.land:443 \
 #     -data '<package path>.<expression>'
 #
-# Set REMOTE to read another node. players.sh and check-dec14.sh source this
-# file for its functions.
+# Set REMOTE to read another node, and WEB for the gnoweb links it prints.
+# scripts/mainnet.sh sets both for gno.land mainnet. players.sh and
+# check-dec14.sh source this file for its functions.
 set -euo pipefail
 . "$(dirname "${BASH_SOURCE[0]}")/env.sh"
 
 REMOTE="${REMOTE:-https://rpc.onyx.testnets.gno.land}"
+WEB="${WEB:-https://onyx.testnets.gno.land}"
 
 pkg_path() { # short name or full path
 	case $1 in
@@ -58,6 +61,28 @@ abci() { # query path, data
 		[ "$try" -lt 4 ] && sleep 2
 	done
 	echo "error: no data for $1 $2 from $REMOTE" >&2
+	return 1
+}
+
+# Says whether a package is live. Exit 3 means the chain answered that it has
+# no such package (for example one still waiting for approval).
+onyx_live() { # short name or path
+	local pkg body out try
+	pkg="$(pkg_path "$1")"
+	body="{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"abci_query\",\"params\":[\"vm/qfile\",\"$(printf '%s' "$pkg" | base64 | tr -d '\n')\",\"0\",false]}"
+	for try in 1 2 3 4; do
+		out="$(curl -sS --max-time 30 -H 'content-type: application/json' -d "$body" "$REMOTE" 2>&1)" || out=""
+		if [ -n "$(printf '%s\n' "$out" | json_str Data)" ]; then
+			echo "live: $pkg"
+			return 0
+		fi
+		if [[ "$out" == *InvalidPackageError* ]]; then
+			echo "not live yet: $pkg"
+			return 3
+		fi
+		[ "$try" -lt 4 ] && sleep 2
+	done
+	echo "error: no answer about $pkg from $REMOTE" >&2
 	return 1
 }
 
@@ -179,12 +204,13 @@ if [ "${BASH_SOURCE[0]}" = "$0" ]; then
 			END { if (n > 1) print "total:   " n " transactions, " g " gas, " s " bytes" }'
 		;;
 	source) onyx_source "${1:?package}" ;;
+	live) onyx_live "${1:?package}" ;;
 	status)
 		onyx_status
 		echo "$CHAIN, block $HEIGHT, $TIME"
 		;;
 	*)
-		sed -n '2,18p' "${BASH_SOURCE[0]}" | sed -E 's/^# ?//'
+		sed -n '2,20p' "${BASH_SOURCE[0]}" | sed -E 's/^# ?//'
 		exit 2
 		;;
 	esac

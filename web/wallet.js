@@ -1,7 +1,7 @@
 // wallet.js talks to Adena, the gno.land browser wallet. The site never sees
 // a key: Adena shows every transaction and the player approves it there.
 
-import { CHAIN_ID, parseResults } from "./chain.js";
+import { CHAIN_ID, NETWORK, parseResults } from "./chain.js";
 
 export class WalletError extends Error {
   constructor(code, message) {
@@ -27,7 +27,7 @@ export async function connect() {
   if (!ok(joined) && joined?.type !== "ALREADY_CONNECTED") {
     throw new WalletError("refused", "Adena did not connect. Open it, unlock it, and try again.");
   }
-  await useOnyx(adena);
+  await useNetwork(adena);
 
   const account = await adena.GetAccount();
   if (!ok(account) || !account.data?.address) {
@@ -36,12 +36,12 @@ export async function connect() {
   return account.data.address;
 }
 
-async function useOnyx(adena) {
+async function useNetwork(adena) {
   const network = await adena.GetNetwork?.().catch(() => null);
   if (network?.data?.chainId === CHAIN_ID) return;
   const switched = await adena.SwitchNetwork(CHAIN_ID);
   if (!ok(switched) && switched?.type !== "REDUNDANT_CHANGE_REQUEST") {
-    throw new WalletError("network", "Adena is on another network. Switch it to Onyx (onyx-1) and try again.");
+    throw new WalletError("network", `Adena is on another network. Switch it to ${NETWORK.name} (${CHAIN_ID}) and try again.`);
   }
 }
 
@@ -54,7 +54,7 @@ export function onAccountChange(callback) {
 export async function call(address, pkgPath, func, args) {
   const adena = await findWallet();
   if (!adena) throw new WalletError("missing", "Adena is not installed in this browser.");
-  await useOnyx(adena);
+  await useNetwork(adena);
   const res = await adena.DoContract(
     { messages: [{ type: "/vm.m_call", value: { caller: address, send: "", pkg_path: pkgPath, func, args } }] },
     { withNotification: false, isVisibleResult: false },

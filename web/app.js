@@ -100,6 +100,11 @@ async function showRegister() {
   }).catch(() => {});
 
   chain.getNotices().then((notices) => {
+    if (!notices.length) {
+      $("notices").replaceChildren(h("tr", {}, h("td", { colspan: "5", class: "quiet" },
+        `No decisions yet on ${chain.NETWORK.name}. Be the first citizen to be rejected.`)));
+      return;
+    }
     $("notices").replaceChildren(...notices.slice(0, 8).map((n) => h("tr", {},
       h("td", { class: "mono" }, h("a", { href: `${chain.BUREAU_WEB}:notice/${Number(n.number)}` }, n.number)),
       h("td", { class: "mono" }, n.citizen),
@@ -172,16 +177,26 @@ function draw() {
   $("desk").replaceChildren(...[state.problem && alertBox(state.problem.title, state.problem.text), ...view].filter(Boolean));
 }
 
+const otherNetwork = () => (chain.NETWORK.free ? chain.NETWORKS.mainnet : chain.NETWORKS.onyx);
+
 function welcomeView() {
+  const net = chain.NETWORK;
   return [
     h("h3", {}, "Connect your wallet to begin"),
-    h("p", { class: "say" }, "Your wallet is your identity here. There is no sign-up and no password for this site."),
+    h("p", { class: "say" }, `You are playing on ${net.name}. Your wallet is your identity here. There is no sign-up and no password for this site.`),
     h("ol", { class: "ready" },
       h("li", {}, "Add ", h("a", { href: "https://adena.app" }, "Adena"), ", a free wallet, to your browser on a computer."),
-      h("li", {}, "In Adena, choose the test network called Onyx."),
-      h("li", {}, "Get free test coins from the ", h("a", { href: "https://faucet.gno.land" }, "faucet"), ". One GNOT is plenty."),
+      net.free
+        ? h("li", {}, "Get free test coins from the ", h("a", { href: "https://faucet.gno.land" }, "faucet"), " (pick Onyx). One GNOT is plenty.")
+        : h("li", {}, "Have about 1 GNOT in that wallet. Each move costs a small fee and a little storage, paid to the network, not to us."),
+      h("li", {}, "Press Connect. The site asks Adena to switch to ", h("span", { class: "mono" }, net.chainId), "."),
     ),
     h("div", { class: "actions" }, button("Connect wallet", connect)),
+    h("p", { class: "small" },
+      net.free ? "This is the free practice copy. " : "No GNOT? ",
+      h("a", { href: "#", onclick: (e) => { e.preventDefault(); chain.switchNetwork(otherNetwork().id); } },
+        net.free ? "Play on mainnet instead" : "Play for free on the Onyx test network"),
+      "."),
   ];
 }
 
@@ -193,6 +208,15 @@ const loadingView = () => [
 
 function applyView() {
   if (state.file.balance < 0.5) {
+    if (!chain.NETWORK.free) {
+      return [
+        h("h3", {}, "You need a little GNOT"),
+        h("p", { class: "say" }, `Your wallet has ${state.file.balance} GNOT on gno.land mainnet. Playing uses about 1. You can also play the same game for free on the Onyx test network.`),
+        h("div", { class: "actions" },
+          button("Play for free on Onyx", () => chain.switchNetwork("onyx")),
+          button("I have them now", () => refresh(), { class: "btn btn-line" })),
+      ];
+    }
     return [
       h("h3", {}, "You need a few test coins"),
       h("p", { class: "say" }, `Your wallet has ${state.file.balance} GNOT on Onyx. Playing uses less than 1. They are free and have no value.`),
@@ -295,6 +319,14 @@ const certificate = () => h("div", { class: "certificate" },
   h("span", { class: "stamp stamp-solid" }, "Approved"));
 
 function clubView() {
+  if (state.file.member === null) {
+    return [
+      certificate(),
+      h("h3", {}, "You found the loophole. You hold the permit."),
+      h("p", { class: "say" }, `The Grass Club, the app that checks this permit at its door, is not open yet on ${chain.NETWORK.name}. Your permit is on record and stays valid; come back later to enter.`),
+      h("div", { class: "actions" }, button("Check again", () => refresh())),
+    ];
+  }
   return [
     certificate(),
     h("h3", {}, "You found the loophole. Now use it."),
@@ -425,11 +457,27 @@ async function offer() {
   }
 }
 
+// Network: the switch in the header, and every link that points at gno.land.
+function showNetwork() {
+  const net = chain.NETWORK;
+  document.documentElement.dataset.network = net.id;
+  const picker = $("network");
+  for (const n of Object.values(chain.NETWORKS)) {
+    picker.append(h("option", { value: n.id, selected: n.id === net.id }, n.short));
+  }
+  picker.addEventListener("change", () => chain.switchNetwork(picker.value));
+  for (const a of document.querySelectorAll("a[data-web]")) a.href = chain.WEB + a.dataset.web;
+  $("net-fine").textContent = net.free
+    ? "You are on the Onyx test network: free test coins, no value. The judged version runs on gno.land mainnet."
+    : "You are on gno.land mainnet. Moves cost a little GNOT. Prefer it free? Switch to Onyx at the top.";
+}
+
 $("connect").addEventListener("click", () => {
   $("play").scrollIntoView();
   if (!state.address && !state.busy) connect();
 });
 
+showNetwork();
 render();
 showRegister();
 wallet.findWallet().then((found) => {

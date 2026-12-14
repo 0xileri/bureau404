@@ -60,6 +60,9 @@ section { padding-block: 96px; }
 .top nav { display: flex; gap: 26px; margin-left: auto; font-size: .96rem; }
 .top nav a { color: var(--ash-light); text-decoration: none; }
 .top nav a:hover { color: var(--white); }
+.net-pick { min-height: 40px; padding: 0 10px; border: 2px solid #4a4a4a; border-radius: var(--radius); background: var(--black); color: var(--white); font: inherit; font-size: .9rem; cursor: pointer; }
+.net-pick:hover, .net-pick:focus-visible { border-color: var(--white); }
+.top nav + .net-pick { margin-left: 0; }
 
 /* Hero */
 .hero { background: var(--black); color: var(--white); padding-block: 84px 110px; overflow: hidden; }
@@ -187,7 +190,8 @@ footer { background: var(--black); color: var(--ash-light); padding-block: 56px;
 @media (max-width: 900px) {
   section { padding-block: 68px; }
   .top nav { display: none; }
-  .top-row { justify-content: space-between; }
+  .top-row { justify-content: space-between; gap: 12px; }
+  .net-pick { margin-left: auto; }
   .hero { padding-block: 56px 76px; }
   .hero-grid, .puzzle { grid-template-columns: minmax(0, 1fr); }
   .steps { grid-template-columns: 1fr; gap: 32px; }

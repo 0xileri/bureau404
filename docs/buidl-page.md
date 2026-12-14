@@ -3,6 +3,16 @@
 Copy each field as it is. The links are the same as in
 [`submission.md`](submission.md).
 
+## The two lines at the top of Details (required since 2026-12-11)
+
+The organizers ask every build that received GNOT to put these two lines at
+the top of My BUIDLs → the build → Edit → Details.
+
+```text
+Mainnet deployment link: https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
+Mainnet realm or package path: gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
+```
+
 ## Project name
 
 ```text
@@ -18,7 +28,7 @@ A game where the government rejects everyone - you get a case number and contrad
 ## Short description
 
 ```text
-A game where the government rejects everyone. You apply for a Permit to Touch Grass and get a rejection letter with a case number. The rules turn that number into two answers, but two of the rules contradict each other, and you work out which one wins. Copying a friend fails, because your answers are your own. Get it right and the contract approves you by itself: no clerk, no admin. Other contracts on gno.land can then check your permit. It is live on the Onyx testnet, and you can win alone with one wallet and free test tokens.
+A game where the government rejects everyone. You apply for a Permit to Touch Grass and get a rejection letter with a case number. The rules turn that number into two answers, but two of the rules contradict each other, and you work out which one wins. Copying a friend fails, because your answers are your own. Get it right and the contract approves you by itself: no clerk, no admin. Other contracts on gno.land can then check your permit. It is live on gno.land mainnet, with a free copy of the same code on the Onyx testnet, and you can win alone with one wallet.
 ```
 
 ## Long description
@@ -97,6 +107,9 @@ https://github.com/0xileri/bureau404
 ```text
 Play: https://playbureau404.up.railway.app
 Mirror: https://0xileri.github.io/bureau404/
+Bureau v2 on mainnet: https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
+permitcheck on mainnet: https://gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck
+Grass Club v2 on mainnet: https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2 (in the approval review queue)
 Bureau v2 on Onyx: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
 Grass Club v2 on Onyx: https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2
 permitcheck on Onyx: https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck
@@ -111,7 +124,7 @@ gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2
 ## Tech list
 
 ```text
-Gno (v1.8.0-rc.1) on the Onyx testnet (onyx-1)
+Gno (v1.8.0-rc.1) on gno.land mainnet (gnoland-1) and the Onyx testnet (onyx-1)
 bureau2 - the Bureau v2 realm: laws, case numbers, appeals, Witness Pool, pages (gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2)
 grassclub2 - the Grass Club v2 realm, which admits permit holders only (gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2)
 permitcheck - a pure package any realm can use to require a permit (gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck)

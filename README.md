@@ -12,6 +12,11 @@ government on [gno.land](https://gno.land) that rejects everything, and the
 only way to get approved is to read its source code, because on gno.land the
 source code is the law.
 
+**Live on gno.land mainnet** (`gnoland-1`) at
+[`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2`](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2),
+with a free copy of the same code on the Onyx test network. Every claim is
+checkable in [JUDGES.md](JUDGES.md).
+
 [![The website: a rejected application, the rules, the right form and place, and an approved permit](docs/demo.gif)](https://x.com/0xileri/status/2129921085680304186)
 
 The demo is also on [YouTube](https://youtu.be/bFsBUmqyXok). Both it and the
@@ -23,14 +28,17 @@ is synthetic.
 
 ## Try it in 60 seconds
 
-One wallet, three signatures. You need [Adena](https://adena.app) on
-`onyx-1` (RPC `https://rpc.onyx.testnets.gno.land:443`) and test GNOT from
-[faucet.gno.land](https://faucet.gno.land).
+One wallet, three signatures. You need [Adena](https://adena.app) and either
+about 1 GNOT on mainnet (`gnoland-1`), or free test GNOT on Onyx (`onyx-1`,
+RPC `https://rpc.onyx.testnets.gno.land:443`) from
+[faucet.gno.land](https://faucet.gno.land). The website has a switch at the
+top for the network.
 
 | | |
 |---|---|
-| Website (the first permit, v2) | [playbureau404.up.railway.app](https://playbureau404.up.railway.app) |
-| Play v2 (solo, one wallet) | [Bureau v2 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start) · [Grass Club v2](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
+| Website (the first permit, v2) | [playbureau404.up.railway.app](https://playbureau404.up.railway.app): mainnet by default, Onyx for free |
+| Play v2 on mainnet | [Bureau v2 on mainnet](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start) · [Grass Club v2](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) (in review on mainnet, see JUDGES.md row M-6) |
+| Play v2 on Onyx (free) | [Bureau v2 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start) · [Grass Club v2](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
 | Play v1 (live now, needs a friend as witness) | [Bureau v1 on Onyx](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1) · [Grass Club v1](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v1) |
 | Read-only browse | [bureau404.up.railway.app](https://bureau404.up.railway.app): a pre-seeded v1 game on a private dev chain that resets on redeploy |
 
@@ -122,7 +130,9 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
   of [`JUDGES.md`](JUDGES.md)). Other wallets, versions and browsers are
   untested. `gnokey` signing is tested on local chains and on Onyx, for v1 and
   v2.
-- **Onyx restricts MsgRun** to one address, so testnet players use calls.
+- **Onyx and mainnet restrict MsgRun** to a few listed addresses, so players use calls.
+- **The contract's pages say "test network".** That sentence is in the deployed
+  code, which nobody can change, and predates the move to mainnet.
 - The Grass Club is our own integration example, not outside adoption.
 
 ## Versions
@@ -131,11 +141,11 @@ python3 -m http.server 4404 --directory web    # then http://localhost:4404
 |---|---|---|
 | Bureau v1 | `gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v1` | Live on Onyx since 2026-11-29 ([evidence](evidence/testnet-deployment.md)). Immutable. |
 | Grass Club v1 | `.../grassclub/v1` | Live on Onyx |
-| Bureau v2 | `.../bureau404/v2` (`gno/bureau2`) | Live on Onyx since 2026-12-06 ([evidence](evidence/testnet-deployment.md)). Immutable. |
-| permitcheck | `gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck` (`gno/permitcheck`) | Live on Onyx since 2026-12-06 |
-| Grass Club v2 | `.../grassclub/v2` (`gno/grassclub2`) | Live on Onyx since 2026-12-06 |
+| Bureau v2 | `.../bureau404/v2` (`gno/bureau2`) | Live on **mainnet** since 2026-12-14 ([evidence](evidence/mainnet-deployment.md)) and on Onyx since 2026-12-06 ([evidence](evidence/testnet-deployment.md)). Immutable. |
+| permitcheck | `gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck` (`gno/permitcheck`) | Live on mainnet since 2026-12-14 and on Onyx since 2026-12-06 |
+| Grass Club v2 | `.../grassclub/v2` (`gno/grassclub2`) | Uploaded to mainnet 2026-12-14, in the approval review queue; live on Onyx since 2026-12-06 |
 
-Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs.
+Toolchain: Gno `v1.8.0-rc.1` (commit `fc79041f4`), the version Onyx runs; the same code deployed to mainnet unchanged.
 
 ## Docs
 

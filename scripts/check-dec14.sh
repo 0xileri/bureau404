@@ -33,7 +33,7 @@ echo "Scheduled department: $ID"
 echo "Latest block:    $HEIGHT, $TIME"
 echo "Opens at:        $OPENS_TEXT (unix $OPENS)"
 echo "Source on chain: rules.gno:${SOURCE:-line not found}"
-echo "Page:            https://onyx.testnets.gno.land/${BUREAU2_PKG#*/}:permit/$ID"
+echo "Page:            $WEB/${BUREAU2_PKG#*/}:permit/$ID"
 echo "Page status:     ${STATUS:-unreadable}"
 echo "Apply link:      $([ "$APPLY" -gt 0 ] && echo shown || echo 'not shown')"
 echo

@@ -3,7 +3,40 @@
 ## Unreleased
 
 No contract code changed: `scripts/onyx.sh source v2` still finds every file
-identical to the source on chain.
+identical to the source on chain, on Onyx and on mainnet.
+
+### Deployed to mainnet (2026-12-14)
+
+The Gnome Tavern rules changed on 2026-12-11: builds must be on gno.land
+mainnet to be judged. The v2 set was deployed to `gnoland-1` from the testnet
+deployer's key with `scripts/deploy-testnet.sh` (`CHAINID=gnoland-1`), from
+commit `121fdba`, whose `gno/` tree is identical to the Onyx commit `3c618ff`.
+permitcheck and Bureau v2 are live; Grass Club v2 is in the approval service's
+review queue. Record: `evidence/mainnet-deployment.md`. Cost so far 20.31 GNOT,
+the same deposits as on Onyx.
+
+### Added
+
+- `scripts/mainnet.sh`: runs `onyx.sh`, `check-dec14.sh` or `players.sh`
+  against mainnet (sets `REMOTE` and `WEB`).
+- `scripts/onyx.sh live <package>`: says whether a package is live; exit 3 when
+  the chain has no such package yet, which `check-judges.sh` reports as PENDING.
+- `JUDGES.md`: a mainnet section first (rows M-1 to M-6) and a table of both
+  deployments. `check-judges.sh` reads `M-` rows. Output:
+  `evidence/judges-check-2026-12-14.txt` (32 PASS, 0 FAIL, 3 PENDING).
+- Website: a network switch in the header. It plays on mainnet by default and
+  on Onyx (free) when picked, remembers the choice, and accepts `?net=onyx`.
+  The wording about cost, the faucet and Adena follows the network. When the
+  Grass Club cannot be reached (before it is live on mainnet), a player's file
+  still loads and the club step says it is not open yet.
+
+### Changed
+
+- `JUDGES.md` row 13 passed on 2026-12-14 (block 1854907); on mainnet too
+  (row M-4).
+- `scripts/onyx.sh` and `check-dec14.sh` print gnoweb links from `WEB`.
+- README, `docs/submission.md` and `docs/buidl-page.md` point to mainnet first;
+  `buidl-page.md` has the two lines the organizers ask for.
 
 ### Added
 

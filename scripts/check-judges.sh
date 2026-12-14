@@ -76,7 +76,7 @@ while IFS= read -r row; do
 		echo "         exit $status; missing from the output: ${missing:-nothing}"
 		tail -n 15 "$WORK/out" | sed 's/^/         > /'
 	fi
-done < <(grep -E '^\| (V1-|L-)?[0-9]+ \| ' JUDGES.md)
+done < <(grep -E '^\| (V1-|L-|M-)?[0-9]+ \| ' JUDGES.md)
 
 echo
 echo "$PASS PASS, $FAILED FAIL, $PENDING PENDING$([ "$SKIPPED" = 0 ] || echo ", $SKIPPED local rows skipped (add --all)")"

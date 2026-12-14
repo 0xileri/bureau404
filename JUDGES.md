@@ -1,13 +1,20 @@
 # JUDGES.md - every claim, checkable
 
+**Bureau 404 runs on gno.land mainnet** (chain ID `gnoland-1`), deployed from
+the same key and the same commit as on the Onyx test network. Judged version:
+[`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2`](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2).
+
 ## Judge quickstart (2 minutes)
 
 1. Install [Adena](https://adena.app), the gno.land browser wallet, and create
    a wallet.
-2. At [faucet.gno.land](https://faucet.gno.land), pick **Onyx Faucet**, paste
-   your address and press **Request drip**. The tokens are free test tokens.
-3. Open **[playbureau404.up.railway.app](https://playbureau404.up.railway.app)**
-   and press **Connect wallet**. The site asks Adena to switch to Onyx.
+2. Open **[playbureau404.up.railway.app](https://playbureau404.up.railway.app)**.
+   It plays on mainnet by default, where a whole game costs about 1 GNOT in
+   network fees and storage. **No GNOT?** Pick **Onyx (free)** at the top of
+   the page and get free test tokens at [faucet.gno.land](https://faucet.gno.land)
+   (pick **Onyx Faucet**). The game is the same code on both networks.
+3. Press **Connect wallet**. The site asks Adena to switch to the network you
+   picked.
 4. Press **Apply for the permit** and approve it in Adena. **You are
    rejected**, and you get a case number.
 5. Read the rules next to it. Two of them disagree: work out which one wins.
@@ -20,41 +27,70 @@ No wallet? Watch the [80-second demo](https://x.com/0xileri/status/2129921085680
 (also on [YouTube](https://youtu.be/bFsBUmqyXok)), then check the claims below,
 which need no wallet.
 
-Adena does not list Onyx? Add a custom network: chain ID `onyx-1`, RPC
-`https://rpc.onyx.testnets.gno.land:443`. Prefer the contract's own pages?
-[Start here](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start)
-has the same steps. On those pages Adena only says that a transaction
-succeeded, so read the Bureau's answer on your `:citizen/<address>` page.
+Prefer the contract's own pages?
+[Start here](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start)
+has the same steps ([Onyx copy](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:start)).
+On those pages Adena only says that a transaction succeeded, so read the
+Bureau's answer on your `:citizen/<address>` page.
+
+The contract's pages say it runs "on a test network". That sentence is part of
+the deployed code, which nobody can change (there is no admin), and it was
+written before the move to mainnet. The code on mainnet is byte for byte the
+code on Onyx (rows M-2 and 9).
 
 ## How to check the claims
 
 Clone the repository and run any command in the tables from its root. Nothing
-signs or sends a transaction on Onyx. Most commands only read the public chain
-and need just `bash`, `curl` and `awk`. Rows 2, 10, 12 and L-1 to L-5 run local
-tests, which need the Gno toolchain.
+signs or sends a transaction. Most commands only read the public chain and need
+just `bash`, `curl` and `awk`. `scripts/mainnet.sh` runs the same read-only
+scripts against mainnet instead of Onyx. Rows 2, 10, 12 and L-1 to L-5 run
+local tests, which need the Gno toolchain.
 
 ```sh
 git clone https://github.com/0xileri/bureau404 && cd bureau404
-scripts/check-judges.sh        # every row that reads Onyx, PASS or FAIL
+scripts/check-judges.sh        # every row that reads mainnet or Onyx, PASS, FAIL or PENDING
 scripts/check-judges.sh --all  # also the local test rows (needs Gno, see docs/deployment.md)
 ```
 
 `check-judges.sh` reads the tables in this file, runs each command, and looks
-for every text in the "Expected" column (spaces are not compared). The last run
-is saved in [`evidence/judges-check-2026-12-07.txt`](evidence/judges-check-2026-12-07.txt).
+for every text in the "Expected" column (spaces are not compared). A row is
+PENDING when its command says the thing is scheduled but not there yet. The last
+run is saved in [`evidence/judges-check-2026-12-14.txt`](evidence/judges-check-2026-12-14.txt).
 
-`scripts/onyx.sh tx <hash>` prints what a transaction did. The links in the
-tables open the same transaction as raw JSON on the public RPC.
+`scripts/onyx.sh tx <hash>` prints what a transaction did on Onyx, and
+`scripts/mainnet.sh onyx.sh tx <hash>` on mainnet. The links in the tables open
+the same transaction as raw JSON on the public RPC.
 
-| | |
-|---|---|
-| Network | Onyx, chain ID `onyx-1` |
-| Bureau v2 | [`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2`](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2) |
-| Grass Club v2 | [`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2`](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
-| permitcheck | [`gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck`](https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck) |
-| Deployed from commit | [`3c618ff`](https://github.com/0xileri/bureau404/commit/3c618ff7990c492cc9a36b7318da5a579a982ad6) on 2026-12-06 ([record](evidence/testnet-deployment.md)) |
+| | Mainnet (judged) | Onyx (test network) |
+|---|---|---|
+| Chain ID | `gnoland-1` | `onyx-1` |
+| Bureau v2 | [`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2`](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2) | [same path](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2) |
+| Grass Club v2 | [`gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2`](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) (in review, row M-6) | [same path](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) |
+| permitcheck | [`gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck`](https://gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck) | [same path](https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck) |
+| Deployed | 2026-12-14 from commit [`121fdba`](https://github.com/0xileri/bureau404/commit/121fdba005318a8e6e69577f37cab38769596f43) ([record](evidence/mainnet-deployment.md)) | 2026-12-06 from commit [`3c618ff`](https://github.com/0xileri/bureau404/commit/3c618ff7990c492cc9a36b7318da5a579a982ad6) ([record](evidence/testnet-deployment.md)) |
+| Deployer | `g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6` | the same address |
 
-## Who has played
+Commits `3c618ff` and `121fdba` have the same contract code: everything
+between them changed only docs, scripts and the website (`git diff 3c618ff 121fdba -- gno`
+prints nothing).
+
+## Claims: mainnet
+
+| # | Claim | Command | Expected in the output | Transaction or page | Checked |
+|---|---|---|---|---|---|
+| M-1 | Bureau v2, Grass Club v2 and permitcheck were uploaded to mainnet by the testnet deployer's key | `scripts/mainnet.sh onyx.sh tx 6dcb5ba2da2e8bab1db1f384105ec255e5ed9a8e6d488c59ba201b91821b5534 9774a2005ff8f98675985c4bfa837f4717d707e38b8086ea5c1d8562dc69017f 400deef08c21bb7f99810f08af2b43e4ce1626d2f5bbc9f8fd6e382cf5f35723` | `signer:  g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6`<br>`upload:  gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck`<br>`upload:  gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2`<br>`upload:  gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2` | [6dcb5ba2...5534](https://rpc.gno.land/tx?hash=0x6dcb5ba2da2e8bab1db1f384105ec255e5ed9a8e6d488c59ba201b91821b5534), [9774a200...017f](https://rpc.gno.land/tx?hash=0x9774a2005ff8f98675985c4bfa837f4717d707e38b8086ea5c1d8562dc69017f), [400deef0...5723](https://rpc.gno.land/tx?hash=0x400deef08c21bb7f99810f08af2b43e4ce1626d2f5bbc9f8fd6e382cf5f35723) | PASS 2026-12-14 |
+| M-2 | The code on mainnet is this repository's code, file for file | `scripts/mainnet.sh onyx.sh source v2`<br>`scripts/mainnet.sh onyx.sh source permitcheck` | `19 identical to gno/bureau2, 0 different`<br>`2 identical to gno/permitcheck, 0 different` | [source on mainnet](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2$source&file=bureau.gno) | PASS 2026-12-14 |
+| M-3 | The Bureau is live on mainnet and serving | `scripts/mainnet.sh onyx.sh status`<br>`scripts/mainnet.sh onyx.sh page v2` | `gnoland-1, block`<br>`Now serving notice #` | [Bureau v2 on mainnet](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2) | PASS 2026-12-14 |
+| M-4 | On mainnet too, the Licence to Procrastinate opened by itself on 2026-12-14 00:00 UTC | `scripts/mainnet.sh check-dec14.sh` | `Page status:     open`<br>`PASS: open, and nobody sent a transaction to open it.` | [permit page on mainnet](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:permit/procrastinate) | PASS 2026-12-14 |
+| M-5 | On mainnet, the Exit Visa opens on 2026-12-18 01:00 UTC, the minute submissions close | `scripts/mainnet.sh check-dec14.sh exit` | `PASS: open, and nobody sent a transaction to open it.` | [permit page on mainnet](https://gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:permit/exit) | pending on purpose - opens 2026-12-18 01:00 UTC |
+| M-6 | The Grass Club v2 is live on mainnet | `scripts/mainnet.sh onyx.sh live club2` | `live: gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2` | upload [400deef0...5723](https://rpc.gno.land/tx?hash=0x400deef08c21bb7f99810f08af2b43e4ce1626d2f5bbc9f8fd6e382cf5f35723); status on [gpas.gno.land](https://gpas.gno.land/?path=gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) | pending - uploaded 2026-12-14, in the approval service's review queue |
+
+The game itself was played and measured on Onyx: rows 3 to 16 below are real
+transactions there, with the same code. On mainnet, row M-2 shows that the code
+is the same, and the Bureau's own counters start at zero
+(`scripts/mainnet.sh players.sh`).
+
+## Who has played (Onyx)
 
 From [`evidence/players-2026-12-07.txt`](evidence/players-2026-12-07.txt) and
 [`evidence/players-2026-12-12.txt`](evidence/players-2026-12-12.txt):
@@ -88,7 +124,7 @@ scripts/players.sh
 It reads every page of the on-chain archive, lists each address and what it
 solved, and fails if its counts differ from the contract's own.
 
-## Claims: v2
+## Claims: v2 on Onyx, the game played
 
 | # | Claim | Command | Expected in the output | Transaction or page | Checked |
 |---|---|---|---|---|---|
@@ -104,7 +140,7 @@ solved, and fails if its counts differ from the contract's own.
 | 10 | Another contract cannot act for you: relayed calls are refused | `scripts/local-e2e.sh` | `ERROR:USER_SIGNATURE_REQUIRED`<br>`all 73 checks passed` | local chain only, because the hostile test contract is never deployed. The guard on chain: [bureau.gno](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2$source&file=bureau.gno). [CI runs](https://github.com/0xileri/bureau404/actions/workflows/ci.yml); [report](evidence/local-e2e-v2-report.md) | PASS 2026-12-07 |
 | 11 | Another contract checks the permit in the same transaction: the Grass Club lets in holders only | `scripts/onyx.sh tx 5fc89d209c9f21f3c88fbf434eae67da73631e5b6ae9de41cf2873f0844825cb 48aad279427b5422e96f4176acd9232c30372ea0391f7a474054c651df9772ba` | `call: EnterClub()`<br>`result: WELCOME`<br>`result: DENIED:GRASS_PERMIT_REQUIRED` | [5fc89d20...25cb](https://rpc.onyx.testnets.gno.land/tx?hash=0x5fc89d209c9f21f3c88fbf434eae67da73631e5b6ae9de41cf2873f0844825cb), [48aad279...72ba](https://rpc.onyx.testnets.gno.land/tx?hash=0x48aad279427b5422e96f4176acd9232c30372ea0391f7a474054c651df9772ba), [members](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/grassclub/v2) | PASS 2026-12-07 |
 | 12 | Any realm can do the same with the permitcheck package | `cd gno && gno test ./permitcheck`<br>`scripts/onyx.sh source permitcheck` | `ok ./permitcheck`<br>`2 identical to gno/permitcheck, 0 different` | [permitcheck](https://onyx.testnets.gno.land/p/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/permitcheck); upload [3a09d4de...26c4](https://rpc.onyx.testnets.gno.land/tx?hash=0x3a09d4deeb178c95153402e9ffaa93e79ab3fb7f58f8212d6bc97402370d26c4); [10-line example](docs/integration.md) | PASS 2026-12-07 |
-| 13 | A new department opens by itself on 2026-12-14 00:00 UTC (`OpensAt` 1797206400): the Licence to Procrastinate | `scripts/check-dec14.sh` | `PASS: open, and nobody sent a transaction to open it.` | [permit page](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:permit/procrastinate); `rules.gno` line 286 [on chain](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2$source&file=rules.gno); upload [6f388d7c...cca4](https://rpc.onyx.testnets.gno.land/tx?hash=0x6f388d7c5feb3cb778176b1f2939c63f7b7c123a5a933b0154685f9d4a63cca4) | pending - verifiable after Dec 14 00:00 UTC |
+| 13 | A new department opens by itself on 2026-12-14 00:00 UTC (`OpensAt` 1797206400): the Licence to Procrastinate | `scripts/check-dec14.sh` | `PASS: open, and nobody sent a transaction to open it.` | [permit page](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:permit/procrastinate); `rules.gno` line 286 [on chain](https://onyx.testnets.gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2$source&file=rules.gno); upload [6f388d7c...cca4](https://rpc.onyx.testnets.gno.land/tx?hash=0x6f388d7c5feb3cb778176b1f2939c63f7b7c123a5a933b0154685f9d4a63cca4) | PASS 2026-12-14 |
 | 14 | One fresh wallet went from its first rejection to `WELCOME` in three transactions, inside 7 blocks | `scripts/onyx.sh tx 909dab51d20bea7845da4b48801b5059a0c17217e81bf282601d74975175c148 78d1d288b2e2205981c6df6045d3306071f21e5f2999eedf1754870dfc8445bf 9117de34fca43804d2680031756c90beb4e40c814314837aac22cd1f00ad392d` | `height: 1668177`<br>`result: REJECTED:PRIOR_REJECTION_REQUIRED notice=20`<br>`result: APPROVED:B404-V2-GRASS-3`<br>`height: 1668183`<br>`result: WELCOME` | [909dab51...c148](https://rpc.onyx.testnets.gno.land/tx?hash=0x909dab51d20bea7845da4b48801b5059a0c17217e81bf282601d74975175c148), [78d1d288...45bf](https://rpc.onyx.testnets.gno.land/tx?hash=0x78d1d288b2e2205981c6df6045d3306071f21e5f2999eedf1754870dfc8445bf), [9117de34...392d](https://rpc.onyx.testnets.gno.land/tx?hash=0x9117de34fca43804d2680031756c90beb4e40c814314837aac22cd1f00ad392d). Our script measured 28.459 s of wall time; that figure is [our own log](evidence/timed-run-onyx-1-20261206T144145Z.md), not on chain | PASS 2026-12-07 |
 | 15 | Those three transactions cost 44,227,520 gas and 5,266 bytes of storage | `scripts/onyx.sh tx 909dab51d20bea7845da4b48801b5059a0c17217e81bf282601d74975175c148 78d1d288b2e2205981c6df6045d3306071f21e5f2999eedf1754870dfc8445bf 9117de34fca43804d2680031756c90beb4e40c814314837aac22cd1f00ad392d` | `total: 3 transactions, 44227520 gas, 5266 bytes` | [909dab51...c148](https://rpc.onyx.testnets.gno.land/tx?hash=0x909dab51d20bea7845da4b48801b5059a0c17217e81bf282601d74975175c148), [78d1d288...45bf](https://rpc.onyx.testnets.gno.land/tx?hash=0x78d1d288b2e2205981c6df6045d3306071f21e5f2999eedf1754870dfc8445bf), [9117de34...392d](https://rpc.onyx.testnets.gno.land/tx?hash=0x9117de34fca43804d2680031756c90beb4e40c814314837aac22cd1f00ad392d); [more gas figures](evidence/gas-results.md) | PASS 2026-12-07 |
 | 16 | It plays with a browser wallet: two wallets used Adena, the second one in the demo video | `scripts/onyx.sh tx 53675fe8c7f51f5a9bbf4b15c04e3386cae70997a4bba53ce99e8f7a3bb31862 9f1fb1237d3bcb29c80b04d9ca3bc4dbbac30c6d96e14ba360a69704e7af487d 34babd51ccfcfa570d7dfa47fdfca1b441d7f1ffb325a484e6c71278f0db608d`<br>`scripts/onyx.sh tx 9f8295f1c9d17942dd6502c7416bb022c50a8186de5f3cf8027a9cd633efc72c c902f3318199f0c947256e3e5c64a922bdd49275654cb7d7e31039cd807f6f88 b43c413b64f6f186f512caed2865a3219cd70029312858438715ce845d236491` | `signer: g183m9sx0emw9nxj40z70hmdcr8uqhp7r9f3jthz`<br>`result: APPROVED:B404-V2-GRASS-4`<br>`signer: g1x3cc9l0jlhvgmqr83ys97azers5djty34329kn`<br>`result: APPROVED:B404-V2-GRASS-6`<br>`result: WELCOME` | [53675fe8...1862](https://rpc.onyx.testnets.gno.land/tx?hash=0x53675fe8c7f51f5a9bbf4b15c04e3386cae70997a4bba53ce99e8f7a3bb31862), [9f1fb123...487d](https://rpc.onyx.testnets.gno.land/tx?hash=0x9f1fb1237d3bcb29c80b04d9ca3bc4dbbac30c6d96e14ba360a69704e7af487d), [34babd51...608d](https://rpc.onyx.testnets.gno.land/tx?hash=0x34babd51ccfcfa570d7dfa47fdfca1b441d7f1ffb325a484e6c71278f0db608d) ([notes](evidence/adena-run-onyx-1-20261206.md)); [9f8295f1...c72c](https://rpc.onyx.testnets.gno.land/tx?hash=0x9f8295f1c9d17942dd6502c7416bb022c50a8186de5f3cf8027a9cd633efc72c), [c902f331...6f88](https://rpc.onyx.testnets.gno.land/tx?hash=0xc902f3318199f0c947256e3e5c64a922bdd49275654cb7d7e31039cd807f6f88), [b43c413b...6491](https://rpc.onyx.testnets.gno.land/tx?hash=0xb43c413b64f6f186f512caed2865a3219cd70029312858438715ce845d236491) ([video](https://x.com/0xileri/status/2129921085680304186)). Which wallet app signed is not recorded on chain | PASS 2026-12-07 |
@@ -112,9 +148,9 @@ solved, and fails if its counts differ from the contract's own.
 
 ### Row 13: the department that opens on 2026-12-14
 
-Pending - verifiable after Dec 14 00:00 UTC. Nobody has to send a transaction:
+Nobody had to send a transaction:
 the opening time is a constant in the deployed source, and the contract
-compares it with the block time. After that moment, run
+compares it with the block time. Run
 `scripts/check-dec14.sh`, or this query, which needs only `gnokey`:
 
 ```sh
@@ -122,14 +158,16 @@ gnokey query vm/qrender -remote https://rpc.onyx.testnets.gno.land:443 \
   -data 'gno.land/r/g15qx5d5gj0ts0ydtrhnehakfc7jvymfawlga3c6/bureau404/v2:permit/procrastinate'
 ```
 
-Before, the page says `| Status | opens 2026-12-14 00:00 UTC |`. After, it says
+Before 2026-12-14 00:00 UTC the page said `| Status | opens 2026-12-14 00:00 UTC |`. Now it says
 `| Status | open |` and shows an Apply link. The source line:
 
 ```go
 OpensAt:    1797206400, // 2026-12-14 00:00 UTC
 ```
 
-Result on 2026-12-14: not run yet.
+Result on 2026-12-14 (block 1854907, 12:48 UTC): `Page status:     open`,
+`Apply link:      shown`, `PASS: open, and nobody sent a transaction to open it.`
+On mainnet the same check passes too (row M-4).
 
 ### Row 17: the department that opens when submissions close
 
@@ -192,8 +230,12 @@ These need the Gno toolchain (`v1.8.0-rc.1`, commit `fc79041f4`,
   permits where one person must count once.
 - Anyone can compute anyone's answers: the salt, addresses and heights are
   public. Copying someone else's answer still fails (`BORROWED_PAPERWORK`).
-- Onyx lets only one address send MsgRun, so on Onyx every action is a single
-  call. The MsgRun path is covered on local chains.
+- Onyx and mainnet let only a few listed addresses send MsgRun, so every action
+  there is a single call. The MsgRun path is covered on local chains.
+- The contract's pages say it runs "on a test network". That text is in the
+  deployed code, which cannot be changed, and predates the move to mainnet.
+- Until the Grass Club v2 is approved on mainnet (row M-6), a mainnet player can
+  win the permit but not yet enter the club; the website says so.
 - In the v1 smoke test, Charlie's three signatures were never sent (his key's
   password was refused). Everything else ran.
 - The permits are fiction and confer no rights.
